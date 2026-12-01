@@ -180,8 +180,9 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 - 导航新增 About 锚点。
 - Light 主题改为低眩光配色（冷灰底、灰白卡片、柔和正文色）。
 - 主题切换按钮（月亮 / 太阳）与 `theme.js`；手机端导航改为两行。
+- 文案改为果断的架构师口吻，并统一为澳洲英语（Australian Government Style Manual）：sentence case、spaced en dash、and 代替 &、2 以上用数字、`lang="en-AU"`。
 - 60 秒简报 Briefing（`briefing.css` / `briefing.js`）：六张固定结构、默认自动播放、深链与全屏；首页卡片新增 “60-sec briefing →”。
-- 拆分为多页（首页、Projects、Labs、Certifications、lab 笔记），`data/*.json` + `build.py` 生成共享导航与列表；新增组件见下表 NavActive 至 CodeBlock。
+- 拆分为多页（首页、Projects、Labs、Certifications、lab 笔记），`data/*.json` + `build.py` 生成共享导航与列表；新增组件 NavActive、NavCount、ButtonSmall、BadgeLink、CardGrid2、HeadRow、PageHero、FilterChip、LayerGroup、LabRow、StatRow、TableBox、CertRow、CodeBlock、Prose。
 
 
 ## Token 参考
