@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+"""Fill the generated parts of every page from data/*.json.
+
+Pages stay plain, hand-written HTML. Only the regions between marker comments are
+generated, for example:
+
+    <!-- build:nav -->  ...replaced on every run...  <!-- /build:nav -->
+
+Usage:
+    python3 build.py           rewrite the pages
+    python3 build.py --check   change nothing; exit 1 if any page is out of date
+
+Adding a lab: add one entry to data/labs.json, add its page under Labs/, run this script.
+Standard library only; no build step on GitHub Pages - the generated HTML is committed.
+"""
+import datetime
+import html
+import json
+import re
+import sys
+from pathlib import Path
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parent
+RESUME = "Hanqin_Lyu_Cloud_Security_Engineer_Resume.pdf"
+CONTACT = "mailto:hello@hanqinlyu.com"
+HOME_LABS = 3  # how many labs "Latest lab notes" shows on the home page
+
+MARKER = re.compile(r"(<!-- build:([a-z0-9-]+) -->)(.*?)(<!-- /build:\2 -->)", re.S)
+
+
+def load(name):
+    return json.loads((ROOT / "data" / name).read_text(encoding="utf-8"))
+
+
+PROJECTS = load("projects.json")
+LABS = sorted(load("labs.json")["labs"], key=lambda l: l["date"], reverse=True)
+CERTS = load("certifications.json")
+
+e = html.escape
+
+
+def url(path):
+    """A repo-relative file path as an href (spaces and the like percent-encoded)."""
+    return quote(path, safe="/#.-_~")
+
+
+def nice_date(iso):
+    """2026-12-01 -> 1 Dec 2026; a month-only date (2024-11) -> Nov 2024."""
+    if len(iso) == 7:
+        d = datetime.date.fromisoformat(iso + "-01")
+        return f"{d.strftime('%b')} {d.year}"
+    d = datetime.date.fromisoformat(iso)
+    return f"{d.day} {d.strftime('%b')} {d.year}"
+
+
+def todo(value):
+    return value is None or value == "TODO"
+
+
+def plural(n, word):
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
+# ---------------------------------------------------------------- nav
+
+THEME_TOGGLE = (
+    '<button class="theme-toggle" type="button" aria-label="Switch colour theme">\n'
+    '          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>\n'
+    '          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>\n'
+    '        </button>'
+)
+
+
+def section_of(page):
+    """Which top-level nav item a page belongs to (None on the home page)."""
+    first = page.parts[0]
+    if page.name == "projects.html" or first == "Projects":
+        return "projects"
+    if page.name == "labs.html" or first == "Labs":
+        return "labs"
+    if page.name == "certifications.html":
+        return "certifications"
+    return None
+
+
+def render_nav(page, up):
+    active = section_of(page)
+    home = page.as_posix() == "index.html"
+
+    def link(key, href, label):
+        cur = ' aria-current="page"' if key == active else ""
+        return f'<a href="{href}"{cur}>{label}</a>'
+
+    n = len(LABS)
+    count = f'<span class="nav-count">{n}<span class="sr-only"> {"lab" if n == 1 else "labs"}</span></span>'
+    about = "#about" if home else f"{up}index.html#about"
+    links = [
+        link("projects", f"{up}projects.html", "Projects"),
+        link("labs", f"{up}labs.html", f"Labs {count}"),
+        link("certifications", f"{up}certifications.html", "Certifications"),
+        f'<a href="{about}">About</a>',
+        f'<a href="{CONTACT}">Contact</a>',
+    ]
+    body = "\n      ".join(links)
+    return f"""<nav class="site-nav" aria-label="Main">
+  <div class="wrap">
+    <a class="nav-mark" href="{up or './'}">Hanqin<span>Lyu</span></a>
+    <div class="nav-links">
+      {body}
+      <span class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="{up}{RESUME}">Resume ↓</a>
+        {THEME_TOGGLE}
+      </span>
+    </div>
+  </div>
+</nav>"""
+
+
+# ---------------------------------------------------------------- projects
+
+def layer_name(num):
+    return next(l["name"] for l in PROJECTS["layers"] if l["num"] == num)
+
+
+def project_card(p, up, home):
+    pill_cls = "status-pill in-progress" if p["planned"] else "status-pill"
+    pill = f'<span class="{pill_cls}">{e(p["status"])}</span>'
+    tags = p["tags"][:3] if home else p["tags"]
+    tag_html = "".join(f'<span class="tag">{e(t)}</span>' for t in tags)
+    cta = "Read the design →" if p["planned"] else "View details →"
+    links = f'<span class="card-link">{cta}</span>'
+    if p.get("briefing"):
+        links += '<span class="card-link card-briefing" data-briefing>60-sec briefing →</span>'
+    status = "planned" if p["planned"] else "shipped"
+    if home:
+        top = (f'<div class="card-top"><span class="card-layer">{e(layer_name(p["layer"]))}</span>{pill}</div>\n'
+               f'        <h3 class="trim">{e(p["title"])}</h3>')
+        text = p["teaser"]
+    else:
+        top = f'<div class="card-top">\n          <h3 class="trim">{e(p["title"])}</h3>\n          {pill}\n        </div>'
+        text = p["summary"]
+    return f"""<a class="project-card" href="{up}{url(p['href'])}" data-status="{status}">
+        {top}
+        <p>{e(text)}</p>
+        <div class="tag-row">{tag_html}</div>
+        <span class="card-links">{links}</span>
+      </a>"""
+
+
+def render_featured(page, up):
+    cards = [project_card(p, up, True) for p in PROJECTS["projects"] if p["featured"]]
+    return "<div class=\"card-grid cols-2\">\n      " + "\n      ".join(cards) + "\n    </div>"
+
+
+def render_project_groups(page, up):
+    out = []
+    for layer in PROJECTS["layers"]:
+        items = [p for p in PROJECTS["projects"] if p["layer"] == layer["num"]]
+        if not items:
+            continue
+        cards = "\n      ".join(project_card(p, up, False) for p in items)
+        out.append(f"""<section class="layer-group" aria-labelledby="layer-{layer['num']}">
+    <div class="layer-head"><span class="layer-num">{layer['num']}</span><h2 id="layer-{layer['num']}">{e(layer['name'])}</h2></div>
+    <div class="card-grid cols-2">
+      {cards}
+    </div>
+  </section>""")
+    return "\n  ".join(out)
+
+
+def render_project_total(page, up):
+    return str(len(PROJECTS["projects"]))
+
+
+def render_project_split(page, up):
+    shipped = sum(not p["planned"] for p in PROJECTS["projects"])
+    planned = sum(p["planned"] for p in PROJECTS["projects"])
+    return f"{shipped} shipped, {planned} planned"
+
+
+# ---------------------------------------------------------------- labs
+
+def render_latest_labs(page, up):
+    rows = []
+    for lab in LABS[:HOME_LABS]:
+        rows.append(f"""<a class="lab-row" href="{up}{url(lab['href'])}">
+        <time class="lab-date" datetime="{lab['date']}">{nice_date(lab['date'])}</time>
+        <span class="lab-title">{e(lab['short'])}</span>
+        <span class="lab-tags"><span class="tag">{e(lab['attack'][0])}</span><span class="tag">{e(lab['tools'][0])}</span></span>
+        <span class="card-link">Read →</span>
+      </a>""")
+    if len(LABS) < HOME_LABS:
+        rows.append('<p class="lab-more">Newer labs appear here as they are added.</p>')
+    return '<div class="lab-list">\n      ' + "\n      ".join(rows) + "\n    </div>"
+
+
+def render_lab_stats(page, up):
+    techniques = {t for lab in LABS for t in lab["attack"]}
+    track = LABS[0]["track"] if LABS else "–"
+    stats = [(str(len(LABS)), "Labs completed"),
+             (str(len(techniques)), "ATT&CK techniques"),
+             (track, "Current track")]
+    items = "\n      ".join(f'<div class="stat"><b>{e(v)}</b><span>{e(k)}</span></div>' for v, k in stats)
+    return f'<div class="stat-row">\n      {items}\n    </div>'
+
+
+def render_lab_rows(page, up):
+    rows = []
+    for lab in LABS:
+        attack = "<br>".join(e(t) for t in lab["attack"])
+        tools = ", ".join(e(t) for t in lab["tools"])
+        rows.append(f"""<tr>
+          <td class="lab-date"><time datetime="{lab['date']}">{nice_date(lab['date'])}</time></td>
+          <td><span class="lab-name">{e(lab['title'])}</span><span class="lab-sub">{e(lab['subtitle'])}</span><span class="lab-src">{e(lab['platform'])} · {e(lab['difficulty'])}</span></td>
+          <td>{e(lab['category'])}</td>
+          <td class="mono">{attack}</td>
+          <td>{tools}</td>
+          <td class="nowrap"><a class="card-link" href="{up}{url(lab['href'])}">Read<span class="sr-only"> the {e(lab['title'])} write-up</span> →</a></td>
+        </tr>""")
+    return "\n        ".join(rows)
+
+
+# ---------------------------------------------------------------- certifications
+
+def cert_row(c):
+    earned = c["status"] == "earned"
+    badge_cls = "badge verified" if earned else "badge in-progress"
+    if earned:
+        verb = c.get("verb", "Earned")
+        when = f'{verb} {"date TODO" if todo(c.get("date")) else nice_date(c["date"])}'
+    else:
+        when = "In progress"
+    issuer = "Institution TODO" if todo(c.get("issuer")) else e(c["issuer"])
+    meta = [issuer, when]
+    if c.get("score"):
+        meta.append(f'Score {e(c["score"])}')
+    verify = ""
+    if earned and not todo(c.get("verify")) and c.get("verify"):
+        verify = f'<a class="card-link" href="{e(c["verify"])}">Verify<span class="sr-only"> {e(c["code"])}</span> →</a>'
+    return f"""<div class="cert-row">
+        <span class="{badge_cls}">{e(c['code'])}</span>
+        <div class="cert-body"><div class="cert-name">{e(c['name'])}</div><div class="cert-meta">{' · '.join(meta)}</div></div>
+        {verify}
+      </div>""".replace("\n        \n", "\n")
+
+
+def render_cert_groups(page, up):
+    out = []
+    for g in CERTS["groups"]:
+        rows = "\n      ".join(cert_row(c) for c in g["items"])
+        out.append(f"""<section class="cert-group">
+      <h2>{e(g['name'])}</h2>
+      {rows}
+    </section>""")
+    return "\n    ".join(out)
+
+
+# ---------------------------------------------------------------- driver
+
+RENDERERS = {
+    "nav": render_nav,
+    "featured": render_featured,
+    "project-groups": render_project_groups,
+    "project-total": render_project_total,
+    "project-split": render_project_split,
+    "latest-labs": render_latest_labs,
+    "lab-stats": render_lab_stats,
+    "lab-rows": render_lab_rows,
+    "cert-groups": render_cert_groups,
+}
+INLINE = {"project-total", "project-split"}
+
+
+def build_page(path):
+    page = path.relative_to(ROOT)
+    up = "../" * (len(page.parts) - 1)
+    src = path.read_text(encoding="utf-8")
+
+    def fill(m):
+        name = m.group(2)
+        if name not in RENDERERS:
+            raise SystemExit(f"{page}: unknown region build:{name}")
+        body = RENDERERS[name](page, up)
+        if name in INLINE:
+            return f"{m.group(1)}{body}{m.group(4)}"
+        line_start = src.rfind("\n", 0, m.start()) + 1
+        indent = src[line_start:m.start()] if src[line_start:m.start()].isspace() else ""
+        return f"{m.group(1)}\n{indent}{body}\n{indent}{m.group(4)}"
+
+    return src, MARKER.sub(fill, src)
+
+
+def pages():
+    for pattern in ("*.html", "Projects/*.html", "Labs/*.html"):
+        yield from sorted(ROOT.glob(pattern))
+
+
+def main():
+    check = "--check" in sys.argv[1:]
+    stale = []
+    for path in pages():
+        old, new = build_page(path)
+        if old != new:
+            stale.append(path.relative_to(ROOT).as_posix())
+            if not check:
+                path.write_text(new, encoding="utf-8")
+    verb = "out of date" if check else "updated"
+    for p in stale:
+        print(f"{verb}: {p}")
+    if check and stale:
+        print("Run: python3 build.py")
+        sys.exit(1)
+    if not stale:
+        print("All pages up to date.")
+
+
+if __name__ == "__main__":
+    main()

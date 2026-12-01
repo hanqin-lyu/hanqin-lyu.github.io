@@ -150,10 +150,32 @@ h1, h2, h3 { font-family: var(--font-display); color: var(--ink); line-height: 1
 .site-nav { border-bottom: var(--border-hairline) solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 10; }
 .site-nav .wrap { display: flex; align-items: center; justify-content: space-between; height: var(--nav-height); }
 .nav-mark { font-family: var(--font-mono); font-weight: 600; font-size: 14px; letter-spacing: 0.02em; color: var(--ink); }
+.nav-mark:hover { color: var(--ink); text-decoration: none; }
 .nav-mark span { color: var(--azure); }
-.nav-links { display: flex; align-items: center; gap: var(--space-28); }
-.nav-links a { color: var(--ink-soft); font-size: 14px; font-weight: 500; }
-.nav-links a:hover { color: var(--azure); text-decoration: none; }
+.nav-links { display: flex; align-items: center; gap: var(--space-24); }
+.nav-links > a { color: var(--ink-soft); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: var(--space-6); }
+.nav-links > a:hover { color: var(--azure); text-decoration: none; }
+/* Current page: ink, semibold, a 2px azure underline. The parent item stays lit on
+   project pages and lab write-ups. The home page highlights nothing. */
+.nav-links > a[aria-current="page"] { position: relative; color: var(--ink); font-weight: 600; }
+.nav-links > a[aria-current="page"]::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px;
+  height: 2px; border-radius: 1px; background: var(--azure);
+}
+/* Labs count: a quiet mono pill, not a notification badge. build.py fills the number from data/labs.json. */
+.nav-count {
+  display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 400; line-height: 1;
+  padding: 3px 6px; border: var(--border-hairline) solid var(--line-strong); border-radius: var(--radius-pill);
+  color: var(--ink-faint);
+}
+.nav-actions { display: inline-flex; align-items: center; gap: var(--space-12); }
+.btn.btn-sm { font-size: 13.5px; padding: 5px var(--space-12); }
+
+/* Text for screen readers only */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
 
 /* Theme toggle — a quiet round button at the end of the nav. Light mode shows a moon
    (go dark), dark mode shows a sun (go light); the two icons turn and cross-fade. */
@@ -237,6 +259,11 @@ h1, h2, h3 { font-family: var(--font-display); color: var(--ink); line-height: 1
 .badge.azure { border-color: var(--azure-line); background: var(--surface-tint); color: var(--azure); }
 .badge.pending { border-style: dashed; border-color: var(--line-strong); background: var(--surface); color: var(--ink-faint); }
 .badge.pending::before { content: "○"; font-weight: 700; }
+.badge.in-progress { border-color: var(--warn-line); background: var(--warn-tint); color: var(--warn); }
+.badge.in-progress::before { content: "○"; font-weight: 700; }
+/* A badge that is a link, e.g. "All certifications →" at the end of the hero row */
+a.badge.link { color: var(--ink-soft); }
+a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decoration: none; }
 
 /* Buttons */
 .cta-row { display: flex; gap: var(--space-14); margin-top: var(--space-36); flex-wrap: wrap; }
@@ -381,6 +408,122 @@ h1, h2, h3 { font-family: var(--font-display); color: var(--ink); line-height: 1
 .card-briefing { color: var(--ink-soft); }
 .card-briefing:hover { color: var(--azure); text-decoration: underline; }
 
+/* Two-column card grid (home featured, projects page). Cards stretch to the row height
+   and keep their links on the bottom edge. One column on phones. */
+.card-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.card-grid.cols-2 .project-card { display: flex; flex-direction: column; padding: var(--space-24); }
+.card-grid.cols-2 .project-card h3 { font-size: 19px; margin-bottom: var(--space-12); }
+.card-grid.cols-2 .card-top h3 { margin-bottom: 0; }
+.card-grid.cols-2 .card-links, .card-grid.cols-2 .card-links + * { margin-top: auto; }
+.card-layer { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+
+/* Section head with a link on the right ("All labs →") */
+.head-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-12); }
+.head-link { font-weight: 600; font-size: 15px; }
+
+/* List pages (projects, labs, certifications): a shorter hero, then the list. */
+.page-hero { padding: var(--space-64) 0 var(--space-40); }
+.page-hero h1 { font-size: 40px; max-width: 24ch; }
+.page-main { padding: var(--space-48) 0 var(--space-64); border-bottom: var(--border-hairline) solid var(--line); }
+
+/* Filter chips (projects page): real buttons; the pressed one takes the azure tint. */
+.filter-row { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-24); }
+.filter-row[hidden] { display: none; }
+.filter-chip {
+  font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-soft); cursor: pointer;
+  padding: var(--space-6) var(--space-12); border-radius: var(--radius-pill);
+  border: var(--border-hairline) solid var(--line-strong); background: var(--surface);
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+.filter-chip:hover { border-color: var(--azure); color: var(--azure); }
+.filter-chip[aria-pressed="true"] { border-color: var(--azure); background: var(--surface-tint); color: var(--ink); }
+
+/* Layer groups (projects page): mono number, title, then the 2-column cards. */
+.layer-group + .layer-group { margin-top: var(--space-48); }
+.layer-group[hidden], .card-grid .project-card[hidden], .card-grid.cols-2 .project-card[hidden] { display: none; }
+.layer-head {
+  display: flex; align-items: baseline; gap: var(--space-12);
+  padding-bottom: var(--space-10); margin-bottom: var(--space-20);
+  border-bottom: var(--border-hairline) solid var(--line);
+}
+.layer-num { font-family: var(--font-mono); font-size: 12.5px; color: var(--azure); }
+.layer-head h2 { font-size: 22px; }
+
+/* Stats row (labs page hero): three figures computed by build.py from data/labs.json. */
+.stat-row { display: flex; flex-wrap: wrap; gap: var(--space-14) var(--space-36); margin-top: var(--space-28); }
+.stat b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 1.15; color: var(--azure); }
+.stat span { display: block; margin-top: var(--space-4); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+
+/* Table box: the only place the page may scroll sideways on a phone. */
+.table-box { position: relative; overflow-x: auto; background: var(--surface); border: var(--border-hairline) solid var(--line); border-radius: var(--radius); }
+.table-box:focus-visible { outline: var(--focus-ring) solid var(--azure-bright); outline-offset: var(--focus-ring); }
+.table-box .metrics-table { margin: 0; }
+.lab-table { min-width: 720px; }
+.lab-table th, .lab-table td { padding: var(--space-14) var(--space-18); vertical-align: top; }
+.lab-table td.lab-date, .metrics-table td.lab-date:first-child { font-weight: 400; color: var(--ink-faint); white-space: nowrap; }
+.lab-name { display: block; font-weight: 600; color: var(--ink); }
+.lab-sub { display: block; font-size: 13.5px; }
+.lab-src { display: block; margin-top: var(--space-4); font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-faint); }
+.lab-table .mono { font-family: var(--font-mono); font-size: 12.5px; }
+.lab-table .nowrap { white-space: nowrap; }
+.table-note { margin: var(--space-16) 0 0; font-size: 13px; color: var(--ink-faint); }
+
+/* Lab write-up (Labs/*.html): running prose, code blocks for filters and queries, scrolling tables. */
+.prose { max-width: 760px; color: var(--ink-soft); }
+.prose h3 { font-size: 18px; color: var(--ink); margin: var(--space-36) 0 var(--space-12); }
+.prose h3:first-child { margin-top: 0; }
+.prose p, .prose ol, .prose ul { margin: var(--space-12) 0; }
+.prose ol, .prose ul { padding-left: var(--space-20); }
+.prose li + li { margin-top: var(--space-8); }
+.prose strong { color: var(--ink); }
+.write-up code { font-family: var(--font-mono); font-size: 0.88em; padding: 1px 5px; border-radius: 4px; background: var(--surface); border: var(--border-hairline) solid var(--line); color: var(--ink); overflow-wrap: anywhere; }
+.code-block {
+  margin: var(--space-12) 0 var(--space-16); padding: var(--space-14) var(--space-18);
+  background: var(--surface); border: var(--border-hairline) solid var(--line); border-radius: var(--radius);
+  overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; color: var(--ink);
+}
+.write-up .code-block code { padding: 0; border: 0; background: none; font-size: inherit; overflow-wrap: normal; white-space: pre; }
+.code-block:focus-visible, .table-scroll:focus-visible { outline: var(--focus-ring) solid var(--azure-bright); outline-offset: var(--focus-ring); }
+.table-scroll { position: relative; overflow-x: auto; }
+.table-scroll + .table-scroll, .table-note + .table-scroll { margin-top: var(--space-28); }
+.fact-list { list-style: none; padding: 0; margin: 0; color: var(--ink-soft); font-size: 14.5px; }
+.fact-list li + li { margin-top: var(--space-8); }
+.fact-list strong { color: var(--ink); }
+
+/* Certification rows: status badge, official name, issuer and date, "Verify →".
+   build.py leaves "Verify →" out until data/certifications.json has the issuer's URL. */
+.cert-group { display: flex; flex-direction: column; gap: var(--space-12); }
+.cert-group + .cert-group { margin-top: var(--space-40); }
+.cert-group h2 { font-size: 22px; margin-bottom: var(--space-4); }
+.cert-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12) var(--space-20);
+  background: var(--surface); border: var(--border-hairline) solid var(--line); border-radius: var(--radius);
+  padding: var(--space-18) var(--space-24);
+}
+.cert-row .badge { white-space: nowrap; min-width: 112px; justify-content: center; }
+.cert-body { flex: 1 1 320px; min-width: 0; }
+.cert-name { font-weight: 600; color: var(--ink); }
+.cert-meta { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-faint); }
+.cert-row .card-link { white-space: nowrap; }
+.next-box { margin-top: var(--space-40); }
+.next-box h2 { font-size: 19px; margin-bottom: var(--space-8); }
+
+/* Lab list (home "Latest lab notes"): one row per lab, the whole row is the link. */
+.lab-list { background: var(--surface); border: var(--border-hairline) solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.lab-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-24);
+  padding: var(--space-16) var(--space-20); color: var(--ink);
+  transition: background-color 0.2s ease;
+}
+.lab-row + .lab-row, .lab-list .lab-more { border-top: var(--border-hairline) solid var(--line); }
+.lab-row:hover, .lab-row:focus-visible { background: var(--surface-tint); color: var(--ink); text-decoration: none; }
+.lab-row:hover .card-link { text-decoration: underline; }
+.lab-date { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-faint); white-space: nowrap; }
+.lab-row .lab-date { width: 96px; }
+.lab-title { font-weight: 600; flex: 1 1 260px; }
+.lab-tags { display: inline-flex; flex-wrap: wrap; gap: var(--space-6); }
+.lab-more { margin: 0; padding: var(--space-14) var(--space-20); font-size: 14.5px; color: var(--ink-faint); }
+
 /* Status pill */
 .status-pill {
   font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; font-weight: 600; white-space: nowrap;
@@ -460,8 +603,8 @@ h1, h2, h3 { font-family: var(--font-display); color: var(--ink); line-height: 1
   .hero h1 { font-size: 32px; }
   .section { padding: var(--space-48) 0; }
 
-  /* Phones: the nav needs ~450px on one row, so it becomes two rows —
-     wordmark and theme toggle on top, the section links underneath. */
+  /* Phones: the nav needs ~700px on one row, so it becomes two rows —
+     wordmark, Resume and theme toggle on top, the page links underneath. */
   .site-nav .wrap {
     position: relative;
     flex-direction: column;
@@ -473,7 +616,13 @@ h1, h2, h3 { font-family: var(--font-display); color: var(--ink); line-height: 1
     row-gap: var(--space-10);
   }
   .nav-mark { line-height: 32px; }
-  .nav-links { gap: var(--space-16); flex-wrap: wrap; }
-  .theme-toggle { position: absolute; top: var(--space-14); right: var(--space-24); }
+  /* 5 links fit one row at 375px; narrower screens wrap them rather than scroll. */
+  .nav-links { gap: var(--space-8) var(--space-12); flex-wrap: wrap; }
+  .nav-links > a { font-size: 13.5px; }
+  .card-grid.cols-2 { grid-template-columns: 1fr; }
+  .page-hero { padding: var(--space-48) 0 var(--space-36); }
+  .page-hero h1 { font-size: 30px; }
+  .lab-row .lab-date { width: auto; }
+  .nav-actions { position: absolute; top: var(--space-14); right: var(--space-24); }
   [id] { scroll-margin-top: 116px; }
 }

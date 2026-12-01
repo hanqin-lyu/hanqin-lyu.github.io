@@ -1,0 +1,82 @@
+{
+  "layers": [
+    { "num": "01", "name": "Identity" },
+    { "num": "02", "name": "Infrastructure guardrails" },
+    { "num": "03", "name": "Detection and response" },
+    { "num": "04", "name": "Investigation" }
+  ],
+  "projects": [
+    {
+      "layer": "01",
+      "status": "GOVERNED",
+      "planned": false,
+      "featured": true,
+      "briefing": true,
+      "title": "Zero-trust identity governance platform on Entra ID",
+      "teaser": "Least privilege with PIM, risk-adaptive Conditional Access and secret-free pipelines.",
+      "summary": "Least privilege with PIM, risk-adaptive Conditional Access, secret-free pipelines and governed access with lifecycle automation.",
+      "tags": ["Entra ID", "PIM", "Conditional Access", "GitHub Actions OIDC"],
+      "href": "Projects/Zero-Trust Identity Governance Platform on Microsoft Entra ID.html"
+    },
+    {
+      "layer": "02",
+      "status": "ENFORCED",
+      "planned": false,
+      "featured": true,
+      "briefing": true,
+      "title": "Shift-left and cloud guardrails on Azure",
+      "teaser": "With CI gates bypassed, the same code was rejected with a 403 under Deny.",
+      "summary": "3 pre-deployment gates backed by Azure Policy. With CI bypassed, the same code was rejected with a 403 under Deny.",
+      "tags": ["Terraform", "Checkov", "Azure Policy", "gitleaks"],
+      "href": "Projects/Shift-Left-Cloud-Guardrails.html"
+    },
+    {
+      "layer": "03",
+      "status": "AUTOMATED",
+      "planned": false,
+      "featured": true,
+      "briefing": true,
+      "title": "Closed-loop SOC on Azure",
+      "teaser": "4 KQL detections raise incidents; 10 Logic Apps playbooks enrich, contain and close them.",
+      "summary": "An SSH honeypot feeds Sentinel: 4 KQL detections, 10 Logic Apps playbooks, deployed as Terraform.",
+      "tags": ["Microsoft Sentinel", "KQL", "Logic Apps", "SOAR"],
+      "href": "Projects/Closed-Loop-SOC-Sentinel.html"
+    },
+    {
+      "layer": "03",
+      "status": "PLANNED",
+      "planned": true,
+      "featured": false,
+      "briefing": false,
+      "title": "AI-assisted alert triage with human-in-the-loop",
+      "teaser": "Evidence-cited triage and human approval before any action, tested against prompt injection.",
+      "summary": "Evidence-cited triage and human approval before any action, tested against prompt injection.",
+      "tags": ["Azure OpenAI", "Sentinel", "Human-in-the-loop"],
+      "href": "Projects/AI-Alert-Triage-HITL.html"
+    },
+    {
+      "layer": "04",
+      "status": "INVESTIGATED",
+      "planned": false,
+      "featured": true,
+      "briefing": true,
+      "title": "Endpoint intrusion investigation lab",
+      "teaser": "A 4-stage intrusion investigated from the alert alone, closed with a post-incident report.",
+      "summary": "A 4-stage intrusion investigated from the alert alone: 26 alerts, one incident, a client-facing report.",
+      "tags": ["Defender for Endpoint", "KQL", "Atomic Red Team"],
+      "href": "Projects/Endpoint-IR-Lab.html"
+    },
+    {
+      "layer": "04",
+      "status": "PLANNED",
+      "planned": true,
+      "featured": false,
+      "briefing": false,
+      "title": "M365 account compromise and BEC investigation lab",
+      "teaser": "Phishing, OAuth consent persistence and payment fraud in an E5 tenant, investigated and reported.",
+      "summary": "Phishing, OAuth consent persistence and payment fraud in an E5 tenant, investigated and reported.",
+      "tags": ["Defender XDR", "Entra ID", "BEC"],
+      "href": "Projects/M365-BEC-IR-Lab.html"
+    }
+  ]
+}

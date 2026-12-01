@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projects – Hanqin Lyu</title>
+<meta name="description" content="Cloud security projects grouped by layer: identity governance, infrastructure guardrails, detection and response, and incident investigation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js" defer></script>
+</head>
+<body>
+
+<!-- build:nav -->
+<nav class="site-nav" aria-label="Main">
+  <div class="wrap">
+    <a class="nav-mark" href="./">Hanqin<span>Lyu</span></a>
+    <div class="nav-links">
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="labs.html">Labs <span class="nav-count">1<span class="sr-only"> lab</span></span></a>
+      <a href="certifications.html">Certifications</a>
+      <a href="index.html#about">About</a>
+      <a href="mailto:hello@hanqinlyu.com">Contact</a>
+      <span class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="Hanqin_Lyu_Cloud_Security_Engineer_Resume.pdf">Resume ↓</a>
+        <button class="theme-toggle" type="button" aria-label="Switch colour theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>
+        </button>
+      </span>
+    </div>
+  </div>
+</nav>
+<!-- /build:nav -->
+
+<header class="hero page-hero">
+  <div class="wrap">
+    <div class="eyebrow">Projects</div>
+    <h1>One security architecture, built layer by layer</h1>
+    <p class="lede">Identity governance, infrastructure guardrails, detection and response, and incident investigation. <!-- build:project-split -->4 shipped, 2 planned<!-- /build:project-split -->.</p>
+    <div class="filter-row" role="group" aria-label="Filter projects by status" hidden>
+      <button class="filter-chip" type="button" data-filter="all" aria-pressed="true">All</button>
+      <button class="filter-chip" type="button" data-filter="shipped" aria-pressed="false">Shipped</button>
+      <button class="filter-chip" type="button" data-filter="planned" aria-pressed="false">Planned</button>
+    </div>
+  </div>
+</header>
+
+<main class="page-main">
+  <div class="wrap">
+  <!-- build:project-groups -->
+  <section class="layer-group" aria-labelledby="layer-01">
+    <div class="layer-head"><span class="layer-num">01</span><h2 id="layer-01">Identity</h2></div>
+    <div class="card-grid cols-2">
+      <a class="project-card" href="Projects/Zero-Trust%20Identity%20Governance%20Platform%20on%20Microsoft%20Entra%20ID.html" data-status="shipped">
+        <div class="card-top">
+          <h3 class="trim">Zero-trust identity governance platform on Entra ID</h3>
+          <span class="status-pill">GOVERNED</span>
+        </div>
+        <p>Least privilege with PIM, risk-adaptive Conditional Access, secret-free pipelines and governed access with lifecycle automation.</p>
+        <div class="tag-row"><span class="tag">Entra ID</span><span class="tag">PIM</span><span class="tag">Conditional Access</span><span class="tag">GitHub Actions OIDC</span></div>
+        <span class="card-links"><span class="card-link">View details →</span><span class="card-link card-briefing" data-briefing>60-sec briefing →</span></span>
+      </a>
+    </div>
+  </section>
+  <section class="layer-group" aria-labelledby="layer-02">
+    <div class="layer-head"><span class="layer-num">02</span><h2 id="layer-02">Infrastructure guardrails</h2></div>
+    <div class="card-grid cols-2">
+      <a class="project-card" href="Projects/Shift-Left-Cloud-Guardrails.html" data-status="shipped">
+        <div class="card-top">
+          <h3 class="trim">Shift-left and cloud guardrails on Azure</h3>
+          <span class="status-pill">ENFORCED</span>
+        </div>
+        <p>3 pre-deployment gates backed by Azure Policy. With CI bypassed, the same code was rejected with a 403 under Deny.</p>
+        <div class="tag-row"><span class="tag">Terraform</span><span class="tag">Checkov</span><span class="tag">Azure Policy</span><span class="tag">gitleaks</span></div>
+        <span class="card-links"><span class="card-link">View details →</span><span class="card-link card-briefing" data-briefing>60-sec briefing →</span></span>
+      </a>
+    </div>
+  </section>
+  <section class="layer-group" aria-labelledby="layer-03">
+    <div class="layer-head"><span class="layer-num">03</span><h2 id="layer-03">Detection and response</h2></div>
+    <div class="card-grid cols-2">
+      <a class="project-card" href="Projects/Closed-Loop-SOC-Sentinel.html" data-status="shipped">
+        <div class="card-top">
+          <h3 class="trim">Closed-loop SOC on Azure</h3>
+          <span class="status-pill">AUTOMATED</span>
+        </div>
+        <p>An SSH honeypot feeds Sentinel: 4 KQL detections, 10 Logic Apps playbooks, deployed as Terraform.</p>
+        <div class="tag-row"><span class="tag">Microsoft Sentinel</span><span class="tag">KQL</span><span class="tag">Logic Apps</span><span class="tag">SOAR</span></div>
+        <span class="card-links"><span class="card-link">View details →</span><span class="card-link card-briefing" data-briefing>60-sec briefing →</span></span>
+      </a>
+      <a class="project-card" href="Projects/AI-Alert-Triage-HITL.html" data-status="planned">
+        <div class="card-top">
+          <h3 class="trim">AI-assisted alert triage with human-in-the-loop</h3>
+          <span class="status-pill in-progress">PLANNED</span>
+        </div>
+        <p>Evidence-cited triage and human approval before any action, tested against prompt injection.</p>
+        <div class="tag-row"><span class="tag">Azure OpenAI</span><span class="tag">Sentinel</span><span class="tag">Human-in-the-loop</span></div>
+        <span class="card-links"><span class="card-link">Read the design →</span></span>
+      </a>
+    </div>
+  </section>
+  <section class="layer-group" aria-labelledby="layer-04">
+    <div class="layer-head"><span class="layer-num">04</span><h2 id="layer-04">Investigation</h2></div>
+    <div class="card-grid cols-2">
+      <a class="project-card" href="Projects/Endpoint-IR-Lab.html" data-status="shipped">
+        <div class="card-top">
+          <h3 class="trim">Endpoint intrusion investigation lab</h3>
+          <span class="status-pill">INVESTIGATED</span>
+        </div>
+        <p>A 4-stage intrusion investigated from the alert alone: 26 alerts, one incident, a client-facing report.</p>
+        <div class="tag-row"><span class="tag">Defender for Endpoint</span><span class="tag">KQL</span><span class="tag">Atomic Red Team</span></div>
+        <span class="card-links"><span class="card-link">View details →</span><span class="card-link card-briefing" data-briefing>60-sec briefing →</span></span>
+      </a>
+      <a class="project-card" href="Projects/M365-BEC-IR-Lab.html" data-status="planned">
+        <div class="card-top">
+          <h3 class="trim">M365 account compromise and BEC investigation lab</h3>
+          <span class="status-pill in-progress">PLANNED</span>
+        </div>
+        <p>Phishing, OAuth consent persistence and payment fraud in an E5 tenant, investigated and reported.</p>
+        <div class="tag-row"><span class="tag">Defender XDR</span><span class="tag">Entra ID</span><span class="tag">BEC</span></div>
+        <span class="card-links"><span class="card-link">Read the design →</span></span>
+      </a>
+    </div>
+  </section>
+  <!-- /build:project-groups -->
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>© 2026 Hanqin Lyu · <a href="https://github.com/hanqin-lyu">GitHub</a> · <a href="https://www.linkedin.com/in/hanqin-lyu/">LinkedIn</a> · <a href="mailto:hello@hanqinlyu.com">Email</a></p>
+  </div>
+</footer>
+
+<script src="site.js" defer></script>
+
+</body>
+</html>

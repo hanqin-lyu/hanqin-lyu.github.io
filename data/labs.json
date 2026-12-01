@@ -1,0 +1,17 @@
+{
+  "labs": [
+    {
+      "date": "2026-12-01",
+      "title": "PoisonedCredentials",
+      "short": "PoisonedCredentials – LLMNR/NBT-NS poisoning",
+      "subtitle": "LLMNR/NBT-NS poisoning to credential theft and SMB lateral movement",
+      "platform": "CyberDefenders",
+      "difficulty": "easy",
+      "category": "Network forensics",
+      "track": "SOC Tier 1",
+      "attack": ["T1557.001", "T1078", "T1021.002"],
+      "tools": ["Wireshark"],
+      "href": "Labs/poisonedcredentials.html"
+    }
+  ]
+}

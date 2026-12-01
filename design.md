@@ -73,17 +73,17 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 
 | 位置 | 触发 | 时长 |
 |---|---|---|
-| section 标题下方 6px（`.section:target .section-head h2`：Projects、About） | 站内锚点跳转 | 延迟 0.35s，2s 内画出、打开、停留、淡出 |
-| 认证 badge 行下方 14px（`.badge-row:target`，#certifications） | 站内锚点跳转 | 同上 |
-| 项目卡片标题下方（`h3.trim.trim-play`） | 点击卡片 | 1.2s；画出并打开后约 0.6s 跳转到项目页 |
-| 项目页 hero 标题下方 8px（`h1.trim.trim-on-load`） | 页面加载 | **反向（关闭）**：延迟 0.35s，1.8s 内以打开状态淡入、合拢到 2px 门缝、停留、收回门缝消失；只播一次 |
+| section 标题下方 6px（`.section:target .section-head h2`：About） | 站内锚点跳转 | 延迟 0.35s，2s 内画出、打开、停留、淡出 |
+| badge 行下方 14px（`.badge-row[id]:target`） | 站内锚点跳转 | 同上（样式保留；拆页后首页 badge 行已不再是锚点） |
+| 项目卡片标题下方（`h3.trim.trim-play`，首页与 Projects 页） | 点击卡片 | 1.2s；画出并打开后约 0.6s 跳转到项目页 |
+| 项目页与 lab 笔记 hero 标题下方 8px（`h1.trim.trim-on-load`） | 页面加载 | **反向（关闭）**：延迟 0.35s，1.8s 内以打开状态淡入、合拢到 2px 门缝、停留、收回门缝消失；只播一次 |
 
 开门与关门是一来一回：在首页点卡片是“打开柜门”，进入项目页是“门在身后关上”。不要让项目页标题也播放打开动画。
 
 另有 hero eyebrow 前 18px 短横线的开场画出（0.2s 延迟、0.9s），是同一母题的单线版本。
 
 - 静止时不可见，绝对定位，不改变排版；section 标题与说明之间为此留 `space-14`。
-- 重复点击同一锚点：页面脚本切换 `.trim-replay`，换用内容相同的 `*-replay` 关键帧来重播。
+- 重复点击同一锚点：`site.js` 切换 `.trim-replay`，换用内容相同的 `*-replay` 关键帧来重播。
 - 点击卡片的延迟只对普通左键生效；Cmd / Ctrl / Shift 点击与 `prefers-reduced-motion` 直接跳转，不播放。浏览器“返回”时 `pageshow` 复位卡片。
 - 只给“刚被到达或打开”的标题用：不常驻、不换色、不加粗，一屏同时最多一对在动。
 
@@ -96,6 +96,31 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 - 切换时 `theme.js` 给 `<html>` 加约 0.45s 的 `.theme-switching`，让背景、文字、描边 0.35s 交叉过渡；`prefers-reduced-motion` 下直接切换。
 - 按钮的 `aria-label` / `title` 随状态变为 “Switch to dark mode / light mode”，`aria-pressed` 表示是否为 dark。
 - Mermaid 图的配色固定为浅色，所以 `diagram-block` 在两个主题下都保持浅色底（`diagram-surface`）。
+
+## 站点结构与生成
+
+站点拆成 5 类页面，各有自己的导航项；首页只做“橱窗”，高度不随内容增长。
+
+| 页面 | 内容 | 增长方式 |
+|---|---|---|
+| `index.html` | hero、4 个精选项目（2 列）、最新 3 篇 lab 笔记、About | 固定：只显示 `featured` 项目与最新 3 篇 lab |
+| `projects.html` | 按层分组（01 Identity – 04 Investigation）的全部项目，All / Shipped / Planned 筛选 | 加项目 = 加卡片 |
+| `labs.html` | 3 个统计数字 + lab 表格（最新在前） | 加 lab = 加一行 |
+| `certifications.html` | 按组列出全部认证，状态、签发方、日期、Verify 链接 | 加认证 = 加一行 |
+| `Projects/*.html`、`Labs/*.html` | 详情页与 lab 笔记 | 每篇一页 |
+
+- **数据：** `data/projects.json`、`data/labs.json`、`data/certifications.json`。未知值写字面量 `"TODO"`，页面上显示为 “date TODO” 等可见占位；没有 URL 时不出 “Verify →”，不留死链。
+- **生成：** 根目录 `build.py`（仅标准库）只替换页面里 `<!-- build:名字 -->…<!-- /build:名字 -->` 之间的区域，其余仍是手写 HTML。区域：`nav`（每页）、`featured`、`latest-labs`、`project-total`（首页）、`project-groups`、`project-split`（Projects）、`lab-stats`、`lab-rows`（Labs）、`cert-groups`（Certifications）。生成后的 HTML 直接提交，GitHub Pages 没有构建步骤。
+- `python3 build.py` 重写页面；`python3 build.py --check` 不改文件，有页面过期时退出码为 1。
+- **脚本：** `theme.js`（主题，每页）、`site.js`（trim 重播、卡片点击 trim、Projects 筛选；首页与列表页）、`briefing.js`（项目页简报）。
+
+### 如何添加一篇 lab 笔记
+
+1. 只发布已退役或平台允许公开 write-up 的 lab。
+2. 在 `data/labs.json` 的 `labs` 里加一项：`date`（ISO，如 `2026-12-01`）、`title`、`short`（首页列表用，“名称 – 主题”）、`subtitle`、`platform`、`difficulty`、`category`、`track`、`attack`（ATT&CK ID 列表，首个显示在首页）、`tools`（首个显示在首页）、`href`（`Labs/xxx.html`）。
+3. 复制 `Labs/poisonedcredentials.html` 为新页面：`<body class="write-up">`，保留空的 `<!-- build:nav --><!-- /build:nav -->`，改 `<title>`、description、hero（eyebrow “Lab note / 类别”、`h1.trim.trim-on-load`、导语、badge 行、meta 行）和正文 section。保留平台原题链接。
+4. 运行 `python3 build.py`：导航里的 Labs 计数、首页 “Latest lab notes”、Labs 页统计与表格一起更新。
+5. 运行 `python3 build.py --check`，应输出 “All pages up to date.”。
 
 ## Briefing（60 秒简报）
 
@@ -156,6 +181,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 - Light 主题改为低眩光配色（冷灰底、灰白卡片、柔和正文色）。
 - 主题切换按钮（月亮 / 太阳）与 `theme.js`；手机端导航改为两行。
 - 60 秒简报 Briefing（`briefing.css` / `briefing.js`）：六张固定结构、默认自动播放、深链与全屏；首页卡片新增 “60-sec briefing →”。
+- 拆分为多页（首页、Projects、Labs、Certifications、lab 笔记），`data/*.json` + `build.py` 生成共享导航与列表；新增组件见下表 NavActive 至 CodeBlock。
 
 
 ## Token 参考
@@ -285,13 +311,28 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 | `Hero` | Layout | 页面开头：eyebrow + h1 + 导语 + badge 行 + CTA 行。 |
 | `Kpi` | Content | 项目页的关键指标格：大号 azure 数字 + 一行说明。 |
 | `MetaRow` | Content | 项目页 hero 下的 mono 元信息行（时间、平台、角色）。 |
-| `ProjectCard` | Content | 首页的项目卡片：标题 + 状态胶囊 + 描述 + tag 行 + “View details →”（已完成项目另有 “60-sec briefing →”）。整张卡是一个链接。 |
+| `ProjectCard` | Content | 项目卡片，整张卡是一个链接。首页版：层名 eyebrow + 状态胶囊、标题、一句 teaser、最多 3 个 tag；Projects 页版：标题 + 状态胶囊、summary、全部 tag。CTA 为 “View details →”（已完成项目另有 “60-sec briefing →”），规划中项目为 “Read the design →”。`data-status` 为 shipped / planned。 |
 | `SectionHead` | Layout | section 的 h2 与一段说明。 |
 | `SiteFooter` | Layout | 页脚：版权与 GitHub / LinkedIn / Email 链接，用 “·” 分隔。 |
-| `SiteNav` | Layout | 顶部 sticky 导航：左侧文字标 HanqinLyu，右侧 2–4 个文字链接，最后是主题切换按钮；≤640px 变两行。 |
+| `SiteNav` | Layout | 顶部 sticky 导航，由 `build.py` 生成，每页一致：左侧文字标 HanqinLyu（链接回首页），右侧 Projects、Labs（带计数）、Certifications、About、Contact，最后是 “Resume ↓” 小号次按钮与主题切换按钮；≤640px 变两行，Resume 与主题按钮在第一行右上。 |
 | `StatusPill` | Identity | 项目卡片右上角的状态胶囊：一个大写单词说明项目对安全做了什么。 |
 | `Trim` | Motion | 柜门拉手式强调动效：标题下一对短条，打开后淡出。 |
 | `ThemeToggle` | Actions | 浅色 / 深色主题切换按钮：月亮 / 太阳图标，记住访客选择。 |
 | `Tag` | Identity | 项目卡片底部的技术关键词，比 badge 更轻。 |
+| `NavActive` | Layout | 当前页导航项：`aria-current="page"`，`ink` 色、600 字重，下方 2px `azure` 短条（`::after`，不改变排版）。详情页与 lab 笔记高亮其父级 Projects / Labs；首页不高亮。 |
+| `NavCount` | Identity | 导航 Labs 后的计数胶囊：mono 11px、`line-strong` 描边、`ink-faint` 字、`radius-pill`；带 sr-only “lab / labs”。数值 = `labs.json` 条数。 |
+| `ButtonSmall` | Actions | `.btn.btn-sm`：13.5px、5px × 12px 内边距，用于导航里的 “Resume ↓”。 |
+| `BadgeLink` | Identity | `a.badge.link`：链接形态的 badge（首页 “All certifications →”）；另有 `.badge.in-progress`（`warn` 色，前缀 ○）表示进行中的认证。 |
+| `CardGrid2` | Layout | `.card-grid.cols-2`：两列项目卡片，卡片纵向 flex，CTA 贴底；≤640px 变一列。 |
+| `HeadRow` | Layout | 首页 section 标题行：左 h2，右 `head-link`（“All 6 projects →”“All labs →”）。 |
+| `PageHero` | Layout | 列表页 hero（`.hero.page-hero`）：上下 64 / 40px，h1 40px、最宽 24ch；手机端 30px。 |
+| `FilterChip` | Actions | Projects 页筛选：`button[aria-pressed]` 胶囊，选中时 `azure` 描边 + `surface-tint` 底。整行默认 `hidden`，由 `site.js` 显示，无 JS 时显示全部卡片且没有无效按钮。 |
+| `LayerGroup` | Layout | Projects 页的分层：mono `azure` 编号（01–04）+ h2，下接 `line` 分隔线与两列卡片；筛选后为空的组自动隐藏。 |
+| `LabRow` | Content | 首页 “Latest lab notes” 列表的一行，整行是一个链接：日期、标题、技术 tag、工具 tag、“Read →”；hover 时 `surface-tint` 底。少于 3 篇时末尾显示一行提示。 |
+| `StatRow` | Content | Labs 页 hero 的 3 个统计：大号 `azure` 数字 + mono 大写说明，由 `build.py` 计算。 |
+| `TableBox` | Content | `.table-box`：`surface` 底、`line` 描边、圆角，内部可横向滚动（`role="region"`、`tabindex="0"`）；lab 表格最小宽 720px。这是手机端唯一允许横向滚动的地方。 |
+| `CertRow` | Content | 认证行：状态 badge（`verified` ✓ / `in-progress` ○，最小宽 112px）、官方全名、mono 元信息（签发方 · 日期 · 分数）、“Verify →”（有 URL 时才出现）。 |
+| `CodeBlock` | Content | lab 笔记里的 Wireshark 过滤器与 KQL：`pre.code-block`，mono 13px、`surface` 底、`line` 描边、圆角，内部横向滚动且可键盘聚焦。同页的行内 `code` 为小号描边胶囊。仅作用于 `body.write-up`。 |
+| `Prose` | Content | lab 笔记正文 `.prose`：最宽 760px，h3 18px，列表与段落间距统一；配合 `.table-scroll`（表格横向滚动）与 `.fact-list`（摘要框里的要点）。 |
 
 每个组件的完整用法见在线版；类名与样式见 `style.css`（补充项的 token 化版本见在线版 `components/bundle.css`）。
