@@ -1,5 +1,32 @@
 {
+  "_note": "labs = published write-ups. upcoming = labs on the bench; status is in-progress or queued. Upcoming entries have no page yet.",
   "labs": [
+    {
+      "date": "2026-12-04",
+      "title": "Tomcat Takeover",
+      "short": "Tomcat Takeover – default credentials to a root shell",
+      "subtitle": "Port scan, default Tomcat Manager login, WAR upload, reverse shell and cron persistence",
+      "platform": "CyberDefenders",
+      "difficulty": "easy",
+      "category": "Network forensics",
+      "track": "SOC Tier 1",
+      "attack": ["T1110.001", "T1078.001", "T1505.003", "T1053.003"],
+      "tools": ["Wireshark"],
+      "href": "Labs/tomcat-takeover.html"
+    },
+    {
+      "date": "2026-12-02",
+      "title": "PsExec Hunt",
+      "short": "PsExec Hunt – lateral movement over SMB",
+      "subtitle": "PsExec over SMB from one workstation to 2 more with a shared local admin account",
+      "platform": "CyberDefenders",
+      "difficulty": "easy",
+      "category": "Network forensics",
+      "track": "SOC Tier 1",
+      "attack": ["T1021.002", "T1570", "T1569.002", "T1078.003"],
+      "tools": ["Wireshark"],
+      "href": "Labs/psexec-hunt.html"
+    },
     {
       "date": "2026-12-01",
       "title": "PoisonedCredentials",
@@ -12,6 +39,22 @@
       "attack": ["T1557.001", "T1078", "T1021.002"],
       "tools": ["Wireshark"],
       "href": "Labs/poisonedcredentials.html"
+    }
+  ],
+  "upcoming": [
+    {
+      "title": "WebStrike",
+      "short": "WebStrike – web shell upload and exfiltration",
+      "platform": "CyberDefenders",
+      "category": "Network forensics",
+      "status": "in-progress"
+    },
+    {
+      "title": "Ramnit",
+      "short": "Ramnit – memory forensics of a banking trojan",
+      "platform": "CyberDefenders",
+      "category": "Endpoint forensics",
+      "status": "queued"
     }
   ]
 }

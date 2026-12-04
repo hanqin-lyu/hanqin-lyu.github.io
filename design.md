@@ -3,12 +3,12 @@
 > 来源：`style.css` 与 `index.html`（commit 4126921）。标注【补充】的是本次新增，尚未写回 `style.css`。
 > 在线版：https://claude.ai/artifact/AWec8LgHLRaH6bgH1kTsS7
 
-一套为“云安全工程师作品集”而生的克制、证据导向的视觉语言：低眩光的冷灰底、Azure 蓝作为唯一品牌色、绿色只代表“已验证”，标题用 Space Grotesk，正文用 IBM Plex Sans，所有“机器味”的元数据（认证、标签、状态）用 IBM Plex Mono。
+一套为“云安全工程师作品集”而生的克制、证据导向的视觉语言：低眩光的冷灰底、Azure 蓝作为唯一品牌色（三条项目方向另有各自的识别色）、绿色只代表“已验证”，标题用 Space Grotesk，正文用 IBM Plex Sans，所有“机器味”的元数据（认证、标签、状态）用 IBM Plex Mono。
 
 ## 设计原则
 
 1. **证据先于修饰。** 页面像一份审计报告：状态、指标、截图、决策记录。不用插画、渐变、阴影来制造氛围。
-2. **一种品牌色。** `azure` 承担链接、主按钮、眉标、数字；其它颜色都只是信号（`verified` = 已完成，`warn` = 进行中）。
+2. **一种品牌色。** `azure` 承担链接、主按钮、眉标、数字；其它颜色都只是信号（`verified` = 已完成，`warn` = 进行中）。唯一的例外是 Architecture 的三条方向色（`track-iam` 橙、`track-cloud` 绿、`track-soc` 蓝），只用来标出一个项目属于哪条方向：卡片上的圆点、侧栏选项、面板描边与底色、卡片 hover 描边与 trim。不要拿方向色做按钮、链接或状态。
 3. **Mono 即元数据。** 凡是“可被机器核对”的信息——认证名、技术栈、状态、表头、meta——都用 `mono` 族。人写的叙述用 `body` 族。
 4. **描边为主，阴影只为交互。** 层级靠 `line` 1px 描边与 `surface` / `bg` 的明度差建立；唯一的阴影 `shadow-raised` 只在项目卡片被悬停或聚焦时出现，没有任何元素常驻阴影。
 
@@ -16,6 +16,9 @@
 
 - **语气：** 第一人称 “I”，果断、架构师口吻：先说系统做什么、再给证据（“I engineer cloud security as one system”）。不用 “moving deeper”“spent time”“Covers” 这类松散措辞，不自夸，不用 “passionate”“rockstar”。
 - **用结果说话：** 写可验证的结果——“the same code that deployed under Audit was rejected with a 403 under Deny”。规划中的项目用现在时描述设计，但状态 pill 必须如实（`PLANNED` / `IN PROGRESS`）。
+- **Hero 讲行动、留悬念，不喊口号：** 首页 hero 用一两句写我做了什么（“I build Azure environments and then try to break into them…”），再用一句 hook 抛出问题（“Each time, the same question: would anything notice?”）。不要在 hero 里放架构总览或 badge 墙。
+- **只写有出处的事实：** 卡片、时间线、briefing 里的每个数字和名词都要能在项目原文或计划文件里找到；没有依据就不写，规划中的项目只写计划里已定的东西。
+- **命名：** 项目区叫 **Architecture**，lab 笔记叫 **Write-ups**（避免 “projects / labs” 的歧义）；三条方向是 “IAM”、“Cloud and AI”、“Blue team / SOC”。
 - **英文变体：澳洲英语（`lang="en-AU"`）**，遵循 Australian Government Style Manual：
   - 拼写：colour、defence、organise、licence（名词）、centre、analyse。
   - 大小写：所有标题（页面 `<title>`、h1–h3、项目名、eyebrow、卡片标题）用句首大写（sentence case），冒号后也小写（“Module 2: the closed loop”）；产品与功能的官方名称保留大写（Microsoft Sentinel、Conditional Access、Azure Policy、Key Vault、Defender for Endpoint）；Microsoft 文档里小写的功能名照小写（workload identity federation、entitlement management、lifecycle workflows、advanced hunting、managed identity）。按钮与链接同样句首大写（“View projects”“Download resume (PDF)”）。eyebrow、status pill、表头在页面上由 CSS 显示为全大写，源文本仍写句首大写。
@@ -35,6 +38,7 @@
 - 链接与主操作用 `azure`，hover 用 `azure-bright`；主按钮文字用 `on-azure`（不要写死 `#fff`，dark 主题会失效）。
 - `verified` + `verified-tint` + `verified-line` 只用于“已完成/已认证”；`warn` + `warn-tint` + `warn-line` 只用于“进行中”。两者都必须同时有文字或字形（✓ / ○ / 单词），不能只靠色相区分。
 - `surface-tint` + `azure-line` 是“相关/延伸阅读”的底，例如 `related-box` 与 azure badge。
+- **方向色：** `track-iam`（橙）/ `track-cloud`（绿）/ `track-soc`（蓝）各配一个 `-tint` 底，只出现在带 `data-track` 的元素上，CSS 把它们映射为局部变量 `--track` / `--track-tint`。`track-iam` 与 `warn` 色相接近，但方向色只用于圆点和描边、`warn` 只用于进行中胶囊，两者不会出现在同一个位置。
 - **Light 主题为长时间阅读调校：** 底色 `bg` 用低眩光冷灰 `#eef0f3`（不是近白），卡片 `surface` 用灰白 `#f8f9fa`（不是纯白），正文 `ink` 用 `#1b2230`（不是纯近黑）。最大文字对比约 15:1，所有文字组合仍达 WCAG AA。不要把 `surface` 改回 `#ffffff`，也不要引入暖米色，保持冷灰的技术调性。
 - **Dark 主题：** 所有颜色 token 都有 dark 值。azure 在 dark 中提亮到 `#5aa9e6`，所以主按钮文字随 `on-azure` 变为深色。
 - **文字选中：** `::selection` 用 `azure-line` 底、`ink` 字。
@@ -49,7 +53,7 @@
 
 ## 间距与布局
 
-- 内容居中，`.wrap` 最大 `wrap-max`（920px），左右 gutter `space-24`。单列阅读体验，项目卡片也是单列网格（`card-grid`，间距 `space-20`）。
+- 内容居中，`.wrap` 最大 `wrap-max`（920px），左右 gutter `space-24`。单列阅读体验；首页 3 张方向简卡用三列网格（`card-grid.cols-3`，间距 `space-20`，≤760px 变一列），Architecture 页面板里的卡片是单列。
 - 纵向节奏：section 上下 `space-64`（移动端 `space-48`），hero 顶部 `space-96`；section 之间用 `line` 分隔线，最后一个 section 无分隔线。
 - 间距 token 以像素命名（`space-4` = 4px），源站使用的半步（6/10/14/18）都保留，不要四舍五入到 8px 网格。
 - 唯一断点 `breakpoint-sm`（640px）。导航 sticky，高 `nav-height`，锚点用 `scroll-offset`（88px）避让。≤640px 时导航变两行：上行文字标 + 主题切换按钮，下行链接；锚点避让 116px。
@@ -66,6 +70,7 @@
 - **Hover：** 链接 `azure` → `azure-bright` 并加下划线；导航链接只变色不加下划线；项目卡片描边变 `azure`、上移 2px 并浮起 `shadow-raised`；次按钮描边与文字变 `azure`。
 - **Focus：** 所有可聚焦元素 `focus-ring`（2px）实线 `azure-bright` 外框，offset 2px；在 `bg`、`surface` 上均 ≥3:1。键盘聚焦项目卡片时同样浮起阴影。
 - **动效：** 0.2s ease 的描边/位移过渡、平滑滚动，以及下面的 trim 动画；`prefers-reduced-motion: reduce` 时全部关闭。
+- **呼吸灯：** 两种节奏，表达两种含义。快闪 `live-pulse`（1.6s，透明度 1 → 0.25）只给 “In progress” 胶囊里的 `live-dot`，表示“正在做”；慢呼吸 `breathe`（3.6s，透明度 1 → 0.45、缩放 1 → 0.8）表示“在线 / 已验证”，用在首页卡片的方向圆点、已发布 write-up 日期前的绿点、证书 ✓。同一组里相邻元素错开 `animation-delay`，不同步闪。不要再推广到其它元素，否则 “In progress” 就不显眼了。
 
 ## Trim
 
@@ -75,7 +80,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 |---|---|---|
 | section 标题下方 6px（`.section:target .section-head h2`：About） | 站内锚点跳转 | 延迟 0.35s，2s 内画出、打开、停留、淡出 |
 | badge 行下方 14px（`.badge-row[id]:target`） | 站内锚点跳转 | 同上（样式保留；拆页后首页 badge 行已不再是锚点） |
-| 项目卡片标题下方（`h3.trim.trim-play`，首页与 Projects 页） | 点击卡片 | 1.2s；画出并打开后约 0.6s 跳转到项目页 |
+| 项目卡片标题下方（`h3.trim.trim-play`，首页与 Architecture 页；带 `data-track` 时短条用方向色） | 点击卡片 | 1.2s；画出并打开后约 0.6s 跳转到项目页 |
 | 项目页与 lab 笔记 hero 标题下方 8px（`h1.trim.trim-on-load`） | 页面加载 | **反向（关闭）**：延迟 0.35s，1.8s 内以打开状态淡入、合拢到 2px 门缝、停留、收回门缝消失；只播一次 |
 
 开门与关门是一来一回：在首页点卡片是“打开柜门”，进入项目页是“门在身后关上”。不要让项目页标题也播放打开动画。
@@ -103,28 +108,32 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 
 | 页面 | 内容 | 增长方式 |
 |---|---|---|
-| `index.html` | hero、4 个精选项目（2 列）、最新 3 篇 lab 笔记、About | 固定：只显示 `featured` 项目与最新 3 篇 lab |
-| `projects.html` | 按层分组（01 Identity – 04 Investigation）的全部项目，All / Shipped / Planned 筛选 | 加项目 = 加卡片 |
-| `labs.html` | 3 个统计数字 + lab 表格（最新在前） | 加 lab = 加一行 |
+| `index.html` | hero（行动 + 悬念）、“What happened” 3 张简卡（每条方向一张，3 列）、最新 3 篇 write-up + “On the bench”、About（两段 + 两个证明链接） | 固定：只显示 `featured` 项目与最新 3 篇 write-up |
+| `projects.html`（Architecture） | 侧栏三条方向（IAM / Cloud and AI / Blue team / SOC），悬停或点击切换右侧面板 | 加项目 = 在对应方向加卡片 |
+| `labs.html`（Write-ups） | 3 个统计数字 + write-up 表格（最新在前）+ “On the bench”（进行中 / 排队中） | 加 write-up = 加一行 |
 | `certifications.html` | 按组列出全部认证，状态、签发方、日期、Verify 链接 | 加认证 = 加一行 |
 | `Projects/*.html`、`Labs/*.html` | 详情页与 lab 笔记 | 每篇一页 |
 
 - **数据：** `data/projects.json`、`data/labs.json`、`data/certifications.json`。未知值写字面量 `"TODO"`，页面上显示为 “date TODO” 等可见占位；没有 URL 时不出 “Verify →”，不留死链。
-- **生成：** 根目录 `build.py`（仅标准库）只替换页面里 `<!-- build:名字 -->…<!-- /build:名字 -->` 之间的区域，其余仍是手写 HTML。区域：`nav`（每页）、`featured`、`latest-labs`、`project-total`（首页）、`project-groups`、`project-split`（Projects）、`lab-stats`、`lab-rows`（Labs）、`cert-groups`（Certifications）。生成后的 HTML 直接提交，GitHub Pages 没有构建步骤。
+- **生成：** 根目录 `build.py`（仅标准库）只替换页面里 `<!-- build:名字 -->…<!-- /build:名字 -->` 之间的区域，其余仍是手写 HTML。区域：`nav`（每页）、`featured`、`latest-labs`、`project-total`（首页）、`project-tracks`、`project-split`（Architecture）、`lab-stats`、`lab-rows`、`lab-upcoming`（Write-ups）、`cert-groups`（Certifications）。方向在 `data/projects.json` 的 `tracks` 里定义，每个项目用 `track` 字段归属；规划中且还没有设计页的项目不写 `href`，生成一张不可点击的卡片。`data/labs.json` 的 `upcoming` 列出还在做的 lab（`in-progress` / `queued`），没有页面。生成后的 HTML 直接提交，GitHub Pages 没有构建步骤。
 - `python3 build.py` 重写页面；`python3 build.py --check` 不改文件，有页面过期时退出码为 1。
-- **脚本：** `theme.js`（主题，每页）、`site.js`（trim 重播、卡片点击 trim、Projects 筛选；首页与列表页）、`briefing.js`（项目页简报）。
+- **脚本：** `theme.js`（主题，每页）、`site.js`（trim 重播、卡片点击 trim、Architecture 方向切换；首页与列表页）、`briefing.js`（项目页简报）、`toc.js`（项目页与 write-up 的侧边章节导航）。
 
 ### 如何添加一篇 lab 笔记
 
 1. 只发布已退役或平台允许公开 write-up 的 lab。
 2. 在 `data/labs.json` 的 `labs` 里加一项：`date`（ISO，如 `2026-12-01`）、`title`、`short`（首页列表用，“名称 – 主题”）、`subtitle`、`platform`、`difficulty`、`category`、`track`、`attack`（ATT&CK ID 列表，首个显示在首页）、`tools`（首个显示在首页）、`href`（`Labs/xxx.html`）。
-3. 复制 `Labs/poisonedcredentials.html` 为新页面：`<body class="write-up">`，保留空的 `<!-- build:nav --><!-- /build:nav -->`，改 `<title>`、description、hero（eyebrow “Lab note / 类别”、`h1.trim.trim-on-load`、导语、badge 行、meta 行）和正文 section。保留平台原题链接。
-4. 运行 `python3 build.py`：导航里的 Labs 计数、首页 “Latest lab notes”、Labs 页统计与表格一起更新。
+3. 复制 `Labs/poisonedcredentials.html` 为新页面：`<body class="write-up">`，保留空的 `<!-- build:nav --><!-- /build:nav -->`，改 `<title>`、description、hero（eyebrow “Write-up / 类别”、`h1.trim.trim-on-load`、导语、badge 行、meta 行）。正文只有三个 section，它是调查报告，不是技术博客：
+   - **Summary**（`#summary`）：一句结论、`fact-list` 要点（来源、证据、影响、ATT&CK）、`#timeline` 时间线（`FlagTimeline`，每行一个或几个 Flag 链接）、IOC 表。
+   - **Analysis**（`#analysis`）：开头一句原理，然后每个 Flag 一个 `article.flag-step#flag-N`：问题、一条过滤器、发现，末尾 “↑ Timeline”。截图放在对应的 Flag 里（`evidence`，图放 `Labs/images/<lab>/`，压成 JPEG）。
+   - **Response and hardening**（`#response`）：Respond 列表、一条 Sentinel 查询（注明未在本 lab 运行时照写）、Harden 表，最后一列写 “在第几个 Flag 打断攻击链”。
+   保留平台原题链接。不再写 Background、Lessons learned、单独的 MITRE 表。
+4. 如果这篇原来在 `upcoming` 里，把它删掉。运行 `python3 build.py`：首页 “Latest write-ups”、Write-ups 页统计与表格一起更新。
 5. 运行 `python3 build.py --check`，应输出 “All pages up to date.”。
 
 ## Briefing（60 秒简报）
 
-给 HR、非技术 Hiring Manager 看的可翻页简报，放在每个已完成项目页的 hero 之后、Overview 之前（`<section id="briefing">`，标题 “60-second briefing”）。技术长文照旧在下面，两类读者各取所需。代码在根目录 `briefing.css` / `briefing.js`，零依赖，样式全部走 tokens。
+给 HR、非技术 Hiring Manager 看的可翻页简报，放在每个已完成项目页的 hero 之后、技术正文之前（`<section id="briefing">`，标题 “60-second briefing”）。原来的 Overview 和 “What this project demonstrates” 与简报重复，已删除。技术长文照旧在下面，两类读者各取所需。代码在根目录 `briefing.css` / `briefing.js`，零依赖，样式全部走 tokens。
 
 **六张固定结构**（`<article class="slide">`，每张一个 `slide-kicker` + `h3.slide-title.trim`）：
 
@@ -147,11 +156,11 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 - 无 JS / 打印：所有幻灯片竖排完整可读；手机（≤760px）上卡片高度跟随当前这一张。
 - 读屏：`aria-roledescription="carousel"` / `"slide"`，`aria-live` 播报 “Slide 2 of 6”，非当前页 `inert`。
 
-**入口：** 首页已完成项目的卡片里有 “60-sec briefing →”（`card-briefing`，`ink-soft`），直达项目页 `#briefing`。
+**入口：** Architecture 页已完成项目的卡片里有 “60-sec briefing →”（`card-briefing`，`ink-soft`），直达项目页 `#briefing`。首页简卡不放这个入口。
 
 ## 图像与图表
 
-- 截图放在 `evidence` 中：满宽、`line` 描边、`radius` 圆角，下接 `diagram-caption`。
+- 截图放在 `evidence` 中：满宽、`line` 描边、`radius` 圆角，下接 `diagram-caption`。上传前看一遍截图，确认只有实验数据；长边压到 1600px 以内。
 - 架构与流程图用 Mermaid，放在 `diagram-block` 中（`surface` 底、`space-24` 内边距、可横向滚动）。
 - 不使用装饰性照片、头像或插画。
 
@@ -183,6 +192,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 - 文案改为果断的架构师口吻，并统一为澳洲英语（Australian Government Style Manual）：sentence case、spaced en dash、and 代替 &、2 以上用数字、`lang="en-AU"`。
 - 60 秒简报 Briefing（`briefing.css` / `briefing.js`）：六张固定结构、默认自动播放、深链与全屏；首页卡片新增 “60-sec briefing →”。
 - 拆分为多页（首页、Projects、Labs、Certifications、lab 笔记），`data/*.json` + `build.py` 生成共享导航与列表；新增组件 NavActive、NavCount、ButtonSmall、BadgeLink、CardGrid2、HeadRow、PageHero、FilterChip、LayerGroup、LabRow、StatRow、TableBox、CertRow、CodeBlock、Prose。
+- 首页改为“橱窗”：hero 讲行动与悬念、3 张方向简卡、About 两段加证明链接。Projects 改名 Architecture，按三条方向（IAM / Cloud and AI / Blue team / SOC）做侧栏切换，新增方向色 token；Labs 改名 Write-ups，加 “On the bench”。去掉导航计数、筛选胶囊、分层分组与首页两列网格（NavCount、FilterChip、LayerGroup、CardGrid2）；新增 SimpleCard、CardGrid3、Tracks、SectionRail、Breathe / LiveDot、UpcomingLabRow、FlagTimeline。项目页删去 Overview 与 “What this project demonstrates”，加侧边章节导航；write-up 改为 Summary / Analysis / Response 三段式。
 
 
 ## Token 参考
@@ -211,6 +221,12 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 | `--warn-line` | `#ffd9a0` | `#5a3d14` | 【补充，原为硬编码】progress-banner 描边。 |
 | `--warn-ink` | `#92400e` | `#f8c27a` | 【补充，原为硬编码】progress-banner 正文，读于 warn-tint（light 7.3:1）。 |
 | `--warn-ink-strong` | `#78350f` | `#fcd9a8` | 【补充，原为硬编码】progress-banner 中的 strong 强调。 |
+| `--track-iam` | `#B4500A` | `#F29A5A` | IAM 方向色（橙）：方向圆点、选中的侧栏选项、面板描边与标题、卡片 hover 描边与 trim。只用于方向识别。 |
+| `--track-iam-tint` | `#FBEDE3` | `#2A1A0F` | IAM 面板与选中选项的底色。 |
+| `--track-cloud` | `#1D7A46` | `#5CC98D` | Cloud and AI 方向色（绿），用法同上。 |
+| `--track-cloud-tint` | `#E4F2EA` | `#0F2A1C` | Cloud and AI 面板与选中选项的底色。 |
+| `--track-soc` | `#115EA3` | `#5AA9E6` | Blue team / SOC 方向色（蓝，与 `azure` 同值），用法同上。 |
+| `--track-soc-tint` | `#E6EEF6` | `#0F2238` | Blue team / SOC 面板与选中选项的底色。 |
 
 ### 字体样式
 
@@ -312,24 +328,28 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 | `Hero` | Layout | 页面开头：eyebrow + h1 + 导语 + badge 行 + CTA 行。 |
 | `Kpi` | Content | 项目页的关键指标格：大号 azure 数字 + 一行说明。 |
 | `MetaRow` | Content | 项目页 hero 下的 mono 元信息行（时间、平台、角色）。 |
-| `ProjectCard` | Content | 项目卡片，整张卡是一个链接。首页版：层名 eyebrow + 状态胶囊、标题、一句 teaser、最多 3 个 tag；Projects 页版：标题 + 状态胶囊、summary、全部 tag。CTA 为 “View details →”（已完成项目另有 “60-sec briefing →”），规划中项目为 “Read the design →”。`data-status` 为 shipped / planned。 |
+| `ProjectCard` | Content | Architecture 页面板里的项目卡片，整张卡是一个链接：标题 + 状态胶囊、summary、全部 tag。CTA 为 “View details →”（已完成项目另有 “60-sec briefing →”），规划中项目为 “Read the design →”。规划中且还没有设计页的项目是 `div.project-card.no-page`：没有 CTA，hover 不浮起。`data-status` 为 shipped / planned。首页用 `SimpleCard`。 |
 | `SectionHead` | Layout | section 的 h2 与一段说明。 |
 | `SiteFooter` | Layout | 页脚：版权与 GitHub / LinkedIn / Email 链接，用 “·” 分隔。 |
-| `SiteNav` | Layout | 顶部 sticky 导航，由 `build.py` 生成，每页一致：左侧文字标 HanqinLyu（链接回首页），右侧 Projects、Labs（带计数）、Certifications、About、Contact，最后是 “Resume ↓” 小号次按钮与主题切换按钮；≤640px 变两行，Resume 与主题按钮在第一行右上。 |
-| `StatusPill` | Identity | 项目卡片右上角的状态胶囊：一个大写单词说明项目对安全做了什么。 |
+| `SiteNav` | Layout | 顶部 sticky 导航，由 `build.py` 生成，每页一致：左侧文字标 HanqinLyu（链接回首页），右侧 Architecture、Write-ups、Certifications、About、Contact（不带计数），最后是 “Resume ↓” 小号次按钮与主题切换按钮；≤640px 变两行，Resume 与主题按钮在第一行右上。 |
+| `StatusPill` | Identity | 项目卡片右上角的状态胶囊：一个大写单词说明项目对安全做了什么。另有 `.queued`（虚线描边）给排队中的 lab；进行中的胶囊里可放 `live-dot`。 |
 | `Trim` | Motion | 柜门拉手式强调动效：标题下一对短条，打开后淡出。 |
 | `ThemeToggle` | Actions | 浅色 / 深色主题切换按钮：月亮 / 太阳图标，记住访客选择。 |
 | `Tag` | Identity | 项目卡片底部的技术关键词，比 badge 更轻。 |
 | `NavActive` | Layout | 当前页导航项：`aria-current="page"`，`ink` 色、600 字重，下方 2px `azure` 短条（`::after`，不改变排版）。详情页与 lab 笔记高亮其父级 Projects / Labs；首页不高亮。 |
-| `NavCount` | Identity | 导航 Labs 后的计数胶囊：mono 11px、`line-strong` 描边、`ink-faint` 字、`radius-pill`；带 sr-only “lab / labs”。数值 = `labs.json` 条数。 |
 | `ButtonSmall` | Actions | `.btn.btn-sm`：13.5px、5px × 12px 内边距，用于导航里的 “Resume ↓”。 |
 | `BadgeLink` | Identity | `a.badge.link`：链接形态的 badge（首页 “All certifications →”）；另有 `.badge.in-progress`（`warn` 色，前缀 ○）表示进行中的认证。 |
-| `CardGrid2` | Layout | `.card-grid.cols-2`：两列项目卡片，卡片纵向 flex，CTA 贴底；≤640px 变一列。 |
-| `HeadRow` | Layout | 首页 section 标题行：左 h2，右 `head-link`（“All 6 projects →”“All labs →”）。 |
+| `HeadRow` | Layout | 首页 section 标题行：左 h2，右 `head-link`（“Full architecture – 8 projects →”“All write-ups →”）。 |
 | `PageHero` | Layout | 列表页 hero（`.hero.page-hero`）：上下 64 / 40px，h1 40px、最宽 24ch；手机端 30px。 |
-| `FilterChip` | Actions | Projects 页筛选：`button[aria-pressed]` 胶囊，选中时 `azure` 描边 + `surface-tint` 底。整行默认 `hidden`，由 `site.js` 显示，无 JS 时显示全部卡片且没有无效按钮。 |
-| `LayerGroup` | Layout | Projects 页的分层：mono `azure` 编号（01–04）+ h2，下接 `line` 分隔线与两列卡片；筛选后为空的组自动隐藏。 |
-| `LabRow` | Content | 首页 “Latest lab notes” 列表的一行，整行是一个链接：日期、标题、技术 tag、工具 tag、“Read →”；hover 时 `surface-tint` 底。少于 3 篇时末尾显示一行提示。 |
+| `LabRow` | Content | 首页 “Latest write-ups” 列表的一行，整行是一个链接：日期（前面一个慢呼吸的 `verified` 绿点）、标题、技术 tag、工具 tag、“Read →”；hover 时 `surface-tint` 底。已发布的之后接 `UpcomingLabRow`。 |
+| `UpcomingLabRow` | Content | 还在做的 lab：`div.lab-row.is-upcoming`，不可点击。日期位置换成状态胶囊：进行中 `status-pill.in-progress`（带快闪 `live-dot`，“In progress”），排队中 `status-pill.queued`（虚线描边，“Up next”）；标题与类别、平台 tag。首页列表与 Write-ups 页 “On the bench” 共用。 |
+| `SimpleCard` | Content | 首页 “What happened” 的方向简卡：`a.project-card.simple-card[data-track]`，只有方向名（前面一个方向色慢呼吸圆点）、`h3.trim` 标题、一句 teaser；没有状态、tag 和 CTA。hover 描边与 trim 用方向色。 |
+| `CardGrid3` | Layout | `.card-grid.cols-3`：首页三张方向简卡，三列；≤760px 变一列。三张卡的圆点呼吸错开 1.2s。 |
+| `Tracks` | Layout | Architecture 页：左侧 210px sticky 的 `track-list[role=tablist]`（每个 `track-tab` 有方向名与项目数，选中时方向色左边条与底色），右侧 `track-panel[role=tabpanel]`（方向色描边与底色、方向标题、一句说明、单列卡片）。悬停 90ms、点击、聚焦、方向键都会切换，`#iam` / `#cloud` / `#soc` 可直达。无 JS 时隐藏侧栏、所有面板依次显示。≤760px 侧栏变成顶部三列。 |
+| `SectionRail` | Layout | 项目页与 write-up 右侧固定的章节导航（`toc.js`）：从 `section[id][data-toc]` 生成，至少 3 节才出现；每节一条 14px 短条，当前节 28px `azure`，悬停或聚焦时显示文字标签。滚过 hero 后淡入；点击当前节会重播标题 trim。≤1100px 缩小。 |
+| `Breathe` / `LiveDot` | Motion | 状态呼吸灯：`live-dot` 快闪（1.6s）只表示“正在做”；`breathe` 慢呼吸（3.6s）表示“在线 / 已验证”，用于方向圆点、已发布 write-up 绿点、证书 ✓。相邻元素错开起点；reduced-motion 下静止。 |
+| `FlagTimeline` | Content | write-up Summary 里的竖向时间线 `ol.flag-timeline`：每行时间（mono）、角色（mono 大写，如 Victim / Attacker / Target）、一句事件、一个或几个 `a.flag-chip`（⚑ Flag N，跳到 `#flag-N`）。攻击者出手的行加 `.is-attacker`，圆点与角色用 `warn`。≤640px 变两行布局。 |
+| `FlagStep` | Content | write-up Analysis 的一步：`article.flag-step#flag-N`，标题前一个 `flag-chip`，接过滤器、发现、截图和 “↑ Timeline”。从时间线跳来时左侧 `azure` 边条亮起、底色闪一下。 |
 | `StatRow` | Content | Labs 页 hero 的 3 个统计：大号 `azure` 数字 + mono 大写说明，由 `build.py` 计算。 |
 | `TableBox` | Content | `.table-box`：`surface` 底、`line` 描边、圆角，内部可横向滚动（`role="region"`、`tabindex="0"`）；lab 表格最小宽 720px。这是手机端唯一允许横向滚动的地方。 |
 | `CertRow` | Content | 认证行：状态 badge（`verified` ✓ / `in-progress` ○，最小宽 112px）、官方全名、mono 元信息（签发方 · 日期 · 分数）、“Verify →”（有 URL 时才出现）。 |

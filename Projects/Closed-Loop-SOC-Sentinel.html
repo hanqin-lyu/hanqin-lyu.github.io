@@ -10,6 +10,7 @@
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="../style.css">
 <script src="../theme.js" defer></script>
+<script src="../toc.js" defer></script>
 <link rel="stylesheet" href="../briefing.css">
 <script src="../briefing.js" defer></script>
 <style>
@@ -39,8 +40,8 @@
   <div class="wrap">
     <a class="nav-mark" href="../">Hanqin<span>Lyu</span></a>
     <div class="nav-links">
-      <a href="../projects.html" aria-current="page">Projects</a>
-      <a href="../labs.html">Labs <span class="nav-count">1<span class="sr-only"> lab</span></span></a>
+      <a href="../projects.html" aria-current="page">Architecture</a>
+      <a href="../labs.html">Write-ups</a>
       <a href="../certifications.html">Certifications</a>
       <a href="../index.html#about">About</a>
       <a href="mailto:hello@hanqinlyu.com">Contact</a>
@@ -87,7 +88,7 @@
   </div>
 </header>
 
-<section class="section" id="briefing">
+<section class="section" id="briefing" data-toc="60-sec briefing">
   <div class="wrap">
     <div class="section-head">
       <h2>60-second briefing</h2>
@@ -182,48 +183,7 @@
   </div>
 </section>
 
-<section class="section" id="overview">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Overview</h2>
-    </div>
-    <p style="color:var(--ink-soft); max-width:70ch;">
-      The lab is one closed loop. An Ubuntu honeypot with only port 22 open, and an identity that holds no
-      roles, forwards its syslog to a Log Analytics workspace through the Azure Monitor Agent and a data
-      collection rule. Four scheduled KQL rules watch that telemetry; when one fires, Sentinel raises an
-      incident and an automation rule starts the playbooks that answer it.
-    </p>
-    <p style="color:var(--ink-soft); max-width:70ch;">
-      The question behind the project: <strong style="color:var(--ink);">once a honeypot is compromised, how
-      much of the response can run without a human – safely – and how do you prove each step actually
-      happened?</strong> The answer here is a set of single-job Logic Apps playbooks: automatic ones do only
-      safe, reversible steps (enrich, notify, block with a 24-hour expiry), and disruptive ones (end the
-      session, lock the account) are manual, run by the analyst from the incident. Every run leaves a run
-      history and an incident comment, so the triage report writes itself from evidence.
-    </p>
-
-    <div class="kpi-row">
-      <div class="kpi"><b>4</b><span>KQL detections live, mapped to MITRE ATT&amp;CK (one per priority P1–P4)</span></div>
-      <div class="kpi"><b>10</b><span>Logic Apps playbooks (PB1–PB10), one job each, deployed as code</span></div>
-      <div class="kpi"><b>24 h</b><span>auto-expiring NSG block, then an hourly playbook removes it</span></div>
-      <div class="kpi"><b>0</b><span>roles on the honeypot identity; 0 third-party secrets in the repo</span></div>
-    </div>
-
-    <p style="color:var(--ink-soft); max-width:70ch; margin-top:28px;">
-      Validated end to end on real telemetry: a brute-force run from a network outside the management range
-      raised the Low, Medium and High incidents below; the High incident auto-blocked the attacker at the
-      NSG, logged the block with its expiry, enriched the source against AbuseIPDB, and posted to Slack –
-      all before I touched it.
-    </p>
-
-    <div class="evidence">
-      <img src="images/soc-workbook-overview.png" alt="SOC closed-loop overview workbook in the Azure portal: a donut showing 10 incidents by severity (5 Low, 4 High, 1 Medium) and a stacked bar chart of new incidents over time, built over the SecurityIncident, Syslog and SOARBlocks_CL tables" loading="lazy">
-      <p class="diagram-caption">The SOC overview workbook, built in Terraform over the same tables the rules and playbooks already write – incidents by severity and over time, failed logins per hour, top source IPs, and active blocks. Counts are from the validation runs.</p>
-    </div>
-  </div>
-</section>
-
-<section class="section">
+<section class="section" id="module-1-detections" data-toc="Module 1: detections">
   <div class="wrap">
     <div class="section-head">
       <h2>Module 1: detections – 4 KQL rules, one per priority, mapped to ATT&amp;CK</h2>
@@ -253,7 +213,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="module-2-the-closed-loop" data-toc="Module 2: the closed loop">
   <div class="wrap">
     <div class="section-head">
       <h2>Module 2: the closed loop – 10 playbooks, each a single job</h2>
@@ -303,7 +263,7 @@ flowchart LR
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="module-3-containment-and-least-privilege" data-toc="Module 3: containment and least privilege">
   <div class="wrap">
     <div class="section-head">
       <h2>Module 3: containment and least privilege – each identity does one job</h2>
@@ -332,7 +292,7 @@ flowchart LR
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="module-4-same-pipeline" data-toc="Module 4: pipeline and findings">
   <div class="wrap">
     <div class="section-head">
       <h2>Module 4: same pipeline, and the honest findings of a portal-integrated Sentinel</h2>
@@ -357,25 +317,7 @@ flowchart LR
   </div>
 </section>
 
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>What this project demonstrates</h2>
-    </div>
-    <ul class="decision-list">
-      <li><strong>1. Detection engineering with evidence, not assumption</strong>
-        <span>Four KQL rules mapped to MITRE ATT&amp;CK, each exercised by a real brute-force run, including a windowing bug that only a live burst reveals – and the discipline to drop two rules that added noise.</span></li>
-      <li><strong>2. SOAR that is safe by construction</strong>
-        <span>Ten single-job playbooks split into automatic-and-reversible versus manual-and-disruptive, auto-expiring blocks, and a watchdog that catches a playbook failing. Automation does the safe work; a human owns the destructive calls.</span></li>
-      <li><strong>3. Least privilege, written as code</strong>
-        <span>Every playbook identity holds one built-in role at the smallest scope, the honeypot identity holds none, and all of it is in the Terraform plan and diff – no custom roles, no standing secrets.</span></li>
-      <li><strong>4. Honest operations</strong>
-        <span>A label that silently doesn't persist, a portal warning that's a false positive, a duplicate incident that's a test artifact – each diagnosed, decided and documented rather than hidden behind a green dashboard.</span></li>
-    </ul>
-  </div>
-</section>
-
-<section class="section">
+<section class="section" id="questions-and-answers" data-toc="Questions and answers">
   <div class="wrap">
     <div class="section-head">
       <h2>Questions and answers</h2>
@@ -397,7 +339,7 @@ flowchart LR
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="known-gaps" data-toc="Known gaps">
   <div class="wrap">
     <div class="section-head">
       <h2>Known gaps</h2>
@@ -423,7 +365,7 @@ flowchart LR
 
 <footer class="site-footer">
   <div class="wrap">
-    <p><a href="../index.html">← Back to all projects</a></p>
+    <p><a href="../projects.html">← Back to the architecture</a></p>
   </div>
 </footer>
 

@@ -36,26 +36,45 @@
     document.querySelectorAll('.trim-play').forEach(function (el) { el.classList.remove('trim-play'); });
   });
 
-  // Projects page: All / Shipped / Planned filter. The chips ship hidden, so without
-  // JavaScript every card shows and there are no buttons that do nothing.
-  var chips = document.querySelectorAll('[data-filter]');
-  if (chips.length) {
-    var bar = chips[0].parentElement;
-    bar.hidden = false;
-    var apply = function (value) {
-      chips.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-filter') === value ? 'true' : 'false'); });
-      document.querySelectorAll('.layer-group').forEach(function (group) {
-        var shown = 0;
-        group.querySelectorAll('.project-card').forEach(function (card) {
-          var keep = value === 'all' || card.getAttribute('data-status') === value;
-          card.hidden = !keep;
-          if (keep) shown++;
-        });
-        group.hidden = shown === 0;
+  // Projects page: tracks down the side. Hovering, focusing or clicking a track shows its
+  // projects; arrow keys move between tracks. Without JavaScript every panel shows in turn.
+  var tracks = document.querySelector('[data-tracks]');
+  if (tracks) {
+    var list = tracks.querySelector('[role="tablist"]');
+    var tabs = Array.prototype.slice.call(tracks.querySelectorAll('[role="tab"]'));
+    var panels = tracks.querySelectorAll('[role="tabpanel"]');
+    var select = function (tab, focus) {
+      var key = tab.getAttribute('data-track');
+      if (tracks.getAttribute('data-active') === key && tracks.classList.contains('is-ready')) return;
+      tracks.setAttribute('data-active', key);
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
       });
+      panels.forEach(function (p) { p.hidden = p.getAttribute('data-track') !== key; });
+      if (focus) tab.focus();
     };
-    chips.forEach(function (c) {
-      c.addEventListener('click', function () { apply(c.getAttribute('data-filter')); });
+    list.hidden = false;
+    var start = tabs.filter(function (t) { return '#' + t.getAttribute('data-track') === location.hash; })[0] || tabs[0];
+    select(start);
+    tracks.classList.add('is-ready');
+    var hoverTimer;
+    tabs.forEach(function (tab, i) {
+      // A short pause so sweeping the pointer past a track on the way to the cards doesn't switch.
+      tab.addEventListener('mouseenter', function () {
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(function () { select(tab); }, 90);
+      });
+      tab.addEventListener('mouseleave', function () { clearTimeout(hoverTimer); });
+      tab.addEventListener('click', function () { select(tab); });
+      tab.addEventListener('focus', function () { select(tab); });
+      tab.addEventListener('keydown', function (e) {
+        var next = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        select(tabs[(next + tabs.length) % tabs.length], true);
+      });
     });
   }
 })();

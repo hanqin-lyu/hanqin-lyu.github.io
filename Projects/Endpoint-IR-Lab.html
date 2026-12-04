@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Endpoint intrusion investigation lab</title>
+<title>Endpoint intrusion response with Defender for Endpoint</title>
 <meta name="description" content="A four-step intrusion on a Windows Server with Defender for Endpoint, investigated from the alert only, contained and cleaned on the host, turned into a standing block and written up as a client-facing post-incident report – all from real lab telemetry.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="../style.css">
 <script src="../theme.js" defer></script>
+<script src="../toc.js" defer></script>
 <link rel="stylesheet" href="../briefing.css">
 <script src="../briefing.js" defer></script>
 <style>
@@ -39,8 +40,8 @@
   <div class="wrap">
     <a class="nav-mark" href="../">Hanqin<span>Lyu</span></a>
     <div class="nav-links">
-      <a href="../projects.html" aria-current="page">Projects</a>
-      <a href="../labs.html">Labs <span class="nav-count">1<span class="sr-only"> lab</span></span></a>
+      <a href="../projects.html" aria-current="page">Architecture</a>
+      <a href="../labs.html">Write-ups</a>
       <a href="../certifications.html">Certifications</a>
       <a href="../index.html#about">About</a>
       <a href="mailto:hello@hanqinlyu.com">Contact</a>
@@ -59,7 +60,7 @@
 <header class="hero" style="padding-bottom:48px;">
   <div class="wrap">
     <div class="eyebrow">Project / Incident investigation</div>
-    <h1 class="trim trim-on-load" style="max-width:24ch;">Endpoint intrusion investigation lab</h1>
+    <h1 class="trim trim-on-load" style="max-width:24ch;">Endpoint intrusion response with Defender for Endpoint</h1>
     <p class="lede">A four-step intrusion against a Windows Server protected by Defender for Endpoint,
       investigated starting from the alert alone. I wrote the detections, rebuilt the attack from
       the telemetry, contained and cleaned the host, turned the payload into a tenant-wide block and
@@ -88,14 +89,14 @@
   </div>
 </header>
 
-<section class="section" id="briefing">
+<section class="section" id="briefing" data-toc="60-sec briefing">
   <div class="wrap">
     <div class="section-head">
       <h2>60-second briefing</h2>
       <p>The short, non-technical version. The full technical write-up follows below.</p>
     </div>
 
-    <div class="deck" data-deck="briefing" aria-label="60-second briefing: endpoint intrusion investigation lab">
+    <div class="deck" data-deck="briefing" aria-label="60-second briefing: endpoint intrusion response">
 
       <article class="slide">
         <p class="slide-kicker">The problem</p>
@@ -183,33 +184,7 @@
   </div>
 </section>
 
-<section class="section" id="overview">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Overview</h2>
-    </div>
-    <p style="color:var(--ink-soft); max-width:70ch;">
-      My earlier projects show I can build: identity governance, guardrails as code and a Sentinel SOC.
-      SOC analyst roles ask for something else – investigating suspicious behaviour on an endpoint, and
-      writing a report someone else can act on. This project practises those two things on one Windows
-      Server 2022 VM in Azure, onboarded to Defender for Endpoint through Defender for Servers Plan 1.
-    </p>
-    <p style="color:var(--ink-soft); max-width:70ch;">
-      The discipline: <strong style="color:var(--ink);">detections are written first, and the investigation
-      starts from what fired, not from the attack script.</strong> The client and case (IR-2026-FIN042) are
-      fictional; the telemetry is not. The attack ran on 24 November 2026 and the response on 25 November.
-    </p>
-
-    <div class="kpi-row">
-      <div class="kpi"><b>4</b><span>custom KQL detections, one per step, checked against the real events</span></div>
-      <div class="kpi"><b>26</b><span>alerts in Defender incident 15, one host in scope</span></div>
-      <div class="kpi"><b>13 min 27 s</b><span>first chain alert to automatic user containment</span></div>
-      <div class="kpi"><b>0</b><span>LSASS dumps – antivirus blocked both attempts</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
+<section class="section" id="the-intrusion" data-toc="The intrusion">
   <div class="wrap">
     <div class="section-head">
       <h2>The intrusion: planned vs what happened</h2>
@@ -236,7 +211,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="detections" data-toc="Detections">
   <div class="wrap">
     <div class="section-head">
       <h2>Detections: 4 custom rules and 2 tuning records</h2>
@@ -263,7 +238,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="investigation" data-toc="Investigation">
   <div class="wrap">
     <div class="section-head">
       <h2>Investigation: from the alert, with the wrong turns kept</h2>
@@ -288,7 +263,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="response-and-prevention" data-toc="Response and prevention">
   <div class="wrap">
     <div class="section-head">
       <h2>Response and prevention: what the controls really did</h2>
@@ -313,7 +288,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="ticket" data-toc="Ticket and report">
   <div class="wrap">
     <div class="section-head">
       <h2>Ticket, response times and the report</h2>
@@ -345,7 +320,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="design-decisions" data-toc="Design decisions">
   <div class="wrap">
     <div class="section-head">
       <h2>Design decisions</h2>
@@ -367,25 +342,7 @@
   </div>
 </section>
 
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>What this project demonstrates</h2>
-    </div>
-    <ul class="decision-list">
-      <li><strong>1. Investigation from the alert</strong>
-        <span>Attack story, advanced hunting and the device timeline used for the questions each one answers, with the wrong turns kept in the walkthrough instead of edited out.</span></li>
-      <li><strong>2. Detection engineering on real data</strong>
-        <span>Four rules built from the fields the real events contain, two tuning records, and a clear note on which branch of a rule could not be verified and why.</span></li>
-      <li><strong>3. Testing the controls, not trusting them</strong>
-        <span>Automatic containment, a block indicator and the incident queue each did less than the portal suggested; each gap was reproduced or checked on the host before it went into the report.</span></li>
-      <li><strong>4. Writing for the client</strong>
-        <span>A post-incident report that says what happened, what is still uncertain and what to do next, in that order.</span></li>
-    </ul>
-  </div>
-</section>
-
-<section class="section">
+<section class="section" id="known-gaps" data-toc="Known gaps">
   <div class="wrap">
     <div class="section-head">
       <h2>Known gaps</h2>
@@ -411,7 +368,7 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <p><a href="../index.html">← Back to all projects</a></p>
+    <p><a href="../projects.html">← Back to the architecture</a></p>
   </div>
 </footer>
 

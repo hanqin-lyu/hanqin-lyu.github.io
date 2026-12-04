@@ -7,8 +7,7 @@
         { "code": "SC-500", "name": "Microsoft Certified: Cloud and AI Security Engineer Associate", "issuer": "Microsoft", "status": "earned", "date": "2026-09-10", "verify": "https://learn.microsoft.com/api/credentials/share/en-us/HANQINLYU-6301/431C31F65728C94E?sharingId=45E85CA83016C169" },
         { "code": "SC-200", "name": "Microsoft Certified: Security Operations Analyst Associate", "issuer": "Microsoft", "status": "earned", "date": "2026-10-29", "score": "865", "verify": "https://learn.microsoft.com/api/credentials/share/en-us/HANQINLYU-6301/5D7F991B5B4237EE?sharingId=45E85CA83016C169" },
         { "code": "SC-300", "name": "Microsoft Certified: Identity and Access Administrator Associate", "issuer": "Microsoft", "status": "earned", "date": "2026-06-06", "verify": "https://learn.microsoft.com/api/credentials/share/en-us/HANQINLYU-6301/1DC827B97BCB3D1F?sharingId=45E85CA83016C169" },
-        { "code": "SC-900", "name": "Microsoft Certified: Security, Compliance, and Identity Fundamentals", "issuer": "Microsoft", "status": "earned", "date": "2024-12-17", "verify": "https://learn.microsoft.com/api/credentials/share/en-us/HANQINLYU-6301/68CE82F962B4605?sharingId=45E85CA83016C169" },
-        { "code": "SC-100", "name": "Microsoft Certified: Cybersecurity Architect Expert", "issuer": "Microsoft", "status": "in-progress" }
+        { "code": "SC-900", "name": "Microsoft Certified: Security, Compliance, and Identity Fundamentals", "issuer": "Microsoft", "status": "earned", "date": "2024-12-17", "verify": "https://learn.microsoft.com/api/credentials/share/en-us/HANQINLYU-6301/68CE82F962B4605?sharingId=45E85CA83016C169" }
       ]
     },
     {

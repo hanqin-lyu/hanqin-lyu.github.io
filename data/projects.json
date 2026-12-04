@@ -1,4 +1,24 @@
 {
+  "tracks": [
+    {
+      "key": "iam",
+      "name": "IAM",
+      "long": "Identity and access",
+      "blurb": "Who gets access, for how long – and what happens when a sign-in looks wrong."
+    },
+    {
+      "key": "cloud",
+      "name": "Cloud and AI",
+      "long": "Cloud and AI security",
+      "blurb": "Guardrails written as code for the cloud – and for the AI that runs on it."
+    },
+    {
+      "key": "soc",
+      "name": "Blue team / SOC",
+      "long": "Blue team / SOC",
+      "blurb": "Detect, investigate and respond – from the first alert to the closing report."
+    }
+  ],
   "layers": [
     { "num": "01", "name": "Identity" },
     { "num": "02", "name": "Infrastructure guardrails" },
@@ -8,6 +28,7 @@
   "projects": [
     {
       "layer": "01",
+      "track": "iam",
       "status": "GOVERNED",
       "planned": false,
       "featured": true,
@@ -20,6 +41,7 @@
     },
     {
       "layer": "02",
+      "track": "cloud",
       "status": "ENFORCED",
       "planned": false,
       "featured": true,
@@ -31,7 +53,32 @@
       "href": "Projects/Shift-Left-Cloud-Guardrails.html"
     },
     {
+      "layer": "02",
+      "track": "cloud",
+      "status": "PLANNED",
+      "planned": true,
+      "featured": false,
+      "briefing": false,
+      "title": "Secure deployment and lifecycle governance for an AI agent",
+      "teaser": "A tool-calling agent deployed without stored secrets, versioned, rate-limited and retired by runbook.",
+      "summary": "A tool-calling AI agent deployed without stored secrets: OIDC pipeline, managed identity and OBO, versioned prompts, rate limits and a retirement runbook.",
+      "tags": ["GitHub Actions OIDC", "Managed identity", "Key Vault"]
+    },
+    {
+      "layer": "02",
+      "track": "cloud",
+      "status": "PLANNED",
+      "planned": true,
+      "featured": false,
+      "briefing": false,
+      "title": "AI agent attack simulation, observability and incident response",
+      "teaser": "Prompt injection and abuse against the agent, traced with OpenTelemetry and investigated hypothesis by hypothesis.",
+      "summary": "Prompt injection, data disclosure and abuse against the agent, traced end to end with OpenTelemetry and investigated against 5 hypotheses.",
+      "tags": ["Prompt injection", "OpenTelemetry", "Azure Monitor"]
+    },
+    {
       "layer": "03",
+      "track": "soc",
       "status": "AUTOMATED",
       "planned": false,
       "featured": true,
@@ -44,6 +91,7 @@
     },
     {
       "layer": "03",
+      "track": "soc",
       "status": "PLANNED",
       "planned": true,
       "featured": false,
@@ -56,11 +104,12 @@
     },
     {
       "layer": "04",
+      "track": "soc",
       "status": "INVESTIGATED",
       "planned": false,
-      "featured": true,
+      "featured": false,
       "briefing": true,
-      "title": "Endpoint intrusion investigation lab",
+      "title": "Endpoint intrusion response with Defender for Endpoint",
       "teaser": "A 4-stage intrusion investigated from the alert alone, closed with a post-incident report.",
       "summary": "A 4-stage intrusion investigated from the alert alone: 26 alerts, one incident, a client-facing report.",
       "tags": ["Defender for Endpoint", "KQL", "Atomic Red Team"],
@@ -68,11 +117,12 @@
     },
     {
       "layer": "04",
+      "track": "soc",
       "status": "PLANNED",
       "planned": true,
       "featured": false,
       "briefing": false,
-      "title": "M365 account compromise and BEC investigation lab",
+      "title": "M365 account compromise and BEC response in Defender XDR",
       "teaser": "Phishing, OAuth consent persistence and payment fraud in an E5 tenant, investigated and reported.",
       "summary": "Phishing, OAuth consent persistence and payment fraud in an E5 tenant, investigated and reported.",
       "tags": ["Defender XDR", "Entra ID", "BEC"],

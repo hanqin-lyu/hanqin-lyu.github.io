@@ -8,8 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../style.css">
 <script src="../theme.js" defer></script>
+<script src="../toc.js" defer></script>
 <link rel="stylesheet" href="../briefing.css">
 <script src="../briefing.js" defer></script>
 </head>
@@ -20,8 +21,8 @@
   <div class="wrap">
     <a class="nav-mark" href="../">Hanqin<span>Lyu</span></a>
     <div class="nav-links">
-      <a href="../projects.html" aria-current="page">Projects</a>
-      <a href="../labs.html">Labs <span class="nav-count">1<span class="sr-only"> lab</span></span></a>
+      <a href="../projects.html" aria-current="page">Architecture</a>
+      <a href="../labs.html">Write-ups</a>
       <a href="../certifications.html">Certifications</a>
       <a href="../index.html#about">About</a>
       <a href="mailto:hello@hanqinlyu.com">Contact</a>
@@ -64,7 +65,7 @@
   </div>
 </header>
 
-<section class="section" id="briefing">
+<section class="section" id="briefing" data-toc="60-sec briefing">
   <div class="wrap">
     <div class="section-head">
       <h2>60-second briefing</h2>
@@ -161,34 +162,7 @@
   </div>
 </section>
 
-<section class="section" id="overview">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Overview</h2>
-    </div>
-    <p style="color:var(--ink-soft); max-width:70ch;">
-      This project implements an end-to-end identity governance architecture across
-      Microsoft Entra ID.
-    </p>
-
-    <table class="metrics-table">
-      <thead>
-        <tr><th>Metric</th><th>Before</th><th>After</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>CI/CD credential type</td><td>Long-lived client secret</td><td>OIDC token (~1hr lifetime, zero stored secrets)</td></tr>
-        <tr><td>Privileged roles as Permanent Active</td><td>100%</td><td>0% (all converted to PIM Eligible)</td></tr>
-        <tr><td>Average privilege activation time</td><td>Manual, ad hoc</td><td>Minutes, with enforced approval + MFA</td></tr>
-        <tr><td>Offboarding → full access revocation</td><td>Manual, days</td><td>Automated, minutes</td></tr>
-        <tr><td>Conditional Access coverage</td><td>None (Security Defaults only)</td><td>6 layered policies by risk scenario</td></tr>
-        <tr><td>Standing access packages with no expiry or review</td><td>N/A (no prior system)</td><td>0 – every package has either a hard expiry or a recurring review</td></tr>
-        <tr><td>Offboarding tasks requiring manual follow-up</td><td>N/A (no prior system)</td><td>0 – token revocation, disablement, and group removal fully automated</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section class="section">
+<section class="section" id="module-1-application-access" data-toc="Module 1: application access">
   <div class="wrap">
     <div class="section-head">
       <h2>Module 1: application access – zero-secret authentication</h2>
@@ -247,7 +221,7 @@ flowchart TB
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="module-2-conditional-access" data-toc="Module 2: Conditional Access">
   <div class="wrap">
     <div class="section-head">
       <h2>Module 2: Conditional Access – layered by risk, not one-size-fits-all</h2>
@@ -288,7 +262,7 @@ flowchart LR
 
 
 
-<section class="section">
+<section class="section" id="module-3-privileged-access-management-pi" data-toc="Module 3: privileged access management (PIM)">
   <div class="wrap">
     <div class="section-head">
       <h2>Module 3: privileged access management (PIM)</h2>
@@ -317,7 +291,7 @@ sequenceDiagram
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="module-4a-entitlement-management" data-toc="Module 4a: entitlement management">
   <div class="wrap">
     <div class="section-head">
       <h2>Module 4a: entitlement management – 2 access lifecycles, tested end to end</h2>
@@ -356,7 +330,7 @@ sequenceDiagram
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="module-4b-lifecycle-workflows" data-toc="Module 4b: lifecycle workflows">
   <div class="wrap">
     <div class="section-head">
       <h2>Module 4b: lifecycle workflows – full joiner-mover-leaver automation</h2>
@@ -383,25 +357,7 @@ flowchart LR
 </section>
 
 
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>What this project demonstrates</h2>
-    </div>
-    <ul class="decision-list">
-      <li><strong>1. Application access management</strong>
-        <span>Zero-secret Workload Identity Federation between GitHub Actions and Entra ID via OIDC, replacing long-lived client secrets with per-run federated tokens scoped to a specific repository, branch, and environment.</span></li>
-      <li><strong>2. Adaptive authentication & access</strong>
-        <span>Six layered Conditional Access policies matched to specific risk scenarios: baseline MFA for all users, phishing-resistant authentication strength for privileged roles, sign-in and user risk response tied to Identity Protection, legacy authentication blocking, and session controls for unmanaged devices – with a protected break-glass account excluded from every policy.</span></li>
-      <li><strong>3. Privileged access governance</strong>
-        <span>Conversion of high-privilege roles from Permanent Active to PIM Eligible, spanning both Microsoft Entra directory roles (Global Administrator, Privileged Role Administrator...) and Azure resource roles (Key Vault Secrets Officer, Automation Contributor...) – with enforced MFA, activation duration limits, and a documented fix for a resource-group-level role inheriting further than intended into child resources.</span></li>
-      <li><strong>4. Identity lifecycle governance</strong>
-        <span>Two Access Package lifecycle models tested end to end (hard 1-hour expiry vs. standing access with recurring Access Review), plus full Joiner-Mover-Leaver Lifecycle Workflow automation – including the department-change Mover workflow that most implementations skip, which is where real-world privilege creep actually accumulates.</span></li>
-    </ul>
-  </div>
-</section>
-
-<section class="section">
+<section class="section" id="questions-and-answers" data-toc="Questions and answers">
   <div class="wrap">
     <div class="section-head">
       <h2>Questions and answers</h2>
@@ -430,7 +386,7 @@ flowchart LR
 
 <footer class="site-footer">
   <div class="wrap">
-    <p><a href="../index.html">← Back to all projects</a></p>
+    <p><a href="../projects.html">← Back to the architecture</a></p>
   </div>
 </footer>
 

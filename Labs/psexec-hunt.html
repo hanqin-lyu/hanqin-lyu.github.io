@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PsExec Hunt – SMB lateral movement investigation</title>
+<meta name="description" content="A CyberDefenders network forensics lab: PsExec over SMB from one workstation to 2 more with a shared local administrator account, traced in Wireshark, with a Microsoft Sentinel hunting query and hardening steps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../style.css">
+<script src="../theme.js" defer></script>
+<script src="../toc.js" defer></script>
+</head>
+<body class="write-up">
+
+<!-- build:nav -->
+<nav class="site-nav" aria-label="Main">
+  <div class="wrap">
+    <a class="nav-mark" href="../">Hanqin<span>Lyu</span></a>
+    <div class="nav-links">
+      <a href="../projects.html">Architecture</a>
+      <a href="../labs.html" aria-current="page">Write-ups</a>
+      <a href="../certifications.html">Certifications</a>
+      <a href="../index.html#about">About</a>
+      <a href="mailto:hello@hanqinlyu.com">Contact</a>
+      <span class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="../Hanqin_Lyu_Cloud_Security_Engineer_Resume.pdf">Resume ↓</a>
+        <button class="theme-toggle" type="button" aria-label="Switch colour theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>
+        </button>
+      </span>
+    </div>
+  </div>
+</nav>
+<!-- /build:nav -->
+
+<header class="hero" style="padding-bottom:48px;">
+  <div class="wrap">
+    <div class="eyebrow">Write-up / Network forensics</div>
+    <h1 class="trim trim-on-load" style="max-width:24ch;">PsExec Hunt – SMB lateral movement investigation</h1>
+    <p class="lede">From HR-PC (10.0.0.130), an attacker used PsExec over SMB to run code as a service on <strong>SALES-PC</strong>, then on <strong>MARKETING-PC</strong>, with the account <strong>ssales</strong> and a local account, <strong>IEUser</strong>, that worked on both targets. Traced in Wireshark.</p>
+    <div class="badge-row">
+      <span class="badge azure">Wireshark</span>
+      <span class="badge azure">SMB2</span>
+      <span class="badge azure">DCE/RPC</span>
+      <span class="badge azure">T1021.002</span>
+      <span class="badge azure">T1570</span>
+      <span class="badge azure">T1569.002</span>
+    </div>
+    <div class="meta-row">
+      <span><time datetime="2026-12-02">2 Dec 2026</time></span>
+      <span>·</span>
+      <span>CyberDefenders</span>
+      <span>·</span>
+      <span>SOC Analyst Tier 1</span>
+      <span>·</span>
+      <span>Easy</span>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="summary" data-toc="Summary">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Summary</h2>
+      <p>One workstation reached 2 more with a legitimate admin tool. The weakness was not PsExec but a local administrator password that worked on both targets.</p>
+    </div>
+    <div class="note-box">
+      <ul class="fact-list">
+        <li><strong>Source:</strong> <a href="https://cyberdefenders.org/blueteam-ctf-challenges/psexec-hunt/">CyberDefenders – PsExec Hunt</a>. Write-ups are permitted for this lab.</li>
+        <li><strong>Evidence:</strong> one pcapng (40,294 packets, about 637 s) in Wireshark.</li>
+        <li><strong>Impact:</strong> 2 hosts received and ran the PsExec service binary – 4 remote executions in total, using one domain-style account and one shared local account.</li>
+        <li><strong>ATT&amp;CK:</strong> T1021.002 SMB/Windows admin shares, T1570 lateral tool transfer, T1569.002 service execution, T1078.003 local accounts.</li>
+      </ul>
+    </div>
+
+    <h3 class="sub-head" id="timeline">Timeline</h3>
+    <p class="table-note" style="margin-top:0;">Seconds from the start of the pcap. Each flag links to the step that found it.</p>
+    <ol class="flag-timeline">
+      <li class="is-attacker">
+        <time class="ft-time">~283 s</time>
+        <span class="ft-role">Source</span>
+        <p><strong>HR-PC (10.0.0.130)</strong> opens the largest conversation in the capture: SMB to SALES-PC (10.0.0.133).</p>
+        <span class="ft-flags"><a class="flag-chip" href="#flag-1">Flag 1</a><a class="flag-chip" href="#flag-2">Flag 2</a></span>
+      </li>
+      <li>
+        <time class="ft-time">~283.4 s</time>
+        <span class="ft-role">Account</span>
+        <p>Logs on to SALES-PC as <strong>ssales</strong>; the service-control RPC runs as <strong>.\IEUser</strong>.</p>
+        <a class="flag-chip" href="#flag-3">Flag 3</a>
+      </li>
+      <li>
+        <time class="ft-time">~283.4 s</time>
+        <span class="ft-role">Tool</span>
+        <p><strong>PSEXESVC.exe</strong> is written to <code>ADMIN$</code> on SALES-PC.</p>
+        <a class="flag-chip" href="#flag-4">Flag 4</a>
+      </li>
+      <li>
+        <time class="ft-time">~283.5 s</time>
+        <span class="ft-role">Execution</span>
+        <p>The service is created and started; pipes named <code>PSEXESVC-HR-PC-7980</code> carry the remote console.</p>
+        <a class="flag-chip" href="#flag-5">Flag 5</a>
+      </li>
+      <li>
+        <time class="ft-time">~534.4 s</time>
+        <span class="ft-role">Account</span>
+        <p>A logon to MARKETING-PC as jdoe fails.</p>
+        <a class="flag-chip" href="#flag-3">Flag 3</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">~536.5 s</time>
+        <span class="ft-role">Target</span>
+        <p><strong>.\IEUser</strong> works on <strong>MARKETING-PC</strong> (10.0.0.131) too; the service binary is written and started.</p>
+        <span class="ft-flags"><a class="flag-chip" href="#flag-2">Flag 2</a><a class="flag-chip" href="#flag-3">Flag 3</a></span>
+      </li>
+      <li>
+        <time class="ft-time">~548–555 s</time>
+        <span class="ft-role">Execution</span>
+        <p>2 more PsExec runs on MARKETING-PC, each with a new pipe set.</p>
+        <a class="flag-chip" href="#flag-5">Flag 5</a>
+      </li>
+    </ol>
+
+    <h3 class="sub-head">Indicators</h3>
+    <div class="table-scroll" role="region" aria-label="Indicators of compromise" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Indicator</th><th>Type</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>10.0.0.130 / HR-PC</td><td>IP / host</td><td>Source of the lateral movement</td></tr>
+          <tr><td>10.0.0.133 / SALES-PC</td><td>IP / host</td><td>First target</td></tr>
+          <tr><td>10.0.0.131 / MARKETING-PC</td><td>IP / host</td><td>Second target</td></tr>
+          <tr><td>ssales</td><td>Account</td><td>SMB access to SALES-PC</td></tr>
+          <tr><td>.\IEUser</td><td>Local account</td><td>Valid on both targets; used for RPC and SMB</td></tr>
+          <tr><td>jdoe</td><td>Account</td><td>Failed logon attempt on MARKETING-PC</td></tr>
+          <tr><td>PSEXESVC.exe</td><td>File</td><td>Service binary written to C:\Windows through <code>ADMIN$</code></td></tr>
+          <tr><td>PSEXESVC-HR-PC-*-stdin/stdout/stderr</td><td>Named pipe</td><td>PsExec remote console over <code>IPC$</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="analysis" data-toc="Analysis">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Analysis</h2>
+      <p>PsExec has no protocol of its own. It authenticates over SMB, copies its service binary to <code>ADMIN$</code>, starts it through RPC to the Service Control Manager and talks to it through named pipes over <code>IPC$</code>. Each link leaves a trace; each step below is one filter.</p>
+    </div>
+    <div class="prose">
+      <article class="flag-step" id="flag-1">
+        <h3><span class="flag-chip">Flag 1</span> Triage: what is this traffic?</h3>
+        <p><strong>Statistics → Protocol Hierarchy:</strong> SMB2 is about 93.5% of packets. <strong>Statistics → Conversations → TCP</strong>, sorted by Rel Start: 10.0.0.130 connects to 10.0.0.133:445 at about 283 s (the largest conversation), then to 10.0.0.131:445 at about 534 s.</p>
+        <p>Working hypothesis before opening a single packet: 10.0.0.130 is the source, moving over SMB to .133 and then .131.</p>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-2">
+        <h3><span class="flag-chip">Flag 2</span> Who are the hosts?</h3>
+        <pre class="code-block" tabindex="0"><code>ip.src == 10.0.0.133 &amp;&amp; ntlmssp.messagetype == 0x00000002</code></pre>
+        <p>The server's NTLM CHALLENGE names itself in Target Info: <strong>SALES-PC</strong> for .133 and <strong>MARKETING-PC</strong> for .131. The client's AUTH carries its own name: <strong>HR-PC</strong> for .130. Direction matters – CHALLENGE describes the target, AUTH describes the source.</p>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-3">
+        <h3><span class="flag-chip">Flag 3</span> Which accounts were used?</h3>
+        <pre class="code-block" tabindex="0"><code>ntlmssp.messagetype == 0x00000003</code></pre>
+        <p>With <code>ntlmssp.auth.username</code> as a column: on SALES-PC the SMB session is <strong>ssales</strong> and the service-control RPC is <strong>.\IEUser</strong>, a local account. On MARKETING-PC, jdoe fails with STATUS_LOGON_FAILURE and <strong>.\IEUser</strong> succeeds. 4 anonymous SMB sessions to SALES-PC were all denied (noise).</p>
+        <p>The same local account and password on both targets is a shared local administrator credential.</p>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-4">
+        <h3><span class="flag-chip">Flag 4</span> What was copied and how?</h3>
+        <pre class="code-block" tabindex="0"><code>smb2.cmd == 3    # Tree Connect: which shares
+smb2.cmd == 5    # Create: which files and pipes</code></pre>
+        <p>On each target the attacker connected to <code>ADMIN$</code> and created <strong>PSEXESVC.exe</strong>, then connected to <code>IPC$</code> and opened the pipes <code>PSEXESVC-HR-PC-&lt;pid&gt;-stdin</code>, <code>-stdout</code> and <code>-stderr</code>. The client name in the pipe names confirms HR-PC as the source a second time.</p>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-5">
+        <h3><span class="flag-chip">Flag 5</span> How was it executed?</h3>
+        <pre class="code-block" tabindex="0"><code>svcctl</code></pre>
+        <p>Separate TCP connections to port 135 and then 49669 carry <code>OpenSCManager2 → CreateServiceW → StartServiceW</code> on each target. The RPC payload is encrypted here, so the service name and path are not readable; the file name comes from the SMB Create in Flag 4. The service runs as SYSTEM and needs no interactive logon.</p>
+        <p>Following one TCP stream (<code>tcp.stream eq 24</code> for SALES-PC) reads one connection as a story, but the service-control RPC sits in its own streams – filtering by <code>smb2.cmd</code> and <code>svcctl</code> is what shows the whole chain.</p>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="response" data-toc="Response and hardening">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Response and hardening</h2>
+      <p>Contain HR-PC first, because it is the source of every move, then remove the shared credential that let one foothold reach 2 more hosts.</p>
+    </div>
+    <div class="prose">
+      <h3>Respond</h3>
+      <ol>
+        <li>Isolate HR-PC (10.0.0.130) and find how it was compromised.</li>
+        <li>Isolate SALES-PC and MARKETING-PC; stop and delete the PSEXESVC service and remove C:\Windows\PSEXESVC.exe.</li>
+        <li>Reset ssales and the IEUser password on every host that shares it; review jdoe, since the attacker tried it.</li>
+        <li>Recover what was run: check process creation (Event ID 4688 or Defender process events) for children of PSEXESVC.exe on both targets.</li>
+        <li>Scope wider: search every host for PSEXESVC service installs and logons from HR-PC in the same window.</li>
+      </ol>
+
+      <h3>Detect it in Microsoft Sentinel</h3>
+      <p>Every run installed a service from a binary written seconds earlier, which leaves System Event ID 7045 on the target. A hunting starting point, not a tuned rule, and not run against this lab:</p>
+      <pre class="code-block" tabindex="0"><code>Event
+| where EventLog == "System" and EventID == 7045
+| extend ServiceName = extract(@"&lt;Data Name=""ServiceName""&gt;([^&lt;]+)&lt;", 1, EventData),
+         ImagePath   = extract(@"&lt;Data Name=""ImagePath""&gt;([^&lt;]+)&lt;", 1, EventData)
+| where ServiceName =~ "PSEXESVC" or ImagePath has_any ("\\ADMIN$", "%SystemRoot%\\")
+| project TimeGenerated, Computer, ServiceName, ImagePath</code></pre>
+      <p>The strongest alert joins it with a type 3 logon (Event ID 4624) from the same source a minute earlier, then flags that source for every other host it reached the same way.</p>
+
+      <h3>Harden</h3>
+    </div>
+    <div class="table-scroll" role="region" aria-label="Hardening controls" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Control</th><th>How</th><th>Breaks the chain at</th></tr></thead>
+        <tbody>
+          <tr><td>Unique local admin passwords</td><td>Windows LAPS, managed through Intune or Group Policy</td><td>Flag 3</td></tr>
+          <tr><td>Restrict remote local-account logons</td><td>Deny "Access this computer from the network" for local accounts; keep UAC remote restrictions on</td><td>Flag 3</td></tr>
+          <tr><td>Block workstation-to-workstation SMB</td><td>Host firewall: inbound 445 only from file servers and admin jump hosts</td><td>Flag 4</td></tr>
+          <tr><td>Control PsExec use</td><td>Allow only from admin jump hosts; Defender attack surface reduction can block PsExec process creation</td><td>Flag 5</td></tr>
+          <tr><td>Tiered admin accounts</td><td>Separate admin accounts per tier; no admin rights for daily users</td><td>Flag 3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="related-box" style="margin-top:28px;">
+      <p>Lab: <a href="https://cyberdefenders.org/blueteam-ctf-challenges/psexec-hunt/">PsExec Hunt on CyberDefenders</a>. More write-ups: <a href="../labs.html">all write-ups</a>.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><a href="../labs.html">← Back to all write-ups</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -18,8 +18,8 @@
   <div class="wrap">
     <a class="nav-mark" href="./">Hanqin<span>Lyu</span></a>
     <div class="nav-links">
-      <a href="projects.html">Projects</a>
-      <a href="labs.html">Labs <span class="nav-count">1<span class="sr-only"> lab</span></span></a>
+      <a href="projects.html">Architecture</a>
+      <a href="labs.html">Write-ups</a>
       <a href="certifications.html">Certifications</a>
       <a href="#about">About</a>
       <a href="mailto:hello@hanqinlyu.com">Contact</a>
@@ -37,23 +37,16 @@
 
 <header class="hero">
   <div class="wrap">
-    <div class="eyebrow">Cloud security engineer / Identity / Detection and response</div>
+    <div class="eyebrow">Cloud security engineer / SOC analyst</div>
     <h1>Hanqin Lyu</h1>
     <p class="lede">
-      I engineer cloud security as one system: identity governance in Entra ID,
-      guardrails as code on Azure, and detection and automated response in
-      Microsoft Sentinel. Prevention, identity and detection – designed to work
-      together, deployed as code.
+      I build Azure environments and then try to break into them. I left an SSH
+      honeypot open to the internet, pushed a non-compliant deployment with every
+      CI check switched off and ran a 4-stage intrusion against my own endpoint.
     </p>
-    <div class="badge-row">
-      <span class="badge verified">CompTIA Security+</span>
-      <span class="badge verified">SC-200</span>
-      <span class="badge verified">SC-300</span>
-      <span class="badge verified">SC-500</span>
-      <a class="badge link" href="certifications.html">All certifications →</a>
-    </div>
+    <p class="hook">Each time, the same question: would anything notice?</p>
     <div class="cta-row">
-      <a href="projects.html" class="btn btn-primary">View projects</a>
+      <a href="#featured" class="btn btn-primary">See what happened ↓</a>
       <a href="Hanqin_Lyu_Cloud_Security_Engineer_Resume.pdf" class="btn btn-secondary">Download resume (PDF)</a>
     </div>
   </div>
@@ -63,41 +56,28 @@
   <div class="wrap">
     <div class="section-head">
       <div class="head-row">
-        <h2>Featured projects</h2>
-        <a class="head-link" href="projects.html">All <!-- build:project-total -->6<!-- /build:project-total --> projects →</a>
+        <h2>What happened</h2>
+        <a class="head-link" href="projects.html">Full architecture – <!-- build:project-total -->8<!-- /build:project-total --> projects →</a>
       </div>
-      <p>One security architecture, built layer by layer. One shipped project per layer.</p>
+      <p>One project from each track – identity, the SOC and the cloud with its AI. Each ends with the evidence.</p>
     </div>
 
     <!-- build:featured -->
-    <div class="card-grid cols-2">
-      <a class="project-card" href="Projects/Zero-Trust%20Identity%20Governance%20Platform%20on%20Microsoft%20Entra%20ID.html" data-status="shipped">
-        <div class="card-top"><span class="card-layer">Identity</span><span class="status-pill">GOVERNED</span></div>
+    <div class="card-grid cols-3">
+      <a class="project-card simple-card" href="Projects/Zero-Trust%20Identity%20Governance%20Platform%20on%20Microsoft%20Entra%20ID.html" data-track="iam">
+        <span class="card-track">IAM</span>
         <h3 class="trim">Zero-trust identity governance platform on Entra ID</h3>
         <p>Least privilege with PIM, risk-adaptive Conditional Access and secret-free pipelines.</p>
-        <div class="tag-row"><span class="tag">Entra ID</span><span class="tag">PIM</span><span class="tag">Conditional Access</span></div>
-        <span class="card-links"><span class="card-link">View details →</span><span class="card-link card-briefing" data-briefing>60-sec briefing →</span></span>
       </a>
-      <a class="project-card" href="Projects/Shift-Left-Cloud-Guardrails.html" data-status="shipped">
-        <div class="card-top"><span class="card-layer">Infrastructure guardrails</span><span class="status-pill">ENFORCED</span></div>
+      <a class="project-card simple-card" href="Projects/Shift-Left-Cloud-Guardrails.html" data-track="cloud">
+        <span class="card-track">Cloud and AI</span>
         <h3 class="trim">Shift-left and cloud guardrails on Azure</h3>
         <p>With CI gates bypassed, the same code was rejected with a 403 under Deny.</p>
-        <div class="tag-row"><span class="tag">Terraform</span><span class="tag">Checkov</span><span class="tag">Azure Policy</span></div>
-        <span class="card-links"><span class="card-link">View details →</span><span class="card-link card-briefing" data-briefing>60-sec briefing →</span></span>
       </a>
-      <a class="project-card" href="Projects/Closed-Loop-SOC-Sentinel.html" data-status="shipped">
-        <div class="card-top"><span class="card-layer">Detection and response</span><span class="status-pill">AUTOMATED</span></div>
+      <a class="project-card simple-card" href="Projects/Closed-Loop-SOC-Sentinel.html" data-track="soc">
+        <span class="card-track">Blue team / SOC</span>
         <h3 class="trim">Closed-loop SOC on Azure</h3>
         <p>4 KQL detections raise incidents; 10 Logic Apps playbooks enrich, contain and close them.</p>
-        <div class="tag-row"><span class="tag">Microsoft Sentinel</span><span class="tag">KQL</span><span class="tag">Logic Apps</span></div>
-        <span class="card-links"><span class="card-link">View details →</span><span class="card-link card-briefing" data-briefing>60-sec briefing →</span></span>
-      </a>
-      <a class="project-card" href="Projects/Endpoint-IR-Lab.html" data-status="shipped">
-        <div class="card-top"><span class="card-layer">Investigation</span><span class="status-pill">INVESTIGATED</span></div>
-        <h3 class="trim">Endpoint intrusion investigation lab</h3>
-        <p>A 4-stage intrusion investigated from the alert alone, closed with a post-incident report.</p>
-        <div class="tag-row"><span class="tag">Defender for Endpoint</span><span class="tag">KQL</span><span class="tag">Atomic Red Team</span></div>
-        <span class="card-links"><span class="card-link">View details →</span><span class="card-link card-briefing" data-briefing>60-sec briefing →</span></span>
       </a>
     </div>
     <!-- /build:featured -->
@@ -108,21 +88,42 @@
   <div class="wrap">
     <div class="section-head">
       <div class="head-row">
-        <h2>Latest lab notes</h2>
-        <a class="head-link" href="labs.html">All labs →</a>
+        <h2>Latest write-ups</h2>
+        <a class="head-link" href="labs.html">All write-ups →</a>
       </div>
-      <p>Short investigations from SOC training labs – what I looked for, how I found it and how I would detect it in Microsoft Sentinel.</p>
+      <p>Blue team labs on CyberDefenders – what I looked for, how I found it and how I would detect it in Microsoft Sentinel. Newest first, with what is on the bench now.</p>
     </div>
 
     <!-- build:latest-labs -->
     <div class="lab-list">
+      <a class="lab-row" href="Labs/tomcat-takeover.html">
+        <time class="lab-date" datetime="2026-12-04">4 Dec 2026</time>
+        <span class="lab-title">Tomcat Takeover – default credentials to a root shell</span>
+        <span class="lab-tags"><span class="tag">T1110.001</span><span class="tag">Wireshark</span></span>
+        <span class="card-link">Read →</span>
+      </a>
+      <a class="lab-row" href="Labs/psexec-hunt.html">
+        <time class="lab-date" datetime="2026-12-02">2 Dec 2026</time>
+        <span class="lab-title">PsExec Hunt – lateral movement over SMB</span>
+        <span class="lab-tags"><span class="tag">T1021.002</span><span class="tag">Wireshark</span></span>
+        <span class="card-link">Read →</span>
+      </a>
       <a class="lab-row" href="Labs/poisonedcredentials.html">
         <time class="lab-date" datetime="2026-12-01">1 Dec 2026</time>
         <span class="lab-title">PoisonedCredentials – LLMNR/NBT-NS poisoning</span>
         <span class="lab-tags"><span class="tag">T1557.001</span><span class="tag">Wireshark</span></span>
         <span class="card-link">Read →</span>
       </a>
-      <p class="lab-more">Newer labs appear here as they are added.</p>
+      <div class="lab-row is-upcoming" data-status="in-progress">
+        <span class="lab-date"><span class="status-pill in-progress"><span class="live-dot" aria-hidden="true"></span>In progress</span></span>
+        <span class="lab-title">WebStrike – web shell upload and exfiltration</span>
+        <span class="lab-tags"><span class="tag">Network forensics</span><span class="tag">CyberDefenders</span></span>
+      </div>
+      <div class="lab-row is-upcoming" data-status="queued">
+        <span class="lab-date"><span class="status-pill queued">Up next</span></span>
+        <span class="lab-title">Ramnit – memory forensics of a banking trojan</span>
+        <span class="lab-tags"><span class="tag">Endpoint forensics</span><span class="tag">CyberDefenders</span></span>
+      </div>
     </div>
     <!-- /build:latest-labs -->
   </div>
@@ -132,7 +133,10 @@
   <div class="wrap">
     <div class="section-head">
       <h2>About</h2>
-      <p>I hold a Certificate IV in Cyber Security. As an intern on PCI DSS QSA assessments, I reviewed control evidence and mapped technical configurations to compliance requirements – the discipline behind every project here: each control is tied to evidence. Certified in CompTIA Security+, SC-900, SC-200, SC-300 and SC-500; SC-100 (Cybersecurity Architect) is in progress. My focus is security operations – Microsoft Sentinel, KQL detections mapped to MITRE ATT&amp;CK and automated response – built on the identity and infrastructure foundations documented above.</p>
+      <p>I hold a Certificate IV in Cyber Security and am certified in CompTIA Security+, SC-900, SC-200, SC-300 and SC-500, with SC-100 (Cybersecurity Architect Expert) in progress. As an intern on PCI DSS QSA assessments, I reviewed control evidence and mapped technical configurations to compliance requirements.</p>
+      <a class="card-link about-link" href="certifications.html">Verify the certifications →</a>
+      <p>What I bring to a security team is that same discipline – every control tied to evidence. I write KQL detections mapped to MITRE ATT&amp;CK, automate the response in Microsoft Sentinel and deploy it as code your team can review. I investigate from the first alert to a report a client can read. And when someone asks why a control works, I can show them.</p>
+      <a class="card-link about-link" href="projects.html">See the evidence in the architecture →</a>
     </div>
   </div>
 </section>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Projects – Hanqin Lyu</title>
+<title>Architecture – Hanqin Lyu</title>
 <meta name="description" content="Cloud security projects grouped by layer: identity governance, infrastructure guardrails, detection and response, and incident investigation.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -18,8 +18,8 @@
   <div class="wrap">
     <a class="nav-mark" href="./">Hanqin<span>Lyu</span></a>
     <div class="nav-links">
-      <a href="projects.html" aria-current="page">Projects</a>
-      <a href="labs.html">Labs <span class="nav-count">1<span class="sr-only"> lab</span></span></a>
+      <a href="projects.html" aria-current="page">Architecture</a>
+      <a href="labs.html">Write-ups</a>
       <a href="certifications.html">Certifications</a>
       <a href="index.html#about">About</a>
       <a href="mailto:hello@hanqinlyu.com">Contact</a>
@@ -37,95 +37,122 @@
 
 <header class="hero page-hero">
   <div class="wrap">
-    <div class="eyebrow">Projects</div>
-    <h1>One security architecture, built layer by layer</h1>
-    <p class="lede">Identity governance, infrastructure guardrails, detection and response, and incident investigation. <!-- build:project-split -->4 shipped, 2 planned<!-- /build:project-split -->.</p>
-    <div class="filter-row" role="group" aria-label="Filter projects by status" hidden>
-      <button class="filter-chip" type="button" data-filter="all" aria-pressed="true">All</button>
-      <button class="filter-chip" type="button" data-filter="shipped" aria-pressed="false">Shipped</button>
-      <button class="filter-chip" type="button" data-filter="planned" aria-pressed="false">Planned</button>
-    </div>
+    <div class="eyebrow">Architecture</div>
+    <h1>Three tracks, one security architecture</h1>
+    <p class="lede">Identity, the blue team and the cloud with the AI that runs on it. Choose a track to see its projects – <!-- build:project-split -->4 shipped, 4 planned<!-- /build:project-split -->.</p>
   </div>
 </header>
 
 <main class="page-main">
   <div class="wrap">
-  <!-- build:project-groups -->
-  <section class="layer-group" aria-labelledby="layer-01">
-    <div class="layer-head"><span class="layer-num">01</span><h2 id="layer-01">Identity</h2></div>
-    <div class="card-grid cols-2">
-      <a class="project-card" href="Projects/Zero-Trust%20Identity%20Governance%20Platform%20on%20Microsoft%20Entra%20ID.html" data-status="shipped">
-        <div class="card-top">
-          <h3 class="trim">Zero-trust identity governance platform on Entra ID</h3>
-          <span class="status-pill">GOVERNED</span>
+    <!-- build:project-tracks -->
+    <div class="tracks" data-tracks data-active="iam">
+      <div class="track-list" role="tablist" aria-label="Project tracks" aria-orientation="vertical" hidden>
+        <button class="track-tab" type="button" role="tab" id="tab-iam" data-track="iam" aria-controls="panel-iam" aria-selected="true">
+          <span class="track-name">IAM</span>
+          <span class="track-count">1 project</span>
+        </button>
+        <button class="track-tab" type="button" role="tab" id="tab-cloud" data-track="cloud" aria-controls="panel-cloud" aria-selected="false" tabindex="-1">
+          <span class="track-name">Cloud and AI</span>
+          <span class="track-count">3 projects</span>
+        </button>
+        <button class="track-tab" type="button" role="tab" id="tab-soc" data-track="soc" aria-controls="panel-soc" aria-selected="false" tabindex="-1">
+          <span class="track-name">Blue team / SOC</span>
+          <span class="track-count">4 projects</span>
+        </button>
+      </div>
+      <div class="track-panels">
+      <section class="track-panel" role="tabpanel" id="panel-iam" data-track="iam" aria-labelledby="tab-iam">
+        <h2 class="track-title">Identity and access</h2>
+        <p class="track-blurb">Who gets access, for how long – and what happens when a sign-in looks wrong.</p>
+        <div class="track-cards">
+          <a class="project-card" href="Projects/Zero-Trust%20Identity%20Governance%20Platform%20on%20Microsoft%20Entra%20ID.html" data-status="shipped">
+            <div class="card-top">
+              <h3 class="trim">Zero-trust identity governance platform on Entra ID</h3>
+              <span class="status-pill">GOVERNED</span>
+            </div>
+            <p>Least privilege with PIM, risk-adaptive Conditional Access, secret-free pipelines and governed access with lifecycle automation.</p>
+            <div class="tag-row"><span class="tag">Entra ID</span><span class="tag">PIM</span><span class="tag">Conditional Access</span><span class="tag">GitHub Actions OIDC</span></div>
+            <span class="card-links"><span class="card-link">View details →</span><span class="card-link card-briefing" data-briefing>60-sec briefing →</span></span>
+          </a>
         </div>
-        <p>Least privilege with PIM, risk-adaptive Conditional Access, secret-free pipelines and governed access with lifecycle automation.</p>
-        <div class="tag-row"><span class="tag">Entra ID</span><span class="tag">PIM</span><span class="tag">Conditional Access</span><span class="tag">GitHub Actions OIDC</span></div>
-        <span class="card-links"><span class="card-link">View details →</span><span class="card-link card-briefing" data-briefing>60-sec briefing →</span></span>
-      </a>
+      </section>
+      <section class="track-panel" role="tabpanel" id="panel-cloud" data-track="cloud" aria-labelledby="tab-cloud">
+        <h2 class="track-title">Cloud and AI security</h2>
+        <p class="track-blurb">Guardrails written as code for the cloud – and for the AI that runs on it.</p>
+        <div class="track-cards">
+          <a class="project-card" href="Projects/Shift-Left-Cloud-Guardrails.html" data-status="shipped">
+            <div class="card-top">
+              <h3 class="trim">Shift-left and cloud guardrails on Azure</h3>
+              <span class="status-pill">ENFORCED</span>
+            </div>
+            <p>3 pre-deployment gates backed by Azure Policy. With CI bypassed, the same code was rejected with a 403 under Deny.</p>
+            <div class="tag-row"><span class="tag">Terraform</span><span class="tag">Checkov</span><span class="tag">Azure Policy</span><span class="tag">gitleaks</span></div>
+            <span class="card-links"><span class="card-link">View details →</span><span class="card-link card-briefing" data-briefing>60-sec briefing →</span></span>
+          </a>
+          <div class="project-card no-page" data-status="planned">
+            <div class="card-top">
+              <h3>Secure deployment and lifecycle governance for an AI agent</h3>
+              <span class="status-pill in-progress">PLANNED</span>
+            </div>
+            <p>A tool-calling AI agent deployed without stored secrets: OIDC pipeline, managed identity and OBO, versioned prompts, rate limits and a retirement runbook.</p>
+            <div class="tag-row"><span class="tag">GitHub Actions OIDC</span><span class="tag">Managed identity</span><span class="tag">Key Vault</span></div>
+          </div>
+          <div class="project-card no-page" data-status="planned">
+            <div class="card-top">
+              <h3>AI agent attack simulation, observability and incident response</h3>
+              <span class="status-pill in-progress">PLANNED</span>
+            </div>
+            <p>Prompt injection, data disclosure and abuse against the agent, traced end to end with OpenTelemetry and investigated against 5 hypotheses.</p>
+            <div class="tag-row"><span class="tag">Prompt injection</span><span class="tag">OpenTelemetry</span><span class="tag">Azure Monitor</span></div>
+          </div>
+        </div>
+      </section>
+      <section class="track-panel" role="tabpanel" id="panel-soc" data-track="soc" aria-labelledby="tab-soc">
+        <h2 class="track-title">Blue team / SOC</h2>
+        <p class="track-blurb">Detect, investigate and respond – from the first alert to the closing report.</p>
+        <div class="track-cards">
+          <a class="project-card" href="Projects/Closed-Loop-SOC-Sentinel.html" data-status="shipped">
+            <div class="card-top">
+              <h3 class="trim">Closed-loop SOC on Azure</h3>
+              <span class="status-pill">AUTOMATED</span>
+            </div>
+            <p>An SSH honeypot feeds Sentinel: 4 KQL detections, 10 Logic Apps playbooks, deployed as Terraform.</p>
+            <div class="tag-row"><span class="tag">Microsoft Sentinel</span><span class="tag">KQL</span><span class="tag">Logic Apps</span><span class="tag">SOAR</span></div>
+            <span class="card-links"><span class="card-link">View details →</span><span class="card-link card-briefing" data-briefing>60-sec briefing →</span></span>
+          </a>
+          <a class="project-card" href="Projects/AI-Alert-Triage-HITL.html" data-status="planned">
+            <div class="card-top">
+              <h3 class="trim">AI-assisted alert triage with human-in-the-loop</h3>
+              <span class="status-pill in-progress">PLANNED</span>
+            </div>
+            <p>Evidence-cited triage and human approval before any action, tested against prompt injection.</p>
+            <div class="tag-row"><span class="tag">Azure OpenAI</span><span class="tag">Sentinel</span><span class="tag">Human-in-the-loop</span></div>
+            <span class="card-links"><span class="card-link">Read the design →</span></span>
+          </a>
+          <a class="project-card" href="Projects/Endpoint-IR-Lab.html" data-status="shipped">
+            <div class="card-top">
+              <h3 class="trim">Endpoint intrusion response with Defender for Endpoint</h3>
+              <span class="status-pill">INVESTIGATED</span>
+            </div>
+            <p>A 4-stage intrusion investigated from the alert alone: 26 alerts, one incident, a client-facing report.</p>
+            <div class="tag-row"><span class="tag">Defender for Endpoint</span><span class="tag">KQL</span><span class="tag">Atomic Red Team</span></div>
+            <span class="card-links"><span class="card-link">View details →</span><span class="card-link card-briefing" data-briefing>60-sec briefing →</span></span>
+          </a>
+          <a class="project-card" href="Projects/M365-BEC-IR-Lab.html" data-status="planned">
+            <div class="card-top">
+              <h3 class="trim">M365 account compromise and BEC response in Defender XDR</h3>
+              <span class="status-pill in-progress">PLANNED</span>
+            </div>
+            <p>Phishing, OAuth consent persistence and payment fraud in an E5 tenant, investigated and reported.</p>
+            <div class="tag-row"><span class="tag">Defender XDR</span><span class="tag">Entra ID</span><span class="tag">BEC</span></div>
+            <span class="card-links"><span class="card-link">Read the design →</span></span>
+          </a>
+        </div>
+      </section>
+      </div>
     </div>
-  </section>
-  <section class="layer-group" aria-labelledby="layer-02">
-    <div class="layer-head"><span class="layer-num">02</span><h2 id="layer-02">Infrastructure guardrails</h2></div>
-    <div class="card-grid cols-2">
-      <a class="project-card" href="Projects/Shift-Left-Cloud-Guardrails.html" data-status="shipped">
-        <div class="card-top">
-          <h3 class="trim">Shift-left and cloud guardrails on Azure</h3>
-          <span class="status-pill">ENFORCED</span>
-        </div>
-        <p>3 pre-deployment gates backed by Azure Policy. With CI bypassed, the same code was rejected with a 403 under Deny.</p>
-        <div class="tag-row"><span class="tag">Terraform</span><span class="tag">Checkov</span><span class="tag">Azure Policy</span><span class="tag">gitleaks</span></div>
-        <span class="card-links"><span class="card-link">View details →</span><span class="card-link card-briefing" data-briefing>60-sec briefing →</span></span>
-      </a>
-    </div>
-  </section>
-  <section class="layer-group" aria-labelledby="layer-03">
-    <div class="layer-head"><span class="layer-num">03</span><h2 id="layer-03">Detection and response</h2></div>
-    <div class="card-grid cols-2">
-      <a class="project-card" href="Projects/Closed-Loop-SOC-Sentinel.html" data-status="shipped">
-        <div class="card-top">
-          <h3 class="trim">Closed-loop SOC on Azure</h3>
-          <span class="status-pill">AUTOMATED</span>
-        </div>
-        <p>An SSH honeypot feeds Sentinel: 4 KQL detections, 10 Logic Apps playbooks, deployed as Terraform.</p>
-        <div class="tag-row"><span class="tag">Microsoft Sentinel</span><span class="tag">KQL</span><span class="tag">Logic Apps</span><span class="tag">SOAR</span></div>
-        <span class="card-links"><span class="card-link">View details →</span><span class="card-link card-briefing" data-briefing>60-sec briefing →</span></span>
-      </a>
-      <a class="project-card" href="Projects/AI-Alert-Triage-HITL.html" data-status="planned">
-        <div class="card-top">
-          <h3 class="trim">AI-assisted alert triage with human-in-the-loop</h3>
-          <span class="status-pill in-progress">PLANNED</span>
-        </div>
-        <p>Evidence-cited triage and human approval before any action, tested against prompt injection.</p>
-        <div class="tag-row"><span class="tag">Azure OpenAI</span><span class="tag">Sentinel</span><span class="tag">Human-in-the-loop</span></div>
-        <span class="card-links"><span class="card-link">Read the design →</span></span>
-      </a>
-    </div>
-  </section>
-  <section class="layer-group" aria-labelledby="layer-04">
-    <div class="layer-head"><span class="layer-num">04</span><h2 id="layer-04">Investigation</h2></div>
-    <div class="card-grid cols-2">
-      <a class="project-card" href="Projects/Endpoint-IR-Lab.html" data-status="shipped">
-        <div class="card-top">
-          <h3 class="trim">Endpoint intrusion investigation lab</h3>
-          <span class="status-pill">INVESTIGATED</span>
-        </div>
-        <p>A 4-stage intrusion investigated from the alert alone: 26 alerts, one incident, a client-facing report.</p>
-        <div class="tag-row"><span class="tag">Defender for Endpoint</span><span class="tag">KQL</span><span class="tag">Atomic Red Team</span></div>
-        <span class="card-links"><span class="card-link">View details →</span><span class="card-link card-briefing" data-briefing>60-sec briefing →</span></span>
-      </a>
-      <a class="project-card" href="Projects/M365-BEC-IR-Lab.html" data-status="planned">
-        <div class="card-top">
-          <h3 class="trim">M365 account compromise and BEC investigation lab</h3>
-          <span class="status-pill in-progress">PLANNED</span>
-        </div>
-        <p>Phishing, OAuth consent persistence and payment fraud in an E5 tenant, investigated and reported.</p>
-        <div class="tag-row"><span class="tag">Defender XDR</span><span class="tag">Entra ID</span><span class="tag">BEC</span></div>
-        <span class="card-links"><span class="card-link">Read the design →</span></span>
-      </a>
-    </div>
-  </section>
-  <!-- /build:project-groups -->
+    <!-- /build:project-tracks -->
   </div>
 </main>
 

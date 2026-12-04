@@ -24,6 +24,13 @@
   --warn-line: #FFD9A0;
   --warn-ink: #92400E;
   --warn-ink-strong: #78350F;
+  /* Track colours – projects only: IAM orange, cloud engineering green, blue team azure. */
+  --track-iam: #B4500A;
+  --track-iam-tint: #FBEDE3;
+  --track-cloud: #1D7A46;
+  --track-cloud-tint: #E4F2EA;
+  --track-soc: #115EA3;
+  --track-soc-tint: #E6EEF6;
   /* Mermaid diagrams use fixed light colours, so their frame stays light in every theme. */
   --diagram-surface: #F8F9FA;
 
@@ -87,6 +94,12 @@
     --warn-line: #5A3D14;
     --warn-ink: #F8C27A;
     --warn-ink-strong: #FCD9A8;
+    --track-iam: #F29A5A;
+    --track-iam-tint: #2A1A0F;
+    --track-cloud: #5CC98D;
+    --track-cloud-tint: #0F2A1C;
+    --track-soc: #5AA9E6;
+    --track-soc-tint: #0F2238;
     --diagram-surface: #F2F4F7;
     --shadow-raised:
       0 1px 2px rgba(0, 0, 0, 0.30),
@@ -116,6 +129,12 @@
   --warn-line: #5A3D14;
   --warn-ink: #F8C27A;
   --warn-ink-strong: #FCD9A8;
+    --track-iam: #F29A5A;
+    --track-iam-tint: #2A1A0F;
+    --track-cloud: #5CC98D;
+    --track-cloud-tint: #0F2A1C;
+    --track-soc: #5AA9E6;
+    --track-soc-tint: #0F2238;
   --diagram-surface: #F2F4F7;
   --shadow-raised:
     0 1px 2px rgba(0, 0, 0, 0.30),
@@ -161,12 +180,6 @@ h1, h2, h3 { font-family: var(--font-display); color: var(--ink); line-height: 1
 .nav-links > a[aria-current="page"]::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -6px;
   height: 2px; border-radius: 1px; background: var(--azure);
-}
-/* Labs count: a quiet mono pill, not a notification badge. build.py fills the number from data/labs.json. */
-.nav-count {
-  display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 400; line-height: 1;
-  padding: 3px 6px; border: var(--border-hairline) solid var(--line-strong); border-radius: var(--radius-pill);
-  color: var(--ink-faint);
 }
 .nav-actions { display: inline-flex; align-items: center; gap: var(--space-12); }
 .btn.btn-sm { font-size: 13.5px; padding: 5px var(--space-12); }
@@ -245,6 +258,7 @@ h1, h2, h3 { font-family: var(--font-display); color: var(--ink); line-height: 1
 .hero { padding: var(--space-96) 0 var(--space-64); border-bottom: var(--border-hairline) solid var(--line); }
 .hero h1 { font-size: 44px; letter-spacing: -0.01em; max-width: var(--measure-title); }
 .hero .lede { margin-top: var(--space-20); font-size: 18px; color: var(--ink-soft); max-width: var(--measure-lede); }
+.hero .hook { margin-top: var(--space-16); font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--ink); max-width: var(--measure-lede); }
 
 /* Badge */
 .badge-row { display: flex; flex-wrap: wrap; gap: var(--space-10); margin-top: var(--space-28); }
@@ -420,34 +434,70 @@ a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decor
 /* Section head with a link on the right ("All labs →") */
 .head-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-12); }
 .head-link { font-weight: 600; font-size: 15px; }
+/* About: one proof link under each paragraph */
+.about-link { display: inline-block; margin-top: var(--space-8); }
 
 /* List pages (projects, labs, certifications): a shorter hero, then the list. */
 .page-hero { padding: var(--space-64) 0 var(--space-40); }
 .page-hero h1 { font-size: 40px; max-width: 24ch; }
 .page-main { padding: var(--space-48) 0 var(--space-64); border-bottom: var(--border-hairline) solid var(--line); }
 
-/* Filter chips (projects page): real buttons; the pressed one takes the azure tint. */
-.filter-row { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-24); }
-.filter-row[hidden] { display: none; }
-.filter-chip {
-  font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-soft); cursor: pointer;
-  padding: var(--space-6) var(--space-12); border-radius: var(--radius-pill);
-  border: var(--border-hairline) solid var(--line-strong); background: var(--surface);
-  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
-}
-.filter-chip:hover { border-color: var(--azure); color: var(--azure); }
-.filter-chip[aria-pressed="true"] { border-color: var(--azure); background: var(--surface-tint); color: var(--ink); }
+/* Track colour: any element with data-track picks up --track / --track-tint. */
+[data-track="iam"]   { --track: var(--track-iam);   --track-tint: var(--track-iam-tint); }
+[data-track="cloud"] { --track: var(--track-cloud); --track-tint: var(--track-cloud-tint); }
+[data-track="soc"]   { --track: var(--track-soc);   --track-tint: var(--track-soc-tint); }
 
-/* Layer groups (projects page): mono number, title, then the 2-column cards. */
-.layer-group + .layer-group { margin-top: var(--space-48); }
-.layer-group[hidden], .card-grid .project-card[hidden], .card-grid.cols-2 .project-card[hidden] { display: none; }
-.layer-head {
-  display: flex; align-items: baseline; gap: var(--space-12);
-  padding-bottom: var(--space-10); margin-bottom: var(--space-20);
-  border-bottom: var(--border-hairline) solid var(--line);
+/* Home: 3 quiet cards, one per track – track name, title, one line. No links inside. */
+.card-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.simple-card { display: flex; flex-direction: column; padding: var(--space-24); }
+.simple-card h3 { font-size: 18px; margin: var(--space-10) 0 var(--space-12); }
+.simple-card p { margin: 0; }
+.card-track {
+  display: inline-flex; align-items: center; gap: var(--space-8);
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--track);
 }
-.layer-num { font-family: var(--font-mono); font-size: 12.5px; color: var(--azure); }
-.layer-head h2 { font-size: 22px; }
+.card-track::before { content: ""; width: 7px; height: 7px; border-radius: var(--radius-round); background: var(--track); }
+.project-card[data-track]:hover, .project-card[data-track]:focus-visible { border-color: var(--track); }
+.project-card[data-track] .trim::before, .project-card[data-track] .trim::after { background: var(--track); }
+
+/* Projects page: tracks down the side, the active track's projects in a frame of its colour.
+   Hover, focus or click a track to switch. Without JavaScript (.tracks lacks .is-ready)
+   the tab list stays hidden and every panel shows in turn. */
+.tracks.is-ready { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: var(--space-24); align-items: start; }
+.track-list[hidden] { display: none; }
+.track-list { display: flex; flex-direction: column; gap: var(--space-8); position: sticky; top: var(--scroll-offset); }
+.track-tab {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); width: 100%;
+  text-align: left; cursor: pointer; font: inherit; color: var(--ink-soft);
+  padding: var(--space-14) var(--space-16); border-radius: var(--radius);
+  border: var(--border-hairline) solid var(--line); border-left: var(--border-accent) solid var(--line-strong);
+  background: var(--surface);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.track-name { font-family: var(--font-display); font-weight: 600; font-size: 16px; }
+.track-count { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-faint); }
+.track-tab:hover { border-left-color: var(--track); color: var(--ink); }
+.track-tab[aria-selected="true"] { border-color: var(--track); border-left-color: var(--track); background: var(--track-tint); color: var(--track); }
+.track-tab[aria-selected="true"] .track-count { color: var(--ink-soft); }
+
+.track-panel + .track-panel { margin-top: var(--space-40); }
+.tracks.is-ready .track-panel + .track-panel { margin-top: 0; }
+.tracks.is-ready .track-panel {
+  border: var(--border-hairline) solid var(--track); border-radius: var(--radius);
+  background: var(--track-tint); padding: var(--space-24);
+  animation: track-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.track-panel[hidden] { display: none; }
+@keyframes track-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.track-title { font-size: 22px; color: var(--track); }
+.track-blurb { color: var(--ink-soft); margin: var(--space-8) 0 var(--space-20); max-width: var(--measure-section); }
+.track-cards { display: grid; gap: var(--space-14); }
+.track-cards .project-card { padding: var(--space-20) var(--space-24); }
+.track-cards .project-card:hover, .track-cards .project-card:focus-visible { border-color: var(--track); }
+.track-cards .trim::before, .track-cards .trim::after { background: var(--track); }
+/* Planned project with no design page yet: same card, but it does not lift or light up. */
+.track-cards .project-card.no-page:hover { border-color: var(--line); transform: none; box-shadow: none; }
+.project-card.no-page .tag-row { margin-bottom: 0; }
 
 /* Stats row (labs page hero): three figures computed by build.py from data/labs.json. */
 .stat-row { display: flex; flex-wrap: wrap; gap: var(--space-14) var(--space-36); margin-top: var(--space-28); }
@@ -531,6 +581,45 @@ a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decor
   background: var(--verified-tint); color: var(--verified);
 }
 .status-pill.in-progress { background: var(--warn-tint); color: var(--warn); }
+.status-pill.queued { background: transparent; color: var(--ink-faint); border: var(--border-hairline) dashed var(--line-strong); }
+.status-pill { display: inline-flex; align-items: center; gap: var(--space-6); }
+/* "In progress" lab: a small pulsing dot – something is running right now. */
+.live-dot { width: 6px; height: 6px; border-radius: var(--radius-round); background: currentColor; animation: live-pulse 1.6s ease-in-out infinite; }
+@keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+/* Breathing dots. Two speeds keep the meaning: the fast pulse above means "running now";
+   this slow breath means "live and verified" – a track, a published write-up, an earned cert.
+   Neighbours start at different points so they never breathe in unison. */
+@keyframes breathe {
+  0%, 100% { opacity: 1;    transform: scale(1); }
+  50%      { opacity: 0.45; transform: scale(0.8); }
+}
+.card-track::before { animation: breathe 3.6s ease-in-out infinite; }
+.card-grid .simple-card:nth-child(2) .card-track::before { animation-delay: -1.2s; }
+.card-grid .simple-card:nth-child(3) .card-track::before { animation-delay: -2.4s; }
+
+/* Published write-ups: a green dot before the date (home list and the write-ups table). */
+a.lab-row .lab-date, .lab-table td.lab-date { display: inline-flex; align-items: center; gap: var(--space-8); }
+.lab-table td.lab-date { display: table-cell; }
+a.lab-row .lab-date::before, .lab-table td.lab-date time::before {
+  content: ""; display: inline-block; flex-shrink: 0; width: 6px; height: 6px; border-radius: var(--radius-round);
+  background: var(--verified); animation: breathe 3.6s ease-in-out infinite;
+}
+.lab-table td.lab-date time::before { margin-right: var(--space-8); vertical-align: middle; }
+a.lab-row:nth-child(2n) .lab-date::before { animation-delay: -1.8s; }
+
+/* Earned certifications: the ✓ in the badge breathes. */
+.cert-row .badge.verified::before { display: inline-block; animation: breathe 3.6s ease-in-out infinite; }
+.cert-row:nth-child(3n+1) .badge.verified::before { animation-delay: -1.2s; }
+.cert-row:nth-child(3n+2) .badge.verified::before { animation-delay: -2.4s; }
+
+/* Upcoming lab rows: not links yet, so no hover; the title sits in the softer ink. */
+.lab-row.is-upcoming .lab-title { color: var(--ink-soft); font-weight: 500; }
+.lab-row.is-upcoming[data-status="queued"] .lab-title { color: var(--ink-faint); }
+.lab-row.is-upcoming .lab-date { width: auto; min-width: 96px; }
+.upcoming { margin-top: var(--space-48); }
+.upcoming h2 { font-size: 22px; }
+.upcoming-note { color: var(--ink-soft); margin: var(--space-8) 0 var(--space-20); }
 
 /* Tag */
 .tag-row { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-bottom: var(--space-16); }
@@ -579,13 +668,95 @@ a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decor
 .note-box { background: var(--surface); border: var(--border-hairline) solid var(--line); border-left: var(--border-accent) solid var(--azure); border-radius: var(--radius); padding: var(--space-16) var(--space-20); margin: var(--space-20) 0 var(--space-8); }
 .note-box p { margin: 0; color: var(--ink-soft); font-size: 14.5px; }
 .note-box strong { color: var(--ink); }
+
+/* Write-up timeline: one row per finding, each with a flag chip that jumps to the analysis step. */
+.sub-head { font-size: 18px; margin: var(--space-40) 0 var(--space-8); }
+.flag-chip {
+  display: inline-flex; align-items: center; gap: var(--space-6);
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: .02em;
+  color: var(--azure); background: var(--surface-tint); border: var(--border-hairline) solid var(--azure-line);
+  border-radius: var(--radius-pill); padding: 2px var(--space-10); white-space: nowrap; vertical-align: middle;
+}
+.flag-chip::before { content: "⚑"; font-size: 11px; }
+a.flag-chip:hover, a.flag-chip:focus-visible { background: var(--azure); color: var(--on-azure); border-color: var(--azure); text-decoration: none; }
+.flag-timeline { list-style: none; margin: var(--space-20) 0 0; padding: 0; position: relative; max-width: 820px; }
+.flag-timeline::before { content: ""; position: absolute; left: 100px; top: 10px; bottom: 10px; width: 2px; background: var(--line-strong); }
+.flag-timeline li {
+  position: relative; display: grid; grid-template-columns: 88px 116px 1fr auto; align-items: baseline;
+  gap: var(--space-16); padding: var(--space-12) 0;
+}
+.flag-timeline li + li { border-top: var(--border-hairline) dashed var(--line); }
+.flag-timeline li::before {
+  content: ""; position: absolute; left: 96px; top: calc(var(--space-12) + 7px);
+  width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2px solid var(--azure);
+}
+.flag-timeline li.is-attacker::before { background: var(--warn); border-color: var(--warn); }
+.ft-time { font-family: var(--font-mono); font-size: 13px; color: var(--ink-faint); text-align: right; }
+.ft-role { font-family: var(--font-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-faint); padding-left: var(--space-16); }
+.flag-timeline li.is-attacker .ft-role { color: var(--warn-ink-strong); }
+.flag-timeline p { margin: 0; color: var(--ink-soft); font-size: 15px; }
+.flag-timeline p strong { color: var(--ink); }
+.ft-flags { display: flex; gap: var(--space-6); flex-wrap: wrap; justify-content: flex-end; }
+/* Analysis steps: the step a flag points at lights up briefly. */
+.flag-step { padding: var(--space-4) 0 var(--space-8) var(--space-20); border-left: var(--border-accent) solid transparent; margin-left: calc(-1 * var(--space-20) - var(--border-accent)); transition: border-color .3s ease; }
+.flag-step + .flag-step { margin-top: var(--space-28); }
+.flag-step h3 { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; margin-top: 0; }
+.flag-step:target { border-left-color: var(--azure); animation: flag-hit 1.6s ease-out; }
+@keyframes flag-hit { from { background: var(--surface-tint); } to { background: transparent; } }
+.back-to-timeline { display: inline-block; font-size: 13.5px; font-weight: 600; margin-top: var(--space-4); }
+@media (max-width: 640px) {
+  .flag-timeline::before { left: 5px; }
+  .flag-timeline li { grid-template-columns: auto 1fr; padding-left: var(--space-24); gap: var(--space-4) var(--space-12); }
+  .flag-timeline li::before { left: 0; }
+  .ft-time { text-align: left; }
+  .ft-role { padding-left: 0; justify-self: end; }
+  .flag-timeline p { grid-column: 1 / -1; }
+  .flag-timeline .flag-chip, .ft-flags { grid-column: 1 / -1; justify-self: start; }
+  .ft-flags { justify-content: flex-start; }
+  .flag-step { margin-left: 0; padding-left: var(--space-14); }
+}
 .progress-banner { background: var(--warn-tint); border: var(--border-hairline) solid var(--warn-line); border-radius: var(--radius); padding: var(--space-16) var(--space-20); margin-bottom: var(--space-32); display: flex; align-items: flex-start; gap: var(--space-12); }
 .progress-banner .dot { width: 8px; height: 8px; border-radius: var(--radius-round); background: var(--warn); margin-top: var(--space-6); flex-shrink: 0; }
 .progress-banner p { margin: 0; font-size: 14.5px; color: var(--warn-ink); line-height: 1.55; }
 .progress-banner strong { color: var(--warn-ink-strong); }
 
 /* Additions: motion safety */
+/* Section rail (toc.js): long pages get one short bar per section on the right edge.
+   The current section's bar is longer and azure; hovering or focusing the rail reveals the names. */
+.toc-rail {
+  position: fixed; right: var(--space-20); top: 50%; transform: translateY(-50%); z-index: 9;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+.toc-rail.is-visible { opacity: 1; pointer-events: auto; }
+.toc-rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-end; }
+.toc-rail a {
+  display: flex; flex-direction: row-reverse; align-items: center; gap: var(--space-12);
+  padding: 7px 0; color: var(--ink-faint); text-decoration: none;
+}
+.toc-bar {
+  display: block; width: 14px; height: 2px; border-radius: 1px; background: var(--line-strong);
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+.toc-label {
+  font-size: 13px; line-height: 1.3; white-space: nowrap;
+  padding: var(--space-4) var(--space-10); border-radius: var(--radius-sm);
+  background: var(--surface); border: var(--border-hairline) solid var(--line);
+  opacity: 0; transform: translateX(6px); pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.25s ease, color 0.2s ease;
+}
+.toc-rail:hover .toc-label, .toc-rail:focus-within .toc-label { opacity: 1; transform: none; pointer-events: auto; }
+.toc-rail a:hover { color: var(--ink); text-decoration: none; }
+.toc-rail a:hover .toc-bar { background: var(--azure); width: 22px; }
+.toc-rail a[aria-current] { color: var(--azure); font-weight: 600; }
+.toc-rail a[aria-current] .toc-bar { width: 28px; background: var(--azure); }
+@media (max-width: 1100px) {
+  .toc-rail { right: var(--space-6); }
+  .toc-bar { width: 10px; }
+  .toc-rail a[aria-current] .toc-bar { width: 16px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .flag-step:target { animation: none; }
   html { scroll-behavior: auto; }
   .theme-toggle svg { transition: none; }
   .project-card { transition: none; }
@@ -596,6 +767,18 @@ a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decor
   .badge-row:target::before,
   .badge-row:target::after,
   .trim::before, .trim::after { animation: none; }
+  .tracks.is-ready .track-panel, .live-dot,
+  .card-track::before, a.lab-row .lab-date::before, .lab-table td.lab-date time::before,
+  .cert-row .badge.verified::before { animation: none; }
+  .toc-bar, .toc-label, .toc-rail { transition: none; }
+}
+
+@media (max-width: 760px) {
+  .card-grid.cols-3 { grid-template-columns: 1fr; }
+  .tracks.is-ready { grid-template-columns: 1fr; }
+  .track-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); position: static; }
+  .track-tab { padding: var(--space-10) var(--space-12); }
+  .track-name { font-size: 14px; line-height: 1.25; }
 }
 
 @media (max-width: 640px) {
@@ -616,10 +799,11 @@ a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decor
     row-gap: var(--space-10);
   }
   .nav-mark { line-height: 32px; }
-  /* 5 links fit one row at 375px; narrower screens wrap them rather than scroll. */
+  /* The 5 links wrap onto a second row on narrow phones rather than scroll. */
   .nav-links { gap: var(--space-8) var(--space-12); flex-wrap: wrap; }
   .nav-links > a { font-size: 13.5px; }
-  .card-grid.cols-2 { grid-template-columns: 1fr; }
+  .card-grid.cols-2, .card-grid.cols-3 { grid-template-columns: 1fr; }
+  .track-list { position: static; }
   .page-hero { padding: var(--space-48) 0 var(--space-36); }
   .page-hero h1 { font-size: 30px; }
   .lab-row .lab-date { width: auto; }

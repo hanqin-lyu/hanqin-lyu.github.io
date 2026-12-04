@@ -24,7 +24,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent
 RESUME = "Hanqin_Lyu_Cloud_Security_Engineer_Resume.pdf"
 CONTACT = "mailto:hello@hanqinlyu.com"
-HOME_LABS = 3  # how many labs "Latest lab notes" shows on the home page
+HOME_LABS = 3  # how many labs "Latest write-ups" shows on the home page
 
 MARKER = re.compile(r"(<!-- build:([a-z0-9-]+) -->)(.*?)(<!-- /build:\2 -->)", re.S)
 
@@ -92,12 +92,10 @@ def render_nav(page, up):
         cur = ' aria-current="page"' if key == active else ""
         return f'<a href="{href}"{cur}>{label}</a>'
 
-    n = len(LABS)
-    count = f'<span class="nav-count">{n}<span class="sr-only"> {"lab" if n == 1 else "labs"}</span></span>'
     about = "#about" if home else f"{up}index.html#about"
     links = [
-        link("projects", f"{up}projects.html", "Projects"),
-        link("labs", f"{up}labs.html", f"Labs {count}"),
+        link("projects", f"{up}projects.html", "Architecture"),
+        link("labs", f"{up}labs.html", "Write-ups"),
         link("certifications", f"{up}certifications.html", "Certifications"),
         f'<a href="{about}">About</a>',
         f'<a href="{CONTACT}">Contact</a>',
@@ -119,54 +117,85 @@ def render_nav(page, up):
 
 # ---------------------------------------------------------------- projects
 
-def layer_name(num):
-    return next(l["name"] for l in PROJECTS["layers"] if l["num"] == num)
+def track_of(key):
+    return next(t for t in PROJECTS["tracks"] if t["key"] == key)
 
 
-def project_card(p, up, home):
+def home_card(p, up):
+    """Home page: a quiet card – track, title, one line. The whole card is the link."""
+    t = track_of(p["track"])
+    return f"""<a class="project-card simple-card" href="{up}{url(p['href'])}" data-track="{p['track']}">
+        <span class="card-track">{e(t['name'])}</span>
+        <h3 class="trim">{e(p['title'])}</h3>
+        <p>{e(p['teaser'])}</p>
+      </a>"""
+
+
+def project_card(p, up):
     pill_cls = "status-pill in-progress" if p["planned"] else "status-pill"
     pill = f'<span class="{pill_cls}">{e(p["status"])}</span>'
-    tags = p["tags"][:3] if home else p["tags"]
-    tag_html = "".join(f'<span class="tag">{e(t)}</span>' for t in tags)
+    tag_html = "".join(f'<span class="tag">{e(t)}</span>' for t in p["tags"])
     cta = "Read the design →" if p["planned"] else "View details →"
     links = f'<span class="card-link">{cta}</span>'
     if p.get("briefing"):
         links += '<span class="card-link card-briefing" data-briefing>60-sec briefing →</span>'
     status = "planned" if p["planned"] else "shipped"
-    if home:
-        top = (f'<div class="card-top"><span class="card-layer">{e(layer_name(p["layer"]))}</span>{pill}</div>\n'
-               f'        <h3 class="trim">{e(p["title"])}</h3>')
-        text = p["teaser"]
-    else:
-        top = f'<div class="card-top">\n          <h3 class="trim">{e(p["title"])}</h3>\n          {pill}\n        </div>'
-        text = p["summary"]
+    if not p.get("href"):
+        # Planned with no design page yet: a plain card, nothing to click.
+        return f"""<div class="project-card no-page" data-status="{status}">
+            <div class="card-top">
+              <h3>{e(p["title"])}</h3>
+              {pill}
+            </div>
+            <p>{e(p["summary"])}</p>
+            <div class="tag-row">{tag_html}</div>
+          </div>"""
     return f"""<a class="project-card" href="{up}{url(p['href'])}" data-status="{status}">
-        {top}
-        <p>{e(text)}</p>
-        <div class="tag-row">{tag_html}</div>
-        <span class="card-links">{links}</span>
-      </a>"""
+            <div class="card-top">
+              <h3 class="trim">{e(p["title"])}</h3>
+              {pill}
+            </div>
+            <p>{e(p["summary"])}</p>
+            <div class="tag-row">{tag_html}</div>
+            <span class="card-links">{links}</span>
+          </a>"""
 
 
 def render_featured(page, up):
-    cards = [project_card(p, up, True) for p in PROJECTS["projects"] if p["featured"]]
-    return "<div class=\"card-grid cols-2\">\n      " + "\n      ".join(cards) + "\n    </div>"
+    cards = [home_card(p, up) for p in PROJECTS["projects"] if p["featured"]]
+    return "<div class=\"card-grid cols-3\">\n      " + "\n      ".join(cards) + "\n    </div>"
 
 
-def render_project_groups(page, up):
-    out = []
-    for layer in PROJECTS["layers"]:
-        items = [p for p in PROJECTS["projects"] if p["layer"] == layer["num"]]
+def render_project_tracks(page, up):
+    """Projects page: tracks down the side, the hovered or selected track's projects beside them.
+    Without JavaScript the tab list stays hidden and every panel shows, one after another."""
+    tabs, panels = [], []
+    for i, t in enumerate(PROJECTS["tracks"]):
+        items = [p for p in PROJECTS["projects"] if p["track"] == t["key"]]
         if not items:
             continue
-        cards = "\n      ".join(project_card(p, up, False) for p in items)
-        out.append(f"""<section class="layer-group" aria-labelledby="layer-{layer['num']}">
-    <div class="layer-head"><span class="layer-num">{layer['num']}</span><h2 id="layer-{layer['num']}">{e(layer['name'])}</h2></div>
-    <div class="card-grid cols-2">
-      {cards}
-    </div>
-  </section>""")
-    return "\n  ".join(out)
+        k = t["key"]
+        first = not tabs
+        tabs.append(f"""<button class="track-tab" type="button" role="tab" id="tab-{k}" data-track="{k}" aria-controls="panel-{k}" aria-selected="{'true' if first else 'false'}"{'' if first else ' tabindex="-1"'}>
+          <span class="track-name">{e(t['name'])}</span>
+          <span class="track-count">{plural(len(items), 'project')}</span>
+        </button>""")
+        cards = "\n          ".join(project_card(p, up) for p in items)
+        panels.append(f"""<section class="track-panel" role="tabpanel" id="panel-{k}" data-track="{k}" aria-labelledby="tab-{k}">
+        <h2 class="track-title">{e(t['long'])}</h2>
+        <p class="track-blurb">{e(t['blurb'])}</p>
+        <div class="track-cards">
+          {cards}
+        </div>
+      </section>""")
+    return f"""<div class="tracks" data-tracks data-active="{PROJECTS['tracks'][0]['key']}">
+      <div class="track-list" role="tablist" aria-label="Project tracks" aria-orientation="vertical" hidden>
+        {chr(10).join('        ' + x if j else x for j, x in enumerate(tabs))}
+      </div>
+      <div class="track-panels">
+      {chr(10).join('      ' + x if j else x for j, x in enumerate(panels))}
+      </div>
+    </div>"""
 
 
 def render_project_total(page, up):
@@ -181,6 +210,21 @@ def render_project_split(page, up):
 
 # ---------------------------------------------------------------- labs
 
+UPCOMING = load("labs.json").get("upcoming", [])
+UPCOMING_LABEL = {"in-progress": "In progress", "queued": "Up next"}
+
+
+def upcoming_row(lab):
+    status = lab["status"]
+    pill_cls = "status-pill in-progress" if status == "in-progress" else "status-pill queued"
+    dot = '<span class="live-dot" aria-hidden="true"></span>' if status == "in-progress" else ""
+    return f"""<div class="lab-row is-upcoming" data-status="{status}">
+        <span class="lab-date"><span class="{pill_cls}">{dot}{UPCOMING_LABEL[status]}</span></span>
+        <span class="lab-title">{e(lab['short'])}</span>
+        <span class="lab-tags"><span class="tag">{e(lab['category'])}</span><span class="tag">{e(lab['platform'])}</span></span>
+      </div>"""
+
+
 def render_latest_labs(page, up):
     rows = []
     for lab in LABS[:HOME_LABS]:
@@ -190,15 +234,19 @@ def render_latest_labs(page, up):
         <span class="lab-tags"><span class="tag">{e(lab['attack'][0])}</span><span class="tag">{e(lab['tools'][0])}</span></span>
         <span class="card-link">Read →</span>
       </a>""")
-    if len(LABS) < HOME_LABS:
-        rows.append('<p class="lab-more">Newer labs appear here as they are added.</p>')
+    rows += [upcoming_row(lab) for lab in UPCOMING]
+    return '<div class="lab-list">\n      ' + "\n      ".join(rows) + "\n    </div>"
+
+
+def render_lab_upcoming(page, up):
+    rows = [upcoming_row(lab) for lab in UPCOMING]
     return '<div class="lab-list">\n      ' + "\n      ".join(rows) + "\n    </div>"
 
 
 def render_lab_stats(page, up):
     techniques = {t for lab in LABS for t in lab["attack"]}
     track = LABS[0]["track"] if LABS else "–"
-    stats = [(str(len(LABS)), "Labs completed"),
+    stats = [(str(len(LABS)), "Write-ups published"),
              (str(len(techniques)), "ATT&CK techniques"),
              (track, "Current track")]
     items = "\n      ".join(f'<div class="stat"><b>{e(v)}</b><span>{e(k)}</span></div>' for v, k in stats)
@@ -261,7 +309,8 @@ def render_cert_groups(page, up):
 RENDERERS = {
     "nav": render_nav,
     "featured": render_featured,
-    "project-groups": render_project_groups,
+    "project-tracks": render_project_tracks,
+    "lab-upcoming": render_lab_upcoming,
     "project-total": render_project_total,
     "project-split": render_project_split,
     "latest-labs": render_latest_labs,
