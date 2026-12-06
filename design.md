@@ -116,7 +116,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 | `Projects/*.html`、`Labs/*.html` | 详情页与 lab 笔记 | 每篇一页 |
 
 - **数据：** `data/projects.json`、`data/labs.json`、`data/certifications.json`。未知值写字面量 `"TODO"`，页面上显示为 “date TODO” 等可见占位；没有 URL 时不出 “Verify →”，不留死链。
-- **生成：** 根目录 `build.py`（仅标准库）只替换页面里 `<!-- build:名字 -->…<!-- /build:名字 -->` 之间的区域，其余仍是手写 HTML。区域：`nav`（每页）、`featured`、`latest-labs`、`project-total`（首页）、`project-tracks`、`project-split`（Architecture）、`lab-stats`、`lab-filters`、`lab-rows`（Write-ups）、`cert-groups`（Certifications）。方向在 `data/projects.json` 的 `tracks` 里定义，每个项目用 `track` 字段归属；规划中且还没有设计页的项目不写 `href`，生成一张不可点击的卡片。`data/labs.json` 只列已发布的 write-up；`categories` 定义筛选顺序与颜色键，每篇的 `category` 必须在其中，否则 `build.py` 报错。生成后的 HTML 直接提交，GitHub Pages 没有构建步骤。
+- **生成：** 根目录 `build.py`（仅标准库）只替换页面里 `<!-- build:名字 -->…<!-- /build:名字 -->` 之间的区域，其余仍是手写 HTML。区域：`nav`（每页）、`featured`、`latest-labs`、`project-total`（首页）、`project-tracks`、`project-split`（Architecture）、`lab-stats`、`lab-filters`、`lab-rows`（Write-ups）、`cert-groups`（Certifications）。方向在 `data/projects.json` 的 `tracks` 里定义，每个项目用 `track` 字段归属；规划中且还没有设计页的项目不写 `href`，生成一张不可点击的卡片。`data/labs.json` 只列已发布的 write-up；`categories` 定义筛选顺序与颜色键，每篇的 `category` 必须在其中，否则 `build.py` 报错。生成后的 HTML 直接提交，GitHub Pages 没有构建步骤。`build.py` 同时给所有页面里本地 CSS / JS 的链接（`style.css`、`briefing.css`、`theme.js`、`site.js`、`toc.js`、`briefing.js`）加上 `?v=<文件内容 SHA-256 前 8 位>`：GitHub Pages 让浏览器把 CSS / JS 缓存 10 分钟，版本号一变浏览器就立刻取新文件，部署后不会出现“新 HTML 配旧样式”。所以改了这些文件也要运行一次 `python3 build.py`，否则 `--check` 会报页面过期。新增本地 CSS / JS 文件时把它加进 `build.py` 的 `ASSETS`。
 - `python3 build.py` 重写页面；`python3 build.py --check` 不改文件，有页面过期时退出码为 1。
 - **脚本：** `theme.js`（主题，每页）、`site.js`（trim 重播、卡片点击 trim、Architecture 方向切换、Write-ups 类别筛选；首页与列表页）、`briefing.js`（项目页简报）、`toc.js`（项目页与 write-up 的侧边章节导航）。
 
@@ -197,6 +197,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 - 新增 6 篇 write-up（XXE Infiltration、DanaBot、Ramnit、IcedID、Yellow RAT、GrabThePhisher），类别加入 Endpoint forensics 与 Threat intel；补充无时间戳 lab 的时间线写法与截图打码规则。
 - 去掉 “On the bench” 与进行中的 lab（WebStrike）：首页与 Write-ups 页只列已发布的 write-up；删除 UpcomingLabRow、LiveDot（`live-pulse`）与 `status-pill.queued`。
 - Write-ups 页改为可筛选的总览：类别筛选标签（CategoryFilter）、低饱和类别色（`cat-*` token、CategoryLabel：圆点 + 行左 3px 边条），表格按类别分组并删去日期列，列宽固定。
+- 部署防缓存：`build.py` 给本地 CSS / JS 链接加内容哈希版本号（`?v=…`），部署后浏览器立即取新文件。
 
 
 ## Token 参考

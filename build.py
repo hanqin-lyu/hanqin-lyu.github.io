@@ -11,9 +11,12 @@ Usage:
     python3 build.py --check   change nothing; exit 1 if any page is out of date
 
 Adding a lab: add one entry to data/labs.json, add its page under Labs/, run this script.
+It also stamps links to style.css, site.js and the other local CSS/JS files with ?v=<content hash>,
+so run it after editing any of them too.
 Standard library only; no build step on GitHub Pages - the generated HTML is committed.
 """
 import datetime
+import hashlib
 import html
 import json
 import re
@@ -27,6 +30,12 @@ CONTACT = "mailto:hello@hanqinlyu.com"
 HOME_LABS = 3  # how many labs "Latest write-ups" shows on the home page
 
 MARKER = re.compile(r"(<!-- build:([a-z0-9-]+) -->)(.*?)(<!-- /build:\2 -->)", re.S)
+
+# Cache busting: every link to a local stylesheet or script gets ?v=<first 8 hex of its SHA-256>.
+# GitHub Pages lets browsers keep CSS and JS for 10 minutes; a new version string makes them
+# fetch the new file at once, so a deploy never shows new HTML with old styles.
+ASSETS = ["style.css", "briefing.css", "theme.js", "site.js", "toc.js", "briefing.js"]
+ASSET_LINK = re.compile(r'((?:href|src)="(?:\.\./)*)(' + "|".join(re.escape(a) for a in ASSETS) + r')(?:\?v=[0-9a-f]+)?"')
 
 
 def load(name):
@@ -336,7 +345,18 @@ def build_page(path):
         indent = src[line_start:m.start()] if src[line_start:m.start()].isspace() else ""
         return f"{m.group(1)}\n{indent}{body}\n{indent}{m.group(4)}"
 
-    return src, MARKER.sub(fill, src)
+    out = MARKER.sub(fill, src)
+    out = ASSET_LINK.sub(lambda m: f'{m.group(1)}{m.group(2)}?v={asset_version(m.group(2))}"', out)
+    return src, out
+
+
+_versions = {}
+
+
+def asset_version(name):
+    if name not in _versions:
+        _versions[name] = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:8]
+    return _versions[name]
 
 
 def pages():
