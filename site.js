@@ -77,4 +77,31 @@
       });
     });
   }
+
+  // Write-ups page: category filter chips over the table. One chip on at a time; "All" resets.
+  // The choice is kept in the URL hash (labs.html#intel) so a filtered view can be shared.
+  // Without JavaScript the chips stay hidden and every row shows.
+  var filters = document.querySelector('.lab-filters');
+  if (filters) {
+    var chips = Array.prototype.slice.call(filters.querySelectorAll('.filter-chip'));
+    var rows = Array.prototype.slice.call(document.querySelectorAll('.lab-table tbody tr[data-cat]'));
+    var status = filters.querySelector('.filter-status');
+    var apply = function (cat, push) {
+      if (!chips.some(function (c) { return c.getAttribute('data-cat') === cat; })) cat = 'all';
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-cat') === cat ? 'true' : 'false'); });
+      var shown = 0;
+      rows.forEach(function (r) {
+        var on = cat === 'all' || r.getAttribute('data-cat') === cat;
+        r.hidden = !on;
+        if (on) shown++;
+      });
+      status.textContent = cat === 'all' ? '' : 'Showing ' + shown + ' of ' + rows.length;
+      if (push) history.replaceState(null, '', cat === 'all' ? location.pathname : '#' + cat);
+    };
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () { apply(chip.getAttribute('data-cat'), true); });
+    });
+    filters.hidden = false;
+    apply(location.hash.slice(1) || 'all', false);
+  }
 })();

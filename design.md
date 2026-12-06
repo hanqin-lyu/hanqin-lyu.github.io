@@ -8,7 +8,7 @@
 ## 设计原则
 
 1. **证据先于修饰。** 页面像一份审计报告：状态、指标、截图、决策记录。不用插画、渐变、阴影来制造氛围。
-2. **一种品牌色。** `azure` 承担链接、主按钮、眉标、数字；其它颜色都只是信号（`verified` = 已完成，`warn` = 进行中）。唯一的例外是 Architecture 的三条方向色（`track-iam` 橙、`track-cloud` 绿、`track-soc` 蓝），只用来标出一个项目属于哪条方向：卡片上的圆点、侧栏选项、面板描边与底色、卡片 hover 描边与 trim。不要拿方向色做按钮、链接或状态。
+2. **一种品牌色。** `azure` 承担链接、主按钮、眉标、数字；其它颜色都只是信号（`verified` = 已完成，`warn` = 进行中）。唯一的例外是 Architecture 的三条方向色（`track-iam` 橙、`track-cloud` 绿、`track-soc` 蓝），只用来标出一个项目属于哪条方向：卡片上的圆点、侧栏选项、面板描边与底色、卡片 hover 描边与 trim。不要拿方向色做按钮、链接或状态。第二个例外是 Write-ups 的三个类别色（`cat-network` 灰蓝、`cat-endpoint` 灰紫、`cat-intel` 灰青），低饱和，只用来标出一篇 write-up 属于哪个类别：类别圆点、表格行左侧 3px 边条、选中的筛选标签。不整行涂色。
 3. **Mono 即元数据。** 凡是“可被机器核对”的信息——认证名、技术栈、状态、表头、meta——都用 `mono` 族。人写的叙述用 `body` 族。
 4. **描边为主，阴影只为交互。** 层级靠 `line` 1px 描边与 `surface` / `bg` 的明度差建立；唯一的阴影 `shadow-raised` 只在项目卡片被悬停或聚焦时出现，没有任何元素常驻阴影。
 
@@ -39,6 +39,7 @@
 - `verified` + `verified-tint` + `verified-line` 只用于“已完成/已认证”；`warn` + `warn-tint` + `warn-line` 只用于“进行中”。两者都必须同时有文字或字形（✓ / ○ / 单词），不能只靠色相区分。
 - `surface-tint` + `azure-line` 是“相关/延伸阅读”的底，例如 `related-box` 与 azure badge。
 - **方向色：** `track-iam`（橙）/ `track-cloud`（绿）/ `track-soc`（蓝）各配一个 `-tint` 底，只出现在带 `data-track` 的元素上，CSS 把它们映射为局部变量 `--track` / `--track-tint`。`track-iam` 与 `warn` 色相接近，但方向色只用于圆点和描边、`warn` 只用于进行中胶囊，两者不会出现在同一个位置。
+- **类别色：** `cat-network` / `cat-endpoint` / `cat-intel` 各配一个 `-tint` 底，只出现在带 `data-cat` 的元素上，映射为局部变量 `--cat` / `--cat-tint`。比方向色更灰，因为它们在一张表里成排出现；文字对 `surface` 与各自 tint 都 ≥4.5:1。新增类别时先在 `data/labs.json` 的 `categories` 里登记，再加一对 token。
 - **Light 主题为长时间阅读调校：** 底色 `bg` 用低眩光冷灰 `#eef0f3`（不是近白），卡片 `surface` 用灰白 `#f8f9fa`（不是纯白），正文 `ink` 用 `#1b2230`（不是纯近黑）。最大文字对比约 15:1，所有文字组合仍达 WCAG AA。不要把 `surface` 改回 `#ffffff`，也不要引入暖米色，保持冷灰的技术调性。
 - **Dark 主题：** 所有颜色 token 都有 dark 值。azure 在 dark 中提亮到 `#5aa9e6`，所以主按钮文字随 `on-azure` 变为深色。
 - **文字选中：** `::selection` 用 `azure-line` 底、`ink` 字。
@@ -110,19 +111,19 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 |---|---|---|
 | `index.html` | hero（行动 + 悬念）、“What happened” 3 张简卡（每条方向一张，3 列）、最新 3 篇 write-up、About（两段 + 两个证明链接） | 固定：只显示 `featured` 项目与最新 3 篇 write-up |
 | `projects.html`（Architecture） | 侧栏三条方向（IAM / Cloud and AI / Blue team / SOC），悬停或点击切换右侧面板 | 加项目 = 在对应方向加卡片 |
-| `labs.html`（Write-ups） | 3 个统计数字 + write-up 表格（最新在前） | 加 write-up = 加一行 |
+| `labs.html`（Write-ups） | 3 个统计数字 + 类别筛选标签 + write-up 表格（按类别分组，组内最新在前；不显示日期） | 加 write-up = 加一行 |
 | `certifications.html` | 按组列出全部认证，状态、签发方、日期、Verify 链接 | 加认证 = 加一行 |
 | `Projects/*.html`、`Labs/*.html` | 详情页与 lab 笔记 | 每篇一页 |
 
 - **数据：** `data/projects.json`、`data/labs.json`、`data/certifications.json`。未知值写字面量 `"TODO"`，页面上显示为 “date TODO” 等可见占位；没有 URL 时不出 “Verify →”，不留死链。
-- **生成：** 根目录 `build.py`（仅标准库）只替换页面里 `<!-- build:名字 -->…<!-- /build:名字 -->` 之间的区域，其余仍是手写 HTML。区域：`nav`（每页）、`featured`、`latest-labs`、`project-total`（首页）、`project-tracks`、`project-split`（Architecture）、`lab-stats`、`lab-rows`（Write-ups）、`cert-groups`（Certifications）。方向在 `data/projects.json` 的 `tracks` 里定义，每个项目用 `track` 字段归属；规划中且还没有设计页的项目不写 `href`，生成一张不可点击的卡片。`data/labs.json` 只列已发布的 write-up；不再展示进行中的 lab。生成后的 HTML 直接提交，GitHub Pages 没有构建步骤。
+- **生成：** 根目录 `build.py`（仅标准库）只替换页面里 `<!-- build:名字 -->…<!-- /build:名字 -->` 之间的区域，其余仍是手写 HTML。区域：`nav`（每页）、`featured`、`latest-labs`、`project-total`（首页）、`project-tracks`、`project-split`（Architecture）、`lab-stats`、`lab-filters`、`lab-rows`（Write-ups）、`cert-groups`（Certifications）。方向在 `data/projects.json` 的 `tracks` 里定义，每个项目用 `track` 字段归属；规划中且还没有设计页的项目不写 `href`，生成一张不可点击的卡片。`data/labs.json` 只列已发布的 write-up；`categories` 定义筛选顺序与颜色键，每篇的 `category` 必须在其中，否则 `build.py` 报错。生成后的 HTML 直接提交，GitHub Pages 没有构建步骤。
 - `python3 build.py` 重写页面；`python3 build.py --check` 不改文件，有页面过期时退出码为 1。
-- **脚本：** `theme.js`（主题，每页）、`site.js`（trim 重播、卡片点击 trim、Architecture 方向切换；首页与列表页）、`briefing.js`（项目页简报）、`toc.js`（项目页与 write-up 的侧边章节导航）。
+- **脚本：** `theme.js`（主题，每页）、`site.js`（trim 重播、卡片点击 trim、Architecture 方向切换、Write-ups 类别筛选；首页与列表页）、`briefing.js`（项目页简报）、`toc.js`（项目页与 write-up 的侧边章节导航）。
 
 ### 如何添加一篇 lab 笔记
 
 1. 只发布已退役或平台允许公开 write-up 的 lab。
-2. 在 `data/labs.json` 的 `labs` 里加一项：`date`（ISO，如 `2026-12-01`）、`title`、`short`（首页列表用，“名称 – 主题”）、`subtitle`、`platform`、`difficulty`、`category`、`track`、`attack`（ATT&CK ID 列表，首个显示在首页）、`tools`（首个显示在首页）、`href`（`Labs/xxx.html`）。
+2. 在 `data/labs.json` 的 `labs` 里加一项：`date`（ISO，如 `2026-12-01`）、`title`、`short`（首页列表用，“名称 – 主题”）、`subtitle`、`platform`、`difficulty`、`category`（必须是 `categories` 里的一个名字）、`track`、`attack`（ATT&CK ID 列表，首个显示在首页）、`tools`（首个显示在首页）、`href`（`Labs/xxx.html`）。
 3. 复制 `Labs/poisonedcredentials.html` 为新页面：`<body class="write-up">`，保留空的 `<!-- build:nav --><!-- /build:nav -->`，改 `<title>`、description、hero（eyebrow “Write-up / 类别”、`h1.trim.trim-on-load`、导语、badge 行、meta 行）。正文只有三个 section，它是调查报告，不是技术博客：
    - **Summary**（`#summary`）：一句结论、`fact-list` 要点（来源、证据、影响、ATT&CK，需要时加一行 Handling：怎么安全地处理样本、哪些内容已打码）、`#timeline` 时间线（`FlagTimeline`，每行一个或几个 Flag 链接）、IOC 表。没有时间戳的 lab（威胁情报、钓鱼工具包）时间列写 “Stage 1…” 或 VirusTotal 上的日期，时间线上方的说明写清楚是哪一种；pcap 可以用帧号。
    - **Analysis**（`#analysis`）：开头一句原理，然后每个 Flag 一个 `article.flag-step#flag-N`：问题、一条过滤器、发现，末尾 “↑ Timeline”。截图放在对应的 Flag 里（`evidence`，图放 `Labs/images/<lab>/`，压成 JPEG）。发布前逐张看截图：密码、token、平台题目里的答案提示（哪怕带星号）一律涂黑；第三方的样本下载链接裁掉。
@@ -195,6 +196,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 - 首页改为“橱窗”：hero 讲行动与悬念、3 张方向简卡、About 两段加证明链接。Projects 改名 Architecture，按三条方向（IAM / Cloud and AI / Blue team / SOC）做侧栏切换，新增方向色 token；Labs 改名 Write-ups，加 “On the bench”。去掉导航计数、筛选胶囊、分层分组与首页两列网格（NavCount、FilterChip、LayerGroup、CardGrid2）；新增 SimpleCard、CardGrid3、Tracks、SectionRail、Breathe / LiveDot、UpcomingLabRow、FlagTimeline。项目页删去 Overview 与 “What this project demonstrates”，加侧边章节导航；write-up 改为 Summary / Analysis / Response 三段式。
 - 新增 6 篇 write-up（XXE Infiltration、DanaBot、Ramnit、IcedID、Yellow RAT、GrabThePhisher），类别加入 Endpoint forensics 与 Threat intel；补充无时间戳 lab 的时间线写法与截图打码规则。
 - 去掉 “On the bench” 与进行中的 lab（WebStrike）：首页与 Write-ups 页只列已发布的 write-up；删除 UpcomingLabRow、LiveDot（`live-pulse`）与 `status-pill.queued`。
+- Write-ups 页改为可筛选的总览：类别筛选标签（CategoryFilter）、低饱和类别色（`cat-*` token、CategoryLabel：圆点 + 行左 3px 边条），表格按类别分组并删去日期列，列宽固定。
 
 
 ## Token 参考
@@ -229,6 +231,12 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 | `--track-cloud-tint` | `#E4F2EA` | `#0F2A1C` | Cloud and AI 面板与选中选项的底色。 |
 | `--track-soc` | `#115EA3` | `#5AA9E6` | Blue team / SOC 方向色（蓝，与 `azure` 同值），用法同上。 |
 | `--track-soc-tint` | `#E6EEF6` | `#0F2238` | Blue team / SOC 面板与选中选项的底色。 |
+| `--cat-network` | `#3F6893` | `#8AACD8` | Network forensics 类别色（灰蓝）：类别圆点、行左边条、选中的筛选标签。 |
+| `--cat-network-tint` | `#E8EFF6` | `#152234` | Network forensics 选中筛选标签的底色。 |
+| `--cat-endpoint` | `#6A53A0` | `#B09BE0` | Endpoint forensics 类别色（灰紫），用法同上。 |
+| `--cat-endpoint-tint` | `#EFEBF7` | `#1F1931` | Endpoint forensics 选中筛选标签的底色。 |
+| `--cat-intel` | `#2F776D` | `#74C2B6` | Threat intel 类别色（灰青），用法同上。 |
+| `--cat-intel-tint` | `#E4F1EF` | `#112724` | Threat intel 选中筛选标签的底色。 |
 
 ### 字体样式
 
@@ -352,7 +360,9 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 | `FlagTimeline` | Content | write-up Summary 里的竖向时间线 `ol.flag-timeline`：每行时间（mono）、角色（mono 大写，如 Victim / Attacker / Target）、一句事件、一个或几个 `a.flag-chip`（⚑ Flag N，跳到 `#flag-N`）。攻击者出手的行加 `.is-attacker`，圆点与角色用 `warn`。≤640px 变两行布局。 |
 | `FlagStep` | Content | write-up Analysis 的一步：`article.flag-step#flag-N`，标题前一个 `flag-chip`，接过滤器、发现、截图和 “↑ Timeline”。从时间线跳来时左侧 `azure` 边条亮起、底色闪一下。 |
 | `StatRow` | Content | Labs 页 hero 的 3 个统计：大号 `azure` 数字 + mono 大写说明，由 `build.py` 计算。 |
-| `TableBox` | Content | `.table-box`：`surface` 底、`line` 描边、圆角，内部可横向滚动（`role="region"`、`tabindex="0"`）；lab 表格最小宽 720px。这是手机端唯一允许横向滚动的地方。 |
+| `TableBox` | Content | `.table-box`：`surface` 底、`line` 描边、圆角，内部可横向滚动（`role="region"`、`tabindex="0"`）；lab 表格最小宽 760px、`table-layout: fixed`，后四列定宽，筛选时列不跳动。这是手机端唯一允许横向滚动的地方。 |
+| `CategoryFilter` | Actions | Write-ups 表格上方一排 `button.filter-chip`（`aria-pressed`）：All 与每个类别各一个，带篇数；类别标签前一个类别色圆点，选中时类别色描边、文字与 tint 底（All 用 `azure`）。一次只选一个；选择写进 URL hash（`labs.html#intel`），可直接分享；右侧 `filter-status` 读出 “Showing 3 of 9”。没有 JavaScript 时整排隐藏、表格全显示。 |
+| `CategoryLabel` | Content | 表格类别列的 `span.cat-label`：8px 类别色圆点 + `ink-soft` 文字；所在行 `tr[data-cat]` 的第一格左侧有 3px 类别色边条。不整行涂色。 |
 | `CertRow` | Content | 认证行：状态 badge（`verified` ✓ / `in-progress` ○，最小宽 112px）、官方全名、mono 元信息（签发方 · 日期 · 分数）、“Verify →”（有 URL 时才出现）。 |
 | `CodeBlock` | Content | lab 笔记里的 Wireshark 过滤器与 KQL：`pre.code-block`，mono 13px、`surface` 底、`line` 描边、圆角，内部横向滚动且可键盘聚焦。同页的行内 `code` 为小号描边胶囊。仅作用于 `body.write-up`。 |
 | `Prose` | Content | lab 笔记正文 `.prose`：最宽 760px，h3 18px，列表与段落间距统一；配合 `.table-scroll`（表格横向滚动）与 `.fact-list`（摘要框里的要点）。 |

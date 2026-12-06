@@ -232,15 +232,35 @@ def render_lab_stats(page, up):
     return f'<div class="stat-row">\n      {items}\n    </div>'
 
 
+CATEGORIES = load("labs.json")["categories"]
+CAT_KEY = {c["name"]: c["key"] for c in CATEGORIES}
+for _lab in LABS:
+    assert _lab["category"] in CAT_KEY, f"{_lab['title']}: category {_lab['category']!r} is not in labs.json categories"
+
+
+def render_lab_filters(page, up):
+    chips = [f'<button class="filter-chip" type="button" data-cat="all" aria-pressed="true">All <span class="count">{len(LABS)}</span></button>']
+    for c in CATEGORIES:
+        n = sum(lab["category"] == c["name"] for lab in LABS)
+        if n:
+            chips.append(f'<button class="filter-chip" type="button" data-cat="{c["key"]}" aria-pressed="false">{e(c["name"])} <span class="count">{n}</span></button>')
+    chips = "\n      ".join(chips)
+    return f"""<div class="lab-filters" role="group" aria-label="Filter write-ups by category" hidden>
+      {chips}
+      <span class="filter-status" role="status" aria-live="polite"></span>
+    </div>"""
+
+
 def render_lab_rows(page, up):
+    order = {c["name"]: i for i, c in enumerate(CATEGORIES)}
     rows = []
-    for lab in LABS:
+    for lab in sorted(LABS, key=lambda l: order[l["category"]]):  # LABS is newest first; sort is stable
         attack = "<br>".join(e(t) for t in lab["attack"])
         tools = ", ".join(e(t) for t in lab["tools"])
-        rows.append(f"""<tr>
-          <td class="lab-date"><time datetime="{lab['date']}">{nice_date(lab['date'])}</time></td>
+        key = CAT_KEY[lab["category"]]
+        rows.append(f"""<tr data-cat="{key}">
           <td><span class="lab-name">{e(lab['title'])}</span><span class="lab-sub">{e(lab['subtitle'])}</span><span class="lab-src">{e(lab['platform'])} · {e(lab['difficulty'])}</span></td>
-          <td>{e(lab['category'])}</td>
+          <td><span class="cat-label">{e(lab['category'])}</span></td>
           <td class="mono">{attack}</td>
           <td>{tools}</td>
           <td class="nowrap"><a class="card-link" href="{up}{url(lab['href'])}">Read<span class="sr-only"> the {e(lab['title'])} write-up</span> →</a></td>
@@ -294,6 +314,7 @@ RENDERERS = {
     "latest-labs": render_latest_labs,
     "lab-stats": render_lab_stats,
     "lab-rows": render_lab_rows,
+    "lab-filters": render_lab_filters,
     "cert-groups": render_cert_groups,
 }
 INLINE = {"project-total", "project-split"}

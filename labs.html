@@ -52,91 +52,91 @@
 
 <main class="page-main">
   <div class="wrap">
+    <!-- build:lab-filters -->
+    <div class="lab-filters" role="group" aria-label="Filter write-ups by category" hidden>
+      <button class="filter-chip" type="button" data-cat="all" aria-pressed="true">All <span class="count">9</span></button>
+      <button class="filter-chip" type="button" data-cat="network" aria-pressed="false">Network forensics <span class="count">5</span></button>
+      <button class="filter-chip" type="button" data-cat="endpoint" aria-pressed="false">Endpoint forensics <span class="count">1</span></button>
+      <button class="filter-chip" type="button" data-cat="intel" aria-pressed="false">Threat intel <span class="count">3</span></button>
+      <span class="filter-status" role="status" aria-live="polite"></span>
+    </div>
+    <!-- /build:lab-filters -->
     <div class="table-box" role="region" aria-label="Write-ups" tabindex="0">
       <table class="metrics-table lab-table">
-        <caption class="sr-only">Lab write-ups, newest first</caption>
+        <caption class="sr-only">Lab write-ups, grouped by category, newest first within each</caption>
         <thead>
-          <tr><th scope="col">Date</th><th scope="col">Lab</th><th scope="col">Category</th><th scope="col">ATT&amp;CK</th><th scope="col">Tools</th><th scope="col"><span class="sr-only">Link</span></th></tr>
+          <tr><th scope="col">Lab</th><th scope="col">Category</th><th scope="col">ATT&amp;CK</th><th scope="col">Tools</th><th scope="col"><span class="sr-only">Link</span></th></tr>
         </thead>
         <tbody>
         <!-- build:lab-rows -->
-        <tr>
-          <td class="lab-date"><time datetime="2026-12-05">5 Dec 2026</time></td>
+        <tr data-cat="network">
           <td><span class="lab-name">XXE Infiltration</span><span class="lab-sub">XXE on an upload form leaks database credentials; the attacker logs in to an exposed MySQL and leaves a web shell</span><span class="lab-src">CyberDefenders · easy</span></td>
-          <td>Network forensics</td>
+          <td><span class="cat-label">Network forensics</span></td>
           <td class="mono">T1190<br>T1552.001<br>T1078<br>T1505.003</td>
           <td>Wireshark</td>
           <td class="nowrap"><a class="card-link" href="Labs/xxe-infiltration.html">Read<span class="sr-only"> the XXE Infiltration write-up</span> →</a></td>
         </tr>
-        <tr>
-          <td class="lab-date"><time datetime="2026-12-05">5 Dec 2026</time></td>
+        <tr data-cat="network">
           <td><span class="lab-name">DanaBot</span><span class="lab-sub">A fake login page delivers an obfuscated JavaScript dropper that runs DanaBot through rundll32</span><span class="lab-src">CyberDefenders · medium</span></td>
-          <td>Network forensics</td>
+          <td><span class="cat-label">Network forensics</span></td>
           <td class="mono">T1059.007<br>T1105<br>T1218.011<br>T1070.004</td>
           <td>Wireshark, webcrack, VirusTotal</td>
           <td class="nowrap"><a class="card-link" href="Labs/danabot.html">Read<span class="sr-only"> the DanaBot write-up</span> →</a></td>
         </tr>
-        <tr>
-          <td class="lab-date"><time datetime="2026-12-05">5 Dec 2026</time></td>
-          <td><span class="lab-name">Ramnit</span><span class="lab-sub">Volatility 3 narrows 130 processes to a fake ChromeSetup.exe calling a C2 one second after launch</span><span class="lab-src">CyberDefenders · easy</span></td>
-          <td>Endpoint forensics</td>
-          <td class="mono">T1036.005<br>T1204.002<br>T1571</td>
-          <td>Volatility 3, VirusTotal</td>
-          <td class="nowrap"><a class="card-link" href="Labs/ramnit.html">Read<span class="sr-only"> the Ramnit write-up</span> →</a></td>
-        </tr>
-        <tr>
-          <td class="lab-date"><time datetime="2026-12-04">4 Dec 2026</time></td>
-          <td><span class="lab-name">IcedID</span><span class="lab-sub">An Excel 4.0 macro lure pulls IcedID from 5 redundant domains; the delivery pattern points to TA551</span><span class="lab-src">CyberDefenders · easy</span></td>
-          <td>Threat intel</td>
-          <td class="mono">T1105<br>T1204.002<br>T1036.008</td>
-          <td>VirusTotal</td>
-          <td class="nowrap"><a class="card-link" href="Labs/icedid.html">Read<span class="sr-only"> the IcedID write-up</span> →</a></td>
-        </tr>
-        <tr>
-          <td class="lab-date"><time datetime="2026-12-04">4 Dec 2026</time></td>
-          <td><span class="lab-name">Yellow RAT</span><span class="lab-sub">One hash identified as Yellow Cockatoo, then enriched with its host artefact and C2</span><span class="lab-src">CyberDefenders · easy</span></td>
-          <td>Threat intel</td>
-          <td class="mono">T1071.001<br>T1082</td>
-          <td>VirusTotal</td>
-          <td class="nowrap"><a class="card-link" href="Labs/yellow-rat.html">Read<span class="sr-only"> the Yellow RAT write-up</span> →</a></td>
-        </tr>
-        <tr>
-          <td class="lab-date"><time datetime="2026-12-04">4 Dec 2026</time></td>
-          <td><span class="lab-name">GrabThePhisher</span><span class="lab-sub">A PancakeSwap clone with a fake MetaMask page sends seed phrases to a Telegram bot</span><span class="lab-src">CyberDefenders · easy</span></td>
-          <td>Threat intel</td>
-          <td class="mono">T1056.003<br>T1566<br>T1567</td>
-          <td>VS Code</td>
-          <td class="nowrap"><a class="card-link" href="Labs/grabthephisher.html">Read<span class="sr-only"> the GrabThePhisher write-up</span> →</a></td>
-        </tr>
-        <tr>
-          <td class="lab-date"><time datetime="2026-12-04">4 Dec 2026</time></td>
+        <tr data-cat="network">
           <td><span class="lab-name">Tomcat Takeover</span><span class="lab-sub">Port scan, default Tomcat Manager login, WAR upload, reverse shell and cron persistence</span><span class="lab-src">CyberDefenders · easy</span></td>
-          <td>Network forensics</td>
+          <td><span class="cat-label">Network forensics</span></td>
           <td class="mono">T1110.001<br>T1078.001<br>T1505.003<br>T1053.003</td>
           <td>Wireshark</td>
           <td class="nowrap"><a class="card-link" href="Labs/tomcat-takeover.html">Read<span class="sr-only"> the Tomcat Takeover write-up</span> →</a></td>
         </tr>
-        <tr>
-          <td class="lab-date"><time datetime="2026-12-02">2 Dec 2026</time></td>
+        <tr data-cat="network">
           <td><span class="lab-name">PsExec Hunt</span><span class="lab-sub">PsExec over SMB from one workstation to 2 more with a shared local admin account</span><span class="lab-src">CyberDefenders · easy</span></td>
-          <td>Network forensics</td>
+          <td><span class="cat-label">Network forensics</span></td>
           <td class="mono">T1021.002<br>T1570<br>T1569.002<br>T1078.003</td>
           <td>Wireshark</td>
           <td class="nowrap"><a class="card-link" href="Labs/psexec-hunt.html">Read<span class="sr-only"> the PsExec Hunt write-up</span> →</a></td>
         </tr>
-        <tr>
-          <td class="lab-date"><time datetime="2026-12-01">1 Dec 2026</time></td>
+        <tr data-cat="network">
           <td><span class="lab-name">PoisonedCredentials</span><span class="lab-sub">LLMNR/NBT-NS poisoning to credential theft and SMB lateral movement</span><span class="lab-src">CyberDefenders · easy</span></td>
-          <td>Network forensics</td>
+          <td><span class="cat-label">Network forensics</span></td>
           <td class="mono">T1557.001<br>T1078<br>T1021.002</td>
           <td>Wireshark</td>
           <td class="nowrap"><a class="card-link" href="Labs/poisonedcredentials.html">Read<span class="sr-only"> the PoisonedCredentials write-up</span> →</a></td>
+        </tr>
+        <tr data-cat="endpoint">
+          <td><span class="lab-name">Ramnit</span><span class="lab-sub">Volatility 3 narrows 130 processes to a fake ChromeSetup.exe calling a C2 one second after launch</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><span class="cat-label">Endpoint forensics</span></td>
+          <td class="mono">T1036.005<br>T1204.002<br>T1571</td>
+          <td>Volatility 3, VirusTotal</td>
+          <td class="nowrap"><a class="card-link" href="Labs/ramnit.html">Read<span class="sr-only"> the Ramnit write-up</span> →</a></td>
+        </tr>
+        <tr data-cat="intel">
+          <td><span class="lab-name">IcedID</span><span class="lab-sub">An Excel 4.0 macro lure pulls IcedID from 5 redundant domains; the delivery pattern points to TA551</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><span class="cat-label">Threat intel</span></td>
+          <td class="mono">T1105<br>T1204.002<br>T1036.008</td>
+          <td>VirusTotal</td>
+          <td class="nowrap"><a class="card-link" href="Labs/icedid.html">Read<span class="sr-only"> the IcedID write-up</span> →</a></td>
+        </tr>
+        <tr data-cat="intel">
+          <td><span class="lab-name">Yellow RAT</span><span class="lab-sub">One hash identified as Yellow Cockatoo, then enriched with its host artefact and C2</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><span class="cat-label">Threat intel</span></td>
+          <td class="mono">T1071.001<br>T1082</td>
+          <td>VirusTotal</td>
+          <td class="nowrap"><a class="card-link" href="Labs/yellow-rat.html">Read<span class="sr-only"> the Yellow RAT write-up</span> →</a></td>
+        </tr>
+        <tr data-cat="intel">
+          <td><span class="lab-name">GrabThePhisher</span><span class="lab-sub">A PancakeSwap clone with a fake MetaMask page sends seed phrases to a Telegram bot</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><span class="cat-label">Threat intel</span></td>
+          <td class="mono">T1056.003<br>T1566<br>T1567</td>
+          <td>VS Code</td>
+          <td class="nowrap"><a class="card-link" href="Labs/grabthephisher.html">Read<span class="sr-only"> the GrabThePhisher write-up</span> →</a></td>
         </tr>
         <!-- /build:lab-rows -->
         </tbody>
       </table>
     </div>
-    <p class="table-note">Newest first. Only retired or write-up-permitted labs are published.</p>
+    <p class="table-note">Grouped by category, newest first within each. Only retired or write-up-permitted labs are published.</p>
   </div>
 </main>
 

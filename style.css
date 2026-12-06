@@ -31,6 +31,13 @@
   --track-cloud-tint: #E4F2EA;
   --track-soc: #115EA3;
   --track-soc-tint: #E6EEF6;
+  /* Write-up categories – low-saturation so they mark a group without painting the row. */
+  --cat-network: #3F6893;
+  --cat-network-tint: #E8EFF6;
+  --cat-endpoint: #6A53A0;
+  --cat-endpoint-tint: #EFEBF7;
+  --cat-intel: #2F776D;
+  --cat-intel-tint: #E4F1EF;
   /* Mermaid diagrams use fixed light colours, so their frame stays light in every theme. */
   --diagram-surface: #F8F9FA;
 
@@ -100,6 +107,12 @@
     --track-cloud-tint: #0F2A1C;
     --track-soc: #5AA9E6;
     --track-soc-tint: #0F2238;
+    --cat-network: #8AACD8;
+    --cat-network-tint: #152234;
+    --cat-endpoint: #B09BE0;
+    --cat-endpoint-tint: #1F1931;
+    --cat-intel: #74C2B6;
+    --cat-intel-tint: #112724;
     --diagram-surface: #F2F4F7;
     --shadow-raised:
       0 1px 2px rgba(0, 0, 0, 0.30),
@@ -135,6 +148,12 @@
     --track-cloud-tint: #0F2A1C;
     --track-soc: #5AA9E6;
     --track-soc-tint: #0F2238;
+    --cat-network: #8AACD8;
+    --cat-network-tint: #152234;
+    --cat-endpoint: #B09BE0;
+    --cat-endpoint-tint: #1F1931;
+    --cat-intel: #74C2B6;
+    --cat-intel-tint: #112724;
   --diagram-surface: #F2F4F7;
   --shadow-raised:
     0 1px 2px rgba(0, 0, 0, 0.30),
@@ -508,15 +527,45 @@ a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decor
 .table-box { position: relative; overflow-x: auto; background: var(--surface); border: var(--border-hairline) solid var(--line); border-radius: var(--radius); }
 .table-box:focus-visible { outline: var(--focus-ring) solid var(--azure-bright); outline-offset: var(--focus-ring); }
 .table-box .metrics-table { margin: 0; }
-.lab-table { min-width: 720px; }
+.lab-table { min-width: 760px; table-layout: fixed; }
+/* Fixed column widths, so filtering doesn't make the columns jump. */
+.lab-table th:nth-child(2) { width: 190px; }
+.lab-table th:nth-child(3) { width: 112px; }
+.lab-table th:nth-child(4) { width: 132px; }
+.lab-table th:nth-child(5) { width: 84px; }
 .lab-table th, .lab-table td { padding: var(--space-14) var(--space-18); vertical-align: top; }
-.lab-table td.lab-date, .metrics-table td.lab-date:first-child { font-weight: 400; color: var(--ink-faint); white-space: nowrap; }
 .lab-name { display: block; font-weight: 600; color: var(--ink); }
 .lab-sub { display: block; font-size: 13.5px; }
 .lab-src { display: block; margin-top: var(--space-4); font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-faint); }
 .lab-table .mono { font-family: var(--font-mono); font-size: 12.5px; }
 .lab-table .nowrap { white-space: nowrap; }
 .table-note { margin: var(--space-16) 0 0; font-size: 13px; color: var(--ink-faint); }
+
+/* Write-up categories: one colour each, used only as a dot, a 3px edge on the row and the active filter. */
+[data-cat="network"]  { --cat: var(--cat-network);  --cat-tint: var(--cat-network-tint); }
+[data-cat="endpoint"] { --cat: var(--cat-endpoint); --cat-tint: var(--cat-endpoint-tint); }
+[data-cat="intel"]    { --cat: var(--cat-intel);    --cat-tint: var(--cat-intel-tint); }
+.cat-label { display: inline-flex; align-items: center; gap: var(--space-8); white-space: nowrap; color: var(--ink-soft); }
+.cat-label::before, .filter-chip[data-cat]:not([data-cat="all"])::before {
+  content: ""; width: 8px; height: 8px; flex-shrink: 0; border-radius: var(--radius-round); background: var(--cat);
+}
+.lab-table tbody tr[data-cat] td:first-child { box-shadow: inset 3px 0 0 var(--cat); }
+.lab-table tbody tr[hidden] { display: none; }
+/* Filter chips: hidden until site.js is ready, so without JavaScript the table simply shows everything. */
+.lab-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); margin-bottom: var(--space-16); }
+.lab-filters[hidden] { display: none; }
+.filter-chip {
+  display: inline-flex; align-items: center; gap: var(--space-8); cursor: pointer;
+  font: 500 13.5px/1 var(--font-body); color: var(--ink-soft);
+  background: var(--surface); border: var(--border-hairline) solid var(--line); border-radius: 999px;
+  padding: 8px 14px; transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+.filter-chip .count { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-faint); }
+.filter-chip:hover { border-color: var(--cat, var(--azure)); color: var(--ink); }
+.filter-chip:focus-visible { outline: var(--focus-ring) solid var(--azure-bright); outline-offset: var(--focus-ring); }
+.filter-chip[aria-pressed="true"] { border-color: var(--cat, var(--azure)); background: var(--cat-tint, var(--surface-tint)); color: var(--cat, var(--azure)); }
+.filter-chip[aria-pressed="true"] .count { color: var(--ink-soft); }
+.filter-status { margin-left: auto; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-faint); }
 
 /* Lab write-up (Labs/*.html): running prose, code blocks for filters and queries, scrolling tables. */
 .prose { max-width: 760px; color: var(--ink-soft); }
@@ -594,14 +643,12 @@ a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decor
 .card-grid .simple-card:nth-child(2) .card-track::before { animation-delay: -1.2s; }
 .card-grid .simple-card:nth-child(3) .card-track::before { animation-delay: -2.4s; }
 
-/* Published write-ups: a green dot before the date (home list and the write-ups table). */
-a.lab-row .lab-date, .lab-table td.lab-date { display: inline-flex; align-items: center; gap: var(--space-8); }
-.lab-table td.lab-date { display: table-cell; }
-a.lab-row .lab-date::before, .lab-table td.lab-date time::before {
+/* Published write-ups: a green dot before the date on the home list. */
+a.lab-row .lab-date { display: inline-flex; align-items: center; gap: var(--space-8); }
+a.lab-row .lab-date::before {
   content: ""; display: inline-block; flex-shrink: 0; width: 6px; height: 6px; border-radius: var(--radius-round);
   background: var(--verified); animation: breathe 3.6s ease-in-out infinite;
 }
-.lab-table td.lab-date time::before { margin-right: var(--space-8); vertical-align: middle; }
 a.lab-row:nth-child(2n) .lab-date::before { animation-delay: -1.8s; }
 
 /* Earned certifications: the ✓ in the badge breathes. */
@@ -757,7 +804,7 @@ a.flag-chip:hover, a.flag-chip:focus-visible { background: var(--azure); color: 
   .badge-row:target::after,
   .trim::before, .trim::after { animation: none; }
   .tracks.is-ready .track-panel,
-  .card-track::before, a.lab-row .lab-date::before, .lab-table td.lab-date time::before,
+  .card-track::before, a.lab-row .lab-date::before,
   .cert-row .badge.verified::before { animation: none; }
   .toc-bar, .toc-label, .toc-rail { transition: none; }
 }

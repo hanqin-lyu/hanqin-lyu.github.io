@@ -1,5 +1,10 @@
 {
-  "_note": "labs = published write-ups, newest first. Each needs a page under Labs/.",
+  "_note": "labs = published write-ups; each needs a page under Labs/. categories = filter order and colour key; every lab category must be listed here.",
+  "categories": [
+    {"key": "network", "name": "Network forensics"},
+    {"key": "endpoint", "name": "Endpoint forensics"},
+    {"key": "intel", "name": "Threat intel"}
+  ],
   "labs": [
     {
       "date": "2026-12-05",
