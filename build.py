@@ -338,17 +338,18 @@ def render_lab_tools(page, up):
                 <td class="tool-used">{links}</td>
               </tr>""")
         note = f'<span class="tool-note">{e(tool["note"])}</span>' if tool.get("note") else ""
+        verb = tool.get("verb", "Used in")  # KQL: "Written for" - the queries were never run in the labs
         rows = "\n              ".join(rows)
         cards.append(f"""<div class="tool-card" id="tool-{key}">
         <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-{key}-body">
           <span class="tool-name">{e(tool['name'])}</span>
           <span class="tool-tagline">{e(tool['tagline'])}{note}</span>
-          <span class="tool-count">Used in {plural(len(tool_labs(tool)), 'lab')}</span>
+          <span class="tool-count">{e(verb)} {plural(len(tool_labs(tool)), 'lab')}</span>
           {CHEVRON}
         </button></h3>
         <div class="tool-body" id="tool-{key}-body">
           <table class="metrics-table tool-table">
-            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">{e(verb)}</th></tr></thead>
             <tbody>
               {rows}
             </tbody>

@@ -1,5 +1,5 @@
 {
-  "_note": "Tools section on labs.html. Only commands used as a distinct, documented step in a published write-up. cmd and purpose: `code` and *em* markup. used_in: lab page names (Labs/<name>.html); each needs id=\"use-<tool key>-<row slug>\" at the exact step - build.py fails if one is missing. count: \"labs\" counts labs.json labs whose tools list the tool name; \"rows\" counts the labs the rows link to. Row slugs are permanent: never rename one once published.",
+  "_note": "Tools section on labs.html. Only commands used as a distinct, documented step in a published write-up. cmd and purpose: `code` and *em* markup. used_in: lab page names (Labs/<name>.html); each needs id=\"use-<tool key>-<row slug>\" at the exact step - build.py fails if one is missing. verb: the label before the count and on the last column, default \"Used in\" (KQL: \"Written for\", never run in a lab). count: \"labs\" counts labs.json labs whose tools list the tool name; \"rows\" counts the labs the rows link to. Row slugs are permanent: never rename one once published.",
   "tools": [
     {
       "key": "wireshark",
@@ -74,6 +74,7 @@
       "name": "KQL",
       "tagline": "Microsoft Defender XDR / Sentinel",
       "note": "Untested – to be validated in the M365 BEC lab",
+      "verb": "Written for",
       "count": "rows",
       "rows": [
         {"slug": "appdata-marker-file", "cmd": "`DeviceFileEvents` — file created in `\\AppData\\Roaming\\` with a known marker name", "purpose": "Host artefact hunt", "used_in": ["yellow-rat"]},
