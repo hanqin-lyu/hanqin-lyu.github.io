@@ -210,21 +210,6 @@ def render_project_split(page, up):
 
 # ---------------------------------------------------------------- labs
 
-UPCOMING = load("labs.json").get("upcoming", [])
-UPCOMING_LABEL = {"in-progress": "In progress", "queued": "Up next"}
-
-
-def upcoming_row(lab):
-    status = lab["status"]
-    pill_cls = "status-pill in-progress" if status == "in-progress" else "status-pill queued"
-    dot = '<span class="live-dot" aria-hidden="true"></span>' if status == "in-progress" else ""
-    return f"""<div class="lab-row is-upcoming" data-status="{status}">
-        <span class="lab-date"><span class="{pill_cls}">{dot}{UPCOMING_LABEL[status]}</span></span>
-        <span class="lab-title">{e(lab['short'])}</span>
-        <span class="lab-tags"><span class="tag">{e(lab['category'])}</span><span class="tag">{e(lab['platform'])}</span></span>
-      </div>"""
-
-
 def render_latest_labs(page, up):
     rows = []
     for lab in LABS[:HOME_LABS]:
@@ -234,12 +219,6 @@ def render_latest_labs(page, up):
         <span class="lab-tags"><span class="tag">{e(lab['attack'][0])}</span><span class="tag">{e(lab['tools'][0])}</span></span>
         <span class="card-link">Read →</span>
       </a>""")
-    rows += [upcoming_row(lab) for lab in UPCOMING]
-    return '<div class="lab-list">\n      ' + "\n      ".join(rows) + "\n    </div>"
-
-
-def render_lab_upcoming(page, up):
-    rows = [upcoming_row(lab) for lab in UPCOMING]
     return '<div class="lab-list">\n      ' + "\n      ".join(rows) + "\n    </div>"
 
 
@@ -310,7 +289,6 @@ RENDERERS = {
     "nav": render_nav,
     "featured": render_featured,
     "project-tracks": render_project_tracks,
-    "lab-upcoming": render_lab_upcoming,
     "project-total": render_project_total,
     "project-split": render_project_split,
     "latest-labs": render_latest_labs,

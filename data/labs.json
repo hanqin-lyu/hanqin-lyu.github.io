@@ -1,5 +1,5 @@
 {
-  "_note": "labs = published write-ups. upcoming = labs on the bench; status is in-progress or queued. Upcoming entries have no page yet.",
+  "_note": "labs = published write-ups, newest first. Each needs a page under Labs/.",
   "labs": [
     {
       "date": "2026-12-05",
@@ -117,15 +117,6 @@
       "attack": ["T1557.001", "T1078", "T1021.002"],
       "tools": ["Wireshark"],
       "href": "Labs/poisonedcredentials.html"
-    }
-  ],
-  "upcoming": [
-    {
-      "title": "WebStrike",
-      "short": "WebStrike – web shell upload and exfiltration",
-      "platform": "CyberDefenders",
-      "category": "Network forensics",
-      "status": "in-progress"
     }
   ]
 }
