@@ -546,10 +546,12 @@ a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decor
 [data-cat="endpoint"] { --cat: var(--cat-endpoint); --cat-tint: var(--cat-endpoint-tint); }
 [data-cat="intel"]    { --cat: var(--cat-intel);    --cat-tint: var(--cat-intel-tint); }
 .cat-label { display: inline-flex; align-items: center; gap: var(--space-8); white-space: nowrap; color: var(--ink-soft); }
-.cat-label::before, .filter-chip[data-cat]:not([data-cat="all"])::before {
+.cat-label::before, .filter-chip[data-cat]::before {
   content: ""; width: 8px; height: 8px; flex-shrink: 0; border-radius: var(--radius-round); background: var(--cat);
 }
 .lab-table tbody tr[data-cat] td:first-child { box-shadow: inset 3px 0 0 var(--cat); }
+/* "All" has no category colour: its dot is the accent, matching the chip's pressed state. */
+.filter-chip[data-cat="all"]::before { background: var(--azure); }
 .lab-table tbody tr[hidden] { display: none; }
 /* Filter chips: hidden until site.js is ready, so without JavaScript the table simply shows everything. */
 .lab-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); margin-bottom: var(--space-16); }
@@ -617,8 +619,8 @@ a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decor
 .lab-row + .lab-row, .lab-list .lab-more { border-top: var(--border-hairline) solid var(--line); }
 .lab-row:hover, .lab-row:focus-visible { background: var(--surface-tint); color: var(--ink); text-decoration: none; }
 .lab-row:hover .card-link { text-decoration: underline; }
-.lab-date { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-faint); white-space: nowrap; }
-.lab-row .lab-date { width: 96px; }
+.lab-row .cat-label { width: 150px; }
+.lab-row[data-cat] { box-shadow: inset 3px 0 0 var(--cat); }
 .lab-title { font-weight: 600; flex: 1 1 260px; }
 .lab-tags { display: inline-flex; flex-wrap: wrap; gap: var(--space-6); }
 .lab-more { margin: 0; padding: var(--space-14) var(--space-20); font-size: 14.5px; color: var(--ink-faint); }
@@ -643,18 +645,11 @@ a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decor
 .card-grid .simple-card:nth-child(2) .card-track::before { animation-delay: -1.2s; }
 .card-grid .simple-card:nth-child(3) .card-track::before { animation-delay: -2.4s; }
 
-/* Published write-ups: a green dot before the date on the home list. */
-a.lab-row .lab-date { display: inline-flex; align-items: center; gap: var(--space-8); }
-a.lab-row .lab-date::before {
-  content: ""; display: inline-block; flex-shrink: 0; width: 6px; height: 6px; border-radius: var(--radius-round);
-  background: var(--verified); animation: breathe 3.6s ease-in-out infinite;
-}
-a.lab-row:nth-child(2n) .lab-date::before { animation-delay: -1.8s; }
-/* Write-ups table: each published row's category dot breathes, in its category colour.
-   The filter chips stay still – they are controls, not status. */
-.lab-table .cat-label::before { animation: breathe 3.6s ease-in-out infinite; }
-.lab-table tbody tr:nth-child(3n+2) .cat-label::before { animation-delay: -1.2s; }
-.lab-table tbody tr:nth-child(3n) .cat-label::before { animation-delay: -2.4s; }
+/* Published write-ups (Write-ups table and the home list): each row's category dot breathes,
+   in its category colour. The filter chips stay still – they are controls, not status. */
+.lab-table .cat-label::before, .lab-row .cat-label::before { animation: breathe 3.6s ease-in-out infinite; }
+.lab-table tbody tr:nth-child(3n+2) .cat-label::before, .lab-row:nth-child(3n+2) .cat-label::before { animation-delay: -1.2s; }
+.lab-table tbody tr:nth-child(3n) .cat-label::before, .lab-row:nth-child(3n) .cat-label::before { animation-delay: -2.4s; }
 
 /* Earned certifications: the ✓ in the badge breathes. */
 .cert-row .badge.verified::before { display: inline-block; animation: breathe 3.6s ease-in-out infinite; }
@@ -809,7 +804,7 @@ a.flag-chip:hover, a.flag-chip:focus-visible { background: var(--azure); color: 
   .badge-row:target::after,
   .trim::before, .trim::after { animation: none; }
   .tracks.is-ready .track-panel,
-  .card-track::before, a.lab-row .lab-date::before, .lab-table .cat-label::before,
+  .card-track::before, .lab-row .cat-label::before, .lab-table .cat-label::before,
   .cert-row .badge.verified::before { animation: none; }
   .toc-bar, .toc-label, .toc-rail { transition: none; }
 }
@@ -847,7 +842,7 @@ a.flag-chip:hover, a.flag-chip:focus-visible { background: var(--azure); color: 
   .track-list { position: static; }
   .page-hero { padding: var(--space-48) 0 var(--space-36); }
   .page-hero h1 { font-size: 30px; }
-  .lab-row .lab-date { width: auto; }
+  .lab-row .cat-label { width: auto; }
   .nav-actions { position: absolute; top: var(--space-14); right: var(--space-24); }
   [id] { scroll-margin-top: 116px; }
 }

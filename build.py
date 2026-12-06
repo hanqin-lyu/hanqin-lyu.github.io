@@ -222,8 +222,8 @@ def render_project_split(page, up):
 def render_latest_labs(page, up):
     rows = []
     for lab in LABS[:HOME_LABS]:
-        rows.append(f"""<a class="lab-row" href="{up}{url(lab['href'])}">
-        <time class="lab-date" datetime="{lab['date']}">{nice_date(lab['date'])}</time>
+        rows.append(f"""<a class="lab-row" href="{up}{url(lab['href'])}" data-cat="{CAT_KEY[lab['category']]}">
+        <span class="cat-label">{e(lab['category'])}</span>
         <span class="lab-title">{e(lab['short'])}</span>
         <span class="lab-tags"><span class="tag">{e(lab['attack'][0])}</span><span class="tag">{e(lab['tools'][0])}</span></span>
         <span class="card-link">Read →</span>
