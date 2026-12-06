@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Raid – six minutes from brute force to admin persistence</title>
+<meta name="description" content="A CyberDefenders cloud forensics lab: Splunk over AWS CloudTrail traces a brute-forced console login to an S3 download, disabled Block Public Access and a backdoor admin user in six minutes, with Sentinel hunting queries.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../style.css?v=7bd51a95">
+<script src="../theme.js?v=a643122c" defer></script>
+<script src="../toc.js?v=d579afb4" defer></script>
+</head>
+<body class="write-up">
+
+<!-- build:nav -->
+<nav class="site-nav" aria-label="Main">
+  <div class="wrap">
+    <a class="nav-mark" href="../">Hanqin<span>Lyu</span></a>
+    <div class="nav-links">
+      <a href="../projects.html">Architecture</a>
+      <a href="../labs.html" aria-current="page">Write-ups</a>
+      <a href="../certifications.html">Certifications</a>
+      <a href="../index.html#about">About</a>
+      <a href="mailto:hello@hanqinlyu.com">Contact</a>
+      <span class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="../Hanqin_Lyu_Cloud_Security_Engineer_Resume.pdf">Resume ↓</a>
+        <button class="theme-toggle" type="button" aria-label="Switch colour theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>
+        </button>
+      </span>
+    </div>
+  </div>
+</nav>
+<!-- /build:nav -->
+
+<header class="hero" style="padding-bottom:48px;">
+  <div class="wrap">
+    <div class="eyebrow">Write-up / Cloud forensics</div>
+    <h1 class="trim trim-on-load" style="max-width:24ch;">AWS Raid – six minutes from brute force to admin persistence</h1>
+    <p class="lede">In CloudTrail logs searched with Splunk, the IAM user <strong>helpdesk.luke</strong> was brute-forced from <strong>185.192.70.84</strong>: 9 failed console logins in 33 seconds, then a success at 09:54:04 UTC. Within six minutes the attacker downloaded a CAD design from S3, <strong>disabled Block Public Access</strong> on a backup bucket and created a backdoor console user, <strong>marketing.mark</strong>, in <strong>Admins</strong>.</p>
+    <div class="badge-row">
+      <span class="badge azure">Splunk</span>
+      <span class="badge azure">AWS CloudTrail</span>
+      <span class="badge azure">T1110.001</span>
+      <span class="badge azure">T1530</span>
+      <span class="badge azure">T1136.003</span>
+    </div>
+    <div class="meta-row">
+      <span><time datetime="2026-12-06">6 Dec 2026</time></span>
+      <span>·</span>
+      <span>CyberDefenders</span>
+      <span>·</span>
+      <span>Easy</span>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="summary" data-toc="Summary">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Summary</h2>
+      <p>Every action came from a different IP inside 185.192.70.0/24, consistent with a rotating proxy pool: blocking one address would not have stopped it. Six minutes from login to admin persistence means alerting has to be automated.</p>
+    </div>
+    <div class="note-box">
+      <ul class="fact-list">
+        <li><strong>Source:</strong> <a href="https://cyberdefenders.org/blueteam-ctf-challenges/awsraid/">CyberDefenders – AWS Raid</a>.</li>
+        <li><strong>Evidence:</strong> AWS CloudTrail logs in Splunk (<code>index="aws_cloudtrail"</code>, <code>sourcetype=aws:cloudtrail</code>), with S3 data events enabled.</li>
+        <li><strong>Root cause:</strong> password guessing against the console login of <code>helpdesk.luke</code>, an IAM user with a console password.</li>
+        <li><strong>Impact:</strong> <code>Product2_CAD_Designs.dwg</code> downloaded; all four Block Public Access settings switched off on <code>backup-and-restore98825501</code>; a new console user in <code>Admins</code>.</li>
+        <li><strong>ATT&amp;CK:</strong> T1110.001 password guessing, T1078.004 cloud accounts, T1619 cloud storage discovery, T1530 data from cloud storage, T1136.003 cloud account, T1098 account manipulation, T1562 impair defenses (closest fit).</li>
+      </ul>
+    </div>
+
+    <h3 class="sub-head" id="timeline">Timeline</h3>
+    <p class="table-note" style="margin-top:0;">UTC on 2 Nov 2023, from CloudTrail <code>eventTime</code>. Each flag links to the step that found it.</p>
+    <ol class="flag-timeline">
+      <li class="is-attacker">
+        <time class="ft-time">09:53:27</time>
+        <span class="ft-role">Brute force</span>
+        <p>9 failed <code>ConsoleLogin</code> for <code>helpdesk.luke</code> from 185.192.70.84 by 09:54:00.</p>
+        <a class="flag-chip" href="#flag-1">Flag 1</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">09:54:04</time>
+        <span class="ft-role">Initial access</span>
+        <p><strong>Successful console login</strong> from the same IP.</p>
+        <a class="flag-chip" href="#flag-1">Flag 1</a>
+      </li>
+      <li>
+        <time class="ft-time">09:55:53</time>
+        <span class="ft-role">Collection</span>
+        <p>First <code>GetObject</code>, from 185.192.70.71.</p>
+        <a class="flag-chip" href="#flag-2">Flag 2</a>
+      </li>
+      <li>
+        <time class="ft-time">09:56:07</time>
+        <span class="ft-role">Collection</span>
+        <p><code>Product2_CAD_Designs.dwg</code> downloaded from <code>product-designs-repository31183937</code>, from 185.192.70.3.</p>
+        <a class="flag-chip" href="#flag-3">Flag 3</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">09:58:01</time>
+        <span class="ft-role">Defense evasion</span>
+        <p>Block Public Access disabled on <code>backup-and-restore98825501</code>, from 185.192.70.78.</p>
+        <a class="flag-chip" href="#flag-4">Flag 4</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">09:59:38</time>
+        <span class="ft-role">Persistence</span>
+        <p><strong>marketing.mark</strong> gets a console password and joins <code>Admins</code> in the same second.</p>
+        <span class="ft-flags"><a class="flag-chip" href="#flag-5">Flag 5</a><a class="flag-chip" href="#flag-6">Flag 6</a></span>
+      </li>
+    </ol>
+
+    <h3 class="sub-head">Indicators</h3>
+    <div class="table-scroll" role="region" aria-label="Indicators of compromise" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Indicator</th><th>Type</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>185.192.70.0/24 (seen: .3, .71, .78, .83, .84, .86, .90)</td><td>IP range</td><td>Attacker, rotating per action</td></tr>
+          <tr><td>helpdesk.luke</td><td>IAM user</td><td>Compromised account</td></tr>
+          <tr><td>marketing.mark</td><td>IAM user</td><td>Backdoor, member of <code>Admins</code></td></tr>
+          <tr><td>product-designs-repository31183937 / Product2_CAD_Designs.dwg</td><td>S3 object</td><td>Downloaded</td></tr>
+          <tr><td>backup-and-restore98825501</td><td>S3 bucket</td><td>Block Public Access all <code>false</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="analysis" data-toc="Analysis">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Analysis</h2>
+      <p>Hypothesis first, then the query that tests it. Two Splunk habits mattered throughout: set the time range to All time, and sort by <code>_time</code> before answering any "first" question.</p>
+    </div>
+    <div class="prose">
+      <article class="flag-step" id="flag-1">
+        <h3><span class="flag-chip">Flag 1</span> Initial access: brute force against one account</h3>
+        <span class="use-anchor" id="use-splunk-time-picker-all-time"></span><p>Splunk defaults to recent data and the lab logs are historical, so the time picker goes to <strong>All time</strong> first. A burst of failures then a success could be brute force; a clean success from a new IP would point to stolen credentials; no <code>ConsoleLogin</code> at all would point to leaked access keys.</p>
+        <span class="use-anchor" id="use-splunk-consolelogin-stats"></span><pre class="code-block" tabindex="0"><code>index="aws_cloudtrail" eventName=ConsoleLogin
+| stats count min(_time) as first max(_time) as last
+        by userIdentity.userName, responseElements.ConsoleLogin, sourceIPAddress
+| convert ctime(first) ctime(last)
+| sort first</code></pre>
+        <p>Most staff log in from <code>173.239.214.x</code>, the corporate egress range; one failure then a success there is just a typo. <strong>helpdesk.luke</strong> stands out: <strong>9 failures from 185.192.70.84 between 09:53:27 and 09:54:00, then a success from the same IP at 09:54:04</strong>. A dense, automated burst against one account, then a win: password guessing. The count alone can't show order or density; the <code>first</code> and <code>last</code> times proved it.</p>
+        <p>Scoping: <code>itmanager.david</code> (2 failures and a success from 194.5.53.98) and <code>cloudops.ryan</code> (a success from 105.32.10.176) also came from outside the baseline. They don't match the attacker's range and weren't part of this chain; in a real case I'd confirm them with the users rather than dismiss them.</p>
+        <div class="evidence">
+          <img width="1600" height="734" src="images/aws-raid/01-consolelogin-bruteforce.jpg" alt="ConsoleLogin stats with first and last times: helpdesk.luke 9 failures from 185.192.70.84 09:53:27 to 09:54:00, then success 09:54:04" loading="lazy">
+          <p class="diagram-caption">ConsoleLogin by user, result and source IP.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-2">
+        <h3><span class="flag-chip">Flag 2</span> Data access: the first S3 object read</h3>
+        <span class="use-anchor" id="use-splunk-sort-time"></span><pre class="code-block" tabindex="0"><code>index="aws_cloudtrail" eventSource="s3.amazonaws.com" eventName=GetObject userIdentity.userName="helpdesk.luke"
+| sort _time
+| table eventTime, sourceIPAddress, requestParameters.bucketName, requestParameters.key</code></pre>
+        <p>Splunk lists newest first: my first answer for the earliest access was the <em>last</em> one until I added <code>| sort _time</code>. The first object read was at <strong>09:55:53 UTC</strong>, 109 seconds after login.</p>
+        <p><code>eventCategory: Data</code> and <code>managementEvent: false</code>: S3 object reads are data events, which CloudTrail records only when they are enabled. Here they were, which is why the exfiltration is visible at all. Bucket-level reads such as <code>GetBucketPolicy</code> and <code>GetBucketCors</code> read configuration, not objects – reconnaissance rather than data access.</p>
+        <div class="evidence">
+          <img width="1600" height="734" src="images/aws-raid/02-first-getobject.jpg" alt="First GetObject by helpdesk.luke at 2023-11-02T09:55:53Z, eventCategory Data" loading="lazy">
+          <p class="diagram-caption">The earliest GetObject after sorting by time.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-3">
+        <h3><span class="flag-chip">Flag 3</span> Sensitive file: a CAD design downloaded</h3>
+        <span class="use-anchor" id="use-splunk-field-sidebar-values"></span><p>Browsing the values of <code>requestParameters.key</code> in the field sidebar showed a single <code>.dwg</code> file. The reproducible query:</p>
+        <pre class="code-block" tabindex="0"><code>index="aws_cloudtrail" eventName=GetObject requestParameters.key="*.dwg"
+| stats count by requestParameters.bucketName, requestParameters.key</code></pre>
+        <p><strong>Product2_CAD_Designs.dwg</strong> in <strong>product-designs-repository31183937</strong> at 09:56:07 UTC. <code>response-content-disposition: attachment</code> with a 300-second pre-signed URL (<code>X-Amz-Expires: 300</code>) is the signature of a download from the S3 console, not just a preview.</p>
+        <div class="evidence">
+          <img width="1600" height="734" src="images/aws-raid/03-dwg-bucket.jpg" alt="GetObject: bucket product-designs-repository31183937, key Product2_CAD_Designs.dwg, response-content-disposition attachment" loading="lazy">
+          <p class="diagram-caption">The .dwg download and its bucket.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-4">
+        <h3><span class="flag-chip">Flag 4</span> Guardrail removed: Block Public Access disabled</h3>
+        <span class="use-anchor" id="use-splunk-public-access-block-params"></span><pre class="code-block" tabindex="0"><code>index="aws_cloudtrail" eventSource="s3.amazonaws.com"
+  eventName IN (PutBucketPublicAccessBlock, DeleteBucketPublicAccessBlock, PutBucketPolicy, PutBucketAcl)
+| table eventTime, eventName, userIdentity.userName, sourceIPAddress, requestParameters.bucketName</code></pre>
+        <p>The event name alone isn't enough: <code>PutBucketPublicAccessBlock</code> can tighten or loosen access, and the parameters decide which. Expanding <code>requestParameters</code> showed <code>BlockPublicAcls</code>, <code>IgnorePublicAcls</code>, <code>BlockPublicPolicy</code> and <code>RestrictPublicBuckets</code> all <strong><code>false</code></strong> on <strong>backup-and-restore98825501</strong>, from 185.192.70.78 through the S3 console.</p>
+        <p>That leaves the bucket able to be made public by an ACL or a policy. A backup bucket is a high-value target for exfiltration or ransom.</p>
+        <div class="evidence">
+          <img width="1600" height="734" src="images/aws-raid/04-public-access-block.jpg" alt="PutBucketPublicAccessBlock on backup-and-restore98825501 with all four settings false, from 185.192.70.78" loading="lazy">
+          <p class="diagram-caption">All four guardrails set to false.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-5">
+        <h3><span class="flag-chip">Flag 5</span> Persistence: a backdoor console user</h3>
+        <span class="use-anchor" id="use-splunk-iam-persistence-events"></span><pre class="code-block" tabindex="0"><code>index="aws_cloudtrail" eventSource="iam.amazonaws.com" userIdentity.userName="helpdesk.luke"
+  eventName IN (CreateUser, CreateLoginProfile, AddUserToGroup, CreateAccessKey)
+| sort _time
+| table eventTime, eventName, requestParameters.userName, requestParameters.groupName, sourceIPAddress</code></pre>
+        <p>The new account <strong>marketing.mark</strong> was given a console password (<code>CreateLoginProfile</code>) at 09:59:38 UTC. The name copies the existing <code>department.firstname</code> convention, so it blends in.</p>
+        <p>In the lab I found these as the last IAM events in the session. The query filters by event name instead, so it doesn't depend on position and still works when more activity follows.</p>
+        <div class="evidence">
+          <img width="1600" height="734" src="images/aws-raid/05-createloginprofile.jpg" alt="CreateLoginProfile for marketing.mark at 09:59:38 from 185.192.70.78" loading="lazy">
+          <p class="diagram-caption">CreateLoginProfile for marketing.mark.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-6">
+        <h3><span class="flag-chip">Flag 6</span> Privilege escalation: straight into Admins</h3>
+        <p>In the same second, <code>AddUserToGroup</code> put <strong>marketing.mark</strong> into <strong>Admins</strong>: persistence and privilege escalation together.</p>
+        <div class="evidence">
+          <img width="1600" height="734" src="images/aws-raid/06-addusertogroup-admins.jpg" alt="AddUserToGroup: marketing.mark into Admins at 09:59:38" loading="lazy">
+          <p class="diagram-caption">AddUserToGroup into Admins.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="response" data-toc="Response and hardening">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Response and hardening</h2>
+      <p>Close the backdoor as well as the way in, then make the next guardrail change impossible from one bucket.</p>
+    </div>
+    <div class="prose">
+      <h3>Respond</h3>
+      <ol>
+        <li>Disable <code>marketing.mark</code> and remove it from <code>Admins</code>; reset <code>helpdesk.luke</code> and revoke its active sessions.</li>
+        <li>Re-enable Block Public Access on <code>backup-and-restore98825501</code>, and turn it on at the account level so per-bucket changes can't undo it.</li>
+        <li>Escalate with the timeline: brute force 09:53:27 → login 09:54:04 → download 09:56:07 → guardrails off 09:58:01 → backdoor admin 09:59:38.</li>
+      </ol>
+
+      <h3>Detect it in Microsoft Sentinel</h3>
+      <p>Sentinel ingests CloudTrail into the <code>AWSCloudTrail</code> table, so the same hunts run in KQL. Column names follow the documented schema; not run against this lab:</p>
+      <p><strong>Brute force followed by success</strong></p>
+      <pre class="code-block" tabindex="0"><code>AWSCloudTrail
+| where EventName == "ConsoleLogin"
+| extend Result = tostring(parse_json(ResponseElements).ConsoleLogin)
+| summarize Failures = countif(Result == "Failure"), Successes = countif(Result == "Success"),
+            First = min(TimeGenerated), Last = max(TimeGenerated)
+          by UserIdentityUserName, SourceIpAddress
+| where Failures &gt;= 5 and Successes &gt; 0</code></pre>
+      <p><strong>S3 public-access guardrails removed</strong></p>
+      <pre class="code-block" tabindex="0"><code>AWSCloudTrail
+| where EventName in ("PutBucketPublicAccessBlock", "DeleteBucketPublicAccessBlock", "PutBucketPolicy", "PutBucketAcl")
+| extend Params = parse_json(RequestParameters)
+| project TimeGenerated, EventName, UserIdentityUserName, SourceIpAddress,
+          Bucket = tostring(Params.bucketName), Params</code></pre>
+      <p><strong>New IAM user added to a privileged group</strong></p>
+      <pre class="code-block" tabindex="0"><code>AWSCloudTrail
+| where EventName in ("CreateUser", "CreateLoginProfile", "CreateAccessKey", "AddUserToGroup")
+| extend Params = parse_json(RequestParameters)
+| project TimeGenerated, EventName, Actor = UserIdentityUserName, SourceIpAddress,
+          TargetUser = tostring(Params.userName), Group = tostring(Params.groupName)
+| sort by TimeGenerated asc</code></pre>
+
+      <h3>Harden</h3>
+    </div>
+    <div class="table-scroll" role="region" aria-label="Hardening controls" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Control</th><th>How</th><th>Breaks the chain at</th></tr></thead>
+        <tbody>
+          <tr><td>MFA for console users</td><td>Ideally through IAM Identity Center rather than IAM users with passwords</td><td>Flag 1</td></tr>
+          <tr><td>Restrict console sign-in by network</td><td>SCP or IAM condition on <code>aws:SourceIp</code> where feasible</td><td>Flag 1</td></tr>
+          <tr><td>Account-level Block Public Access</td><td>Per-bucket changes can no longer open a bucket</td><td>Flag 4</td></tr>
+          <tr><td>Alert on the pattern</td><td>Login failure bursts, <code>PutBucketPublicAccessBlock</code> with any <code>false</code>, any <code>AddUserToGroup</code> into admin groups (GuardDuty plus the hunts above)</td><td>Flags 1, 4 and 6</td></tr>
+          <tr><td>Keep S3 data events on</td><td>For sensitive buckets; without them there is no <code>GetObject</code> evidence</td><td>Flags 2 and 3 (visibility)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="related-box" style="margin-top:28px;">
+      <p>Lab: <a href="https://cyberdefenders.org/blueteam-ctf-challenges/awsraid/">AWS Raid on CyberDefenders</a>. More write-ups: <a href="../labs.html">all write-ups</a>.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><a href="../labs.html">← Back to all write-ups</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

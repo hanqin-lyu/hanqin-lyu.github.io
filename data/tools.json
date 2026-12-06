@@ -1,5 +1,5 @@
 {
-  "_note": "Tools section on labs.html. Only commands used as a distinct, documented step in a published write-up. cmd and purpose: `code` and *em* markup. used_in: lab page names (Labs/<name>.html); each needs id=\"use-<tool key>-<row slug>\" at the exact step - build.py fails if one is missing. verb: the label before the count and on the last column, default \"Used in\" (KQL: \"Written for\", never run in a lab). count: \"labs\" counts labs.json labs whose tools list the tool name; \"rows\" counts the labs the rows link to. Row slugs are permanent: never rename one once published.",
+  "_note": "Tools section on labs.html. Only commands used as a distinct, documented step in a published write-up. cmd and purpose: `code`, **strong** and *em* markup. used_in: lab page names (Labs/<name>.html); each needs id=\"use-<tool key>-<row slug>\" at the exact step - build.py fails if one is missing. verb: the label before the count and on the last column, default \"Used in\" (KQL: \"Written for\", never run in a lab). count: \"labs\" counts labs.json labs whose tools list the tool name; \"rows\" counts the labs the rows link to. Row slugs are permanent: never rename one once published.",
   "tools": [
     {
       "key": "wireshark",
@@ -33,7 +33,11 @@
         {"slug": "windows-pstree", "cmd": "`windows.pstree`", "purpose": "Validate the boot chain, then isolate user-launched children of `explorer.exe` to catch masquerading processes and abnormal parents", "used_in": ["ramnit"]},
         {"slug": "windows-cmdline", "cmd": "`windows.cmdline`", "purpose": "Full path + arguments (from the PEB, which malware can rewrite — compare with the kernel's Audit path)", "used_in": ["ramnit"]},
         {"slug": "windows-netscan", "cmd": "`windows.netscan`", "purpose": "Map processes to network connections (e.g. installer → non-standard port 1 s after launch)", "used_in": ["ramnit"]},
-        {"slug": "windows-dumpfiles", "cmd": "`-o dump windows.dumpfiles --pid <PID>`", "purpose": "Carve a process's binary for hashing; know DataSection vs ImageSection copies", "used_in": ["ramnit"]}
+        {"slug": "windows-dumpfiles", "cmd": "`-o dump windows.dumpfiles --pid <PID>`", "purpose": "Carve a process's binary for hashing; know DataSection vs ImageSection copies", "used_in": ["ramnit"]},
+        {"slug": "windows-cmdline-lolbin", "cmd": "`windows.cmdline` → read the LOLBin arguments", "purpose": "One command line exposed the whole stager: hidden PowerShell → WebDAV `net use` → `rundll32 …\\x.dll,entry`", "used_in": ["reveal"]},
+        {"slug": "windows-pstree-orphans", "cmd": "`windows.pstree` → orphaned children", "purpose": "Parent PID gone, decoy (`wordpad.exe`) and stager spawned the same second; `net.exe` ran but no `rundll32` = intent vs evidence", "used_in": ["reveal"]},
+        {"slug": "windows-getsids", "cmd": "`windows.getsids --pid <PID>`", "purpose": "Which account a process ran as, admin group membership, integrity level", "used_in": ["reveal"]},
+        {"slug": "windows-filescan-grep", "cmd": "`windows.filescan | grep -i <name>`", "purpose": "Check whether a payload left a file object in memory (none → pivot on infrastructure instead)", "used_in": ["reveal"]}
       ]
     },
     {
@@ -46,7 +50,12 @@
         {"slug": "details-names-history", "cmd": "Details → Names / History", "purpose": "Original filename vs analyst renames; compile time vs first submission", "used_in": ["yellow-rat", "icedid"]},
         {"slug": "behavior-memory-pattern-urls", "cmd": "Behavior → Memory Pattern URLs", "purpose": "URLs the sample *intended* to reach (vs only those contacted)", "used_in": ["icedid"]},
         {"slug": "relations-contacted-domains", "cmd": "Relations → Contacted Domains (Created / Registrar)", "purpose": "Infrastructure pivot; compare `Created` to campaign date — WHOIS goes stale", "used_in": ["icedid", "ramnit"]},
-        {"slug": "community", "cmd": "Community tab", "purpose": "Pivot to vendor reports to enrich (identify → enrich)", "used_in": ["yellow-rat"]}
+        {"slug": "community", "cmd": "Community tab", "purpose": "Pivot to vendor reports to enrich (identify → enrich)", "used_in": ["yellow-rat"]},
+        {"slug": "details-history-creation-signature", "cmd": "Details → History: Creation vs Signature date", "purpose": "Build-to-sign in 34 s = automated release pipeline → genuine signature on a trojanised installer", "used_in": ["3cx-supply-chain"]},
+        {"slug": "behavior-files-dropped", "cmd": "Behavior → files written / dropped", "purpose": "Find which DLLs an installer drops, then open each DLL's own page", "used_in": ["3cx-supply-chain"]},
+        {"slug": "behavior-attack-mbc", "cmd": "Behavior → MITRE ATT&CK + Malware Behavior Catalog", "purpose": "ATT&CK for *what* (T1574.002, T1497); MBC for *how* (RC4 KSA/PRGA, VM checks)", "used_in": ["3cx-supply-chain"]},
+        {"slug": "threat-categories-votes", "cmd": "Threat categories as votes", "purpose": "Category common to all samples = answer; minority labels (pua) are hedges", "used_in": ["3cx-supply-chain"]},
+        {"slug": "search-ip-community", "cmd": "Search an **IP** → Community", "purpose": "No sample to hash (payload loaded remotely) → attribute via infrastructure; label as indirect", "used_in": ["reveal"]}
       ]
     },
     {
@@ -57,7 +66,8 @@
       "rows": [
         {"slug": "shasum", "cmd": "`shasum -a 1 <file>` / `shasum -a 256 <file>`", "purpose": "Hash carved/exported files locally before any lookup", "used_in": ["ramnit"]},
         {"slug": "vol-grep", "cmd": "`vol … > out.txt` then `grep -i <term> out.txt`", "purpose": "Run each plugin once, search the saved output instead of re-running", "used_in": ["ramnit"]},
-        {"slug": "md5sum", "cmd": "`md5sum <file>`", "purpose": "MD5 when a question or IOC feed asks for it", "used_in": ["danabot"]}
+        {"slug": "md5sum", "cmd": "`md5sum <file>`", "purpose": "MD5 when a question or IOC feed asks for it", "used_in": ["danabot"]},
+        {"slug": "grep-cmdline-lolbin", "cmd": "`grep -iE \"hidden|-enc|http|rundll32|regsvr32|mshta|certutil|bitsadmin|wscript|temp|appdata\" cmdline.txt`", "purpose": "30-second first-pass sweep of saved command lines for LOLBin / script abuse", "used_in": ["reveal"]}
       ]
     },
     {
@@ -67,6 +77,20 @@
       "count": "labs",
       "rows": [
         {"slug": "npx-webcrack", "cmd": "`npx webcrack@latest in.js > out.js`", "purpose": "Deobfuscate obfuscator.io-style JS locally (no global install, no `sudo`); for unknown samples run inside an analysis VM", "used_in": ["danabot"]}
+      ]
+    },
+    {
+      "key": "splunk",
+      "name": "Splunk",
+      "tagline": "SIEM search (SPL) over AWS CloudTrail",
+      "count": "labs",
+      "rows": [
+        {"slug": "time-picker-all-time", "cmd": "Time picker → **All time**", "purpose": "Historical data is invisible under the default recent range", "used_in": ["aws-raid"]},
+        {"slug": "consolelogin-stats", "cmd": "`eventName=ConsoleLogin | stats count min(_time) as first max(_time) as last by userIdentity.userName, responseElements.ConsoleLogin, sourceIPAddress`", "purpose": "Brute force = dense failures then success from the same IP, outside the baseline range", "used_in": ["aws-raid"]},
+        {"slug": "sort-time", "cmd": "`… | sort _time`", "purpose": "Splunk lists newest first — required for any \"first/earliest\" question", "used_in": ["aws-raid"]},
+        {"slug": "field-sidebar-values", "cmd": "Field sidebar → click a field's values", "purpose": "Explore values (e.g. the only `.dwg` key) before writing a query", "used_in": ["aws-raid"]},
+        {"slug": "public-access-block-params", "cmd": "`eventName IN (PutBucketPublicAccessBlock, …)` + expand `requestParameters`", "purpose": "Confirm guardrails were set to `false`, not just that the API was called", "used_in": ["aws-raid"]},
+        {"slug": "iam-persistence-events", "cmd": "`eventSource=\"iam.amazonaws.com\" eventName IN (CreateUser, CreateLoginProfile, AddUserToGroup)`", "purpose": "Find persistence accounts by event name, not by position in the results", "used_in": ["aws-raid"]}
       ]
     },
     {

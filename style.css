@@ -38,6 +38,8 @@
   --cat-endpoint-tint: #EFEBF7;
   --cat-intel: #2F776D;
   --cat-intel-tint: #E4F1EF;
+  --cat-cloud: #94476A;
+  --cat-cloud-tint: #F6EAF0;
   /* Mermaid diagrams use fixed light colours, so their frame stays light in every theme. */
   --diagram-surface: #F8F9FA;
 
@@ -113,6 +115,8 @@
     --cat-endpoint-tint: #1F1931;
     --cat-intel: #74C2B6;
     --cat-intel-tint: #112724;
+    --cat-cloud: #E39BBB;
+    --cat-cloud-tint: #2A1522;
     --diagram-surface: #F2F4F7;
     --shadow-raised:
       0 1px 2px rgba(0, 0, 0, 0.30),
@@ -154,6 +158,8 @@
     --cat-endpoint-tint: #1F1931;
     --cat-intel: #74C2B6;
     --cat-intel-tint: #112724;
+    --cat-cloud: #E39BBB;
+    --cat-cloud-tint: #2A1522;
   --diagram-surface: #F2F4F7;
   --shadow-raised:
     0 1px 2px rgba(0, 0, 0, 0.30),
@@ -545,6 +551,7 @@ a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decor
 [data-cat="network"]  { --cat: var(--cat-network);  --cat-tint: var(--cat-network-tint); }
 [data-cat="endpoint"] { --cat: var(--cat-endpoint); --cat-tint: var(--cat-endpoint-tint); }
 [data-cat="intel"]    { --cat: var(--cat-intel);    --cat-tint: var(--cat-intel-tint); }
+[data-cat="cloud"]    { --cat: var(--cat-cloud);    --cat-tint: var(--cat-cloud-tint); }
 .cat-label { display: inline-flex; align-items: center; gap: var(--space-8); white-space: nowrap; color: var(--ink-soft); }
 .cat-label::before, .filter-chip[data-cat]::before {
   content: ""; width: 8px; height: 8px; flex-shrink: 0; border-radius: var(--radius-round); background: var(--cat);

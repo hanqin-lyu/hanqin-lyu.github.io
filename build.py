@@ -290,9 +290,10 @@ CHEVRON = '<svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><pat
 
 
 def inline_md(text):
-    """`code` and *em* in tools.json text -> HTML (escaped first)."""
+    """`code`, **strong** and *em* in tools.json text -> HTML (escaped first)."""
     out = e(text)
     out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
+    out = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", out)
     return re.sub(r"\*([^*]+)\*", r"<em>\1</em>", out)
 
 

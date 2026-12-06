@@ -8,7 +8,7 @@
 ## 设计原则
 
 1. **证据先于修饰。** 页面像一份审计报告：状态、指标、截图、决策记录。不用插画、渐变、阴影来制造氛围。
-2. **一种品牌色。** `azure` 承担链接、主按钮、眉标、数字；其它颜色都只是信号（`verified` = 已完成，`warn` = 进行中）。唯一的例外是 Architecture 的三条方向色（`track-iam` 橙、`track-cloud` 绿、`track-soc` 蓝），只用来标出一个项目属于哪条方向：卡片上的圆点、侧栏选项、面板描边与底色、卡片 hover 描边与 trim。不要拿方向色做按钮、链接或状态。第二个例外是 Write-ups 的三个类别色（`cat-network` 灰蓝、`cat-endpoint` 灰紫、`cat-intel` 灰青），低饱和，只用来标出一篇 write-up 属于哪个类别：类别圆点、表格行左侧 3px 边条、选中的筛选标签。不整行涂色。
+2. **一种品牌色。** `azure` 承担链接、主按钮、眉标、数字；其它颜色都只是信号（`verified` = 已完成，`warn` = 进行中）。唯一的例外是 Architecture 的三条方向色（`track-iam` 橙、`track-cloud` 绿、`track-soc` 蓝），只用来标出一个项目属于哪条方向：卡片上的圆点、侧栏选项、面板描边与底色、卡片 hover 描边与 trim。不要拿方向色做按钮、链接或状态。第二个例外是 Write-ups 的四个类别色（`cat-network` 灰蓝、`cat-endpoint` 灰紫、`cat-intel` 灰青、`cat-cloud` 玫瑰灰），低饱和，只用来标出一篇 write-up 属于哪个类别：类别圆点、表格行左侧 3px 边条、选中的筛选标签。不整行涂色。
 3. **Mono 即元数据。** 凡是“可被机器核对”的信息——认证名、技术栈、状态、表头、meta——都用 `mono` 族。人写的叙述用 `body` 族。
 4. **描边为主，阴影只为交互。** 层级靠 `line` 1px 描边与 `surface` / `bg` 的明度差建立；唯一的阴影 `shadow-raised` 只在项目卡片被悬停或聚焦时出现，没有任何元素常驻阴影。
 
@@ -39,7 +39,7 @@
 - `verified` + `verified-tint` + `verified-line` 只用于“已完成/已认证”；`warn` + `warn-tint` + `warn-line` 只用于“进行中”。两者都必须同时有文字或字形（✓ / ○ / 单词），不能只靠色相区分。
 - `surface-tint` + `azure-line` 是“相关/延伸阅读”的底，例如 `related-box` 与 azure badge。
 - **方向色：** `track-iam`（橙）/ `track-cloud`（绿）/ `track-soc`（蓝）各配一个 `-tint` 底，只出现在带 `data-track` 的元素上，CSS 把它们映射为局部变量 `--track` / `--track-tint`。`track-iam` 与 `warn` 色相接近，但方向色只用于圆点和描边、`warn` 只用于进行中胶囊，两者不会出现在同一个位置。
-- **类别色：** `cat-network` / `cat-endpoint` / `cat-intel` 各配一个 `-tint` 底，只出现在带 `data-cat` 的元素上，映射为局部变量 `--cat` / `--cat-tint`。比方向色更灰，因为它们在一张表里成排出现；文字对 `surface` 与各自 tint 都 ≥4.5:1。新增类别时先在 `data/labs.json` 的 `categories` 里登记，再加一对 token。
+- **类别色：** `cat-network` / `cat-endpoint` / `cat-intel` / `cat-cloud`（玫瑰灰，Cloud forensics）各配一个 `-tint` 底，只出现在带 `data-cat` 的元素上，映射为局部变量 `--cat` / `--cat-tint`。比方向色更灰，因为它们在一张表里成排出现；文字对 `surface` 与各自 tint 都 ≥4.5:1。新增类别时先在 `data/labs.json` 的 `categories` 里登记，再加一对 token。
 - **Light 主题为长时间阅读调校：** 底色 `bg` 用低眩光冷灰 `#eef0f3`（不是近白），卡片 `surface` 用灰白 `#f8f9fa`（不是纯白），正文 `ink` 用 `#1b2230`（不是纯近黑）。最大文字对比约 15:1，所有文字组合仍达 WCAG AA。不要把 `surface` 改回 `#ffffff`，也不要引入暖米色，保持冷灰的技术调性。
 - **Dark 主题：** 所有颜色 token 都有 dark 值。azure 在 dark 中提亮到 `#5aa9e6`，所以主按钮文字随 `on-azure` 变为深色。
 - **文字选中：** `::selection` 用 `azure-line` 底、`ink` 字。
@@ -203,6 +203,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 - 首页 “Latest write-ups” 与 Write-ups 表格统一：日期换成呼吸的类别标记，行左加类别色边条；筛选标签 All 前也加圆点（`azure`）。
 - Write-ups 页表格下加 Tools 手风琴（ToolAccordion，数据在 `data/tools.json`）：每个工具一张卡，展开是 命令 / 用途 / 用在哪 三列；每行可直链（`#tool-<tool>-<row>`），Used in 链接落到 write-up 里那一步（`#use-<tool>-<row>`，UseAnchor），`build.py` 检查每个锚点都存在。Ramnit 补上 `windows.info` 与 `ls dump | grep -i chrome`。
 - 所有截图由 `build.py` 写上实际宽高，页面内跳转（Flag、Used in 链接）不再因截图加载而偏移。
+- 新增 3 篇 write-up（Reveal、AWS Raid、3CX Supply Chain），类别加入 Cloud forensics（`cat-cloud`）；Tools 加 Splunk 卡，Volatility 3、VirusTotal、Command line 补上这 3 篇的命令。
 
 
 ## Token 参考
@@ -243,6 +244,8 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 | `--cat-endpoint-tint` | `#EFEBF7` | `#1F1931` | Endpoint forensics 选中筛选标签的底色。 |
 | `--cat-intel` | `#2F776D` | `#74C2B6` | Threat intel 类别色（灰青），用法同上。 |
 | `--cat-intel-tint` | `#E4F1EF` | `#112724` | Threat intel 选中筛选标签的底色。 |
+| `--cat-cloud` | `#94476A` | `#E39BBB` | Cloud forensics 类别色（玫瑰灰），用法同上。 |
+| `--cat-cloud-tint` | `#F6EAF0` | `#2A1522` | Cloud forensics 选中筛选标签的底色。 |
 
 ### 字体样式
 
@@ -368,7 +371,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 | `StatRow` | Content | Labs 页 hero 的 3 个统计：大号 `azure` 数字 + mono 大写说明，由 `build.py` 计算。 |
 | `TableBox` | Content | `.table-box`：`surface` 底、`line` 描边、圆角，内部可横向滚动（`role="region"`、`tabindex="0"`）；lab 表格最小宽 760px、`table-layout: fixed`，后四列定宽，筛选时列不跳动。这是手机端唯一允许横向滚动的地方。 |
 | `CategoryFilter` | Actions | Write-ups 表格上方一排 `button.filter-chip`（`aria-pressed`）：All 与每个类别各一个，带篇数；每个标签前一个圆点（类别用类别色，All 用 `azure`），选中时类别色描边、文字与 tint 底（All 用 `azure`）。一次只选一个；选择写进 URL hash（`labs.html#intel`），可直接分享；右侧 `filter-status` 读出 “Showing 3 of 9”。没有 JavaScript 时整排隐藏、表格全显示。 |
-| `ToolAccordion` | Content | Write-ups 页表格下的 Tools：每个工具一张 `.tool-card`（与 TableBox 同底、描边、圆角），标题是 `button.tool-head`（`aria-expanded` / `aria-controls`）：工具名（display 字体）、一句说明、mono “Used in N labs”、16px 描边 chevron（展开时转 180°）。展开是 `metrics-table` 三列：命令（行内 `code`）/ 用途 / Used in 链接。默认收起；右上 “Expand all / Collapse all” 一次切换全部，单张开合时文字跟着变。每行 `tr#tool-<tool>-<row>` 可直链，打开时自动展开那张卡、滚到该行，行底 `surface-tint` + 左侧 `azure` 边条。N 来自 `labs.json` 的 `tools`（Command line、KQL 不在其中，按行里链接的 lab 数）。KQL 的查询只写进了 write-up、没在 lab 里运行过，所以它的标签和最后一列写 “Written for”，不写 “Used in”（`tools.json` 的 `verb`）。无 JS 时全部展开、隐藏切换按钮。≤640px 行变成上下堆叠。 |
+| `ToolAccordion` | Content | Write-ups 页表格下的 Tools：每个工具一张 `.tool-card`（与 TableBox 同底、描边、圆角），标题是 `button.tool-head`（`aria-expanded` / `aria-controls`）：工具名（display 字体）、一句说明、mono “Used in N labs”、16px 描边 chevron（展开时转 180°）。展开是 `metrics-table` 三列：命令（行内 `code`，`tools.json` 里也可写 `**粗体**`）/ 用途 / Used in 链接。默认收起；右上 “Expand all / Collapse all” 一次切换全部，单张开合时文字跟着变。每行 `tr#tool-<tool>-<row>` 可直链，打开时自动展开那张卡、滚到该行，行底 `surface-tint` + 左侧 `azure` 边条。N 来自 `labs.json` 的 `tools`（Command line、KQL 不在其中，按行里链接的 lab 数）。KQL 的查询只写进了 write-up、没在 lab 里运行过，所以它的标签和最后一列写 “Written for”，不写 “Used in”（`tools.json` 的 `verb`）。无 JS 时全部展开、隐藏切换按钮。≤640px 行变成上下堆叠。 |
 | `UseAnchor` | Content | write-up 里 `span.use-anchor#use-<tool>-<row>`（0 高，放在那一步的代码块或段落前），Tools 的 Used in 链接落在这里；命中时所在 `FlagStep` 亮起左侧 `azure` 边条，与 `#flag-N` 相同。锚点名发布后不改。 |
 | `CategoryLabel` | Content | 表格类别列的 `span.cat-label`：8px 类别色圆点 + `ink-soft` 文字；所在行 `tr[data-cat]` 的第一格左侧有 3px 类别色边条。不整行涂色。 |
 | `CertRow` | Content | 认证行：状态 badge（`verified` ✓ / `in-progress` ○，最小宽 112px）、官方全名、mono 元信息（签发方 · 日期 · 分数）、“Verify →”（有 URL 时才出现）。 |

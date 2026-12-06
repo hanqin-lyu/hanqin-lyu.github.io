@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=9409377d">
+<link rel="stylesheet" href="style.css?v=7bd51a95">
 <script src="theme.js?v=a643122c" defer></script>
 </head>
 <body>
@@ -42,8 +42,8 @@
     <p class="lede">Each write-up has 3 parts: what happened, with a timeline; how I found it, one step per flag; and how I would detect, respond and harden in a Microsoft environment.</p>
     <!-- build:lab-stats -->
     <div class="stat-row">
-      <div class="stat"><b>9</b><span>Write-ups published</span></div>
-      <div class="stat"><b>25</b><span>ATT&amp;CK techniques</span></div>
+      <div class="stat"><b>12</b><span>Write-ups published</span></div>
+      <div class="stat"><b>35</b><span>ATT&amp;CK techniques</span></div>
       <div class="stat"><b>SOC Tier 1</b><span>Current track</span></div>
     </div>
     <!-- /build:lab-stats -->
@@ -54,10 +54,11 @@
   <div class="wrap">
     <!-- build:lab-filters -->
     <div class="lab-filters" role="group" aria-label="Filter write-ups by category" hidden>
-      <button class="filter-chip" type="button" data-cat="all" aria-pressed="true">All <span class="count">9</span></button>
+      <button class="filter-chip" type="button" data-cat="all" aria-pressed="true">All <span class="count">12</span></button>
       <button class="filter-chip" type="button" data-cat="network" aria-pressed="false">Network forensics <span class="count">5</span></button>
-      <button class="filter-chip" type="button" data-cat="endpoint" aria-pressed="false">Endpoint forensics <span class="count">1</span></button>
-      <button class="filter-chip" type="button" data-cat="intel" aria-pressed="false">Threat intel <span class="count">3</span></button>
+      <button class="filter-chip" type="button" data-cat="endpoint" aria-pressed="false">Endpoint forensics <span class="count">2</span></button>
+      <button class="filter-chip" type="button" data-cat="intel" aria-pressed="false">Threat intel <span class="count">4</span></button>
+      <button class="filter-chip" type="button" data-cat="cloud" aria-pressed="false">Cloud forensics <span class="count">1</span></button>
       <span class="filter-status" role="status" aria-live="polite"></span>
     </div>
     <!-- /build:lab-filters -->
@@ -105,11 +106,25 @@
           <td class="nowrap"><a class="card-link" href="Labs/poisonedcredentials.html">Read<span class="sr-only"> the PoisonedCredentials write-up</span> →</a></td>
         </tr>
         <tr data-cat="endpoint">
+          <td><span class="lab-name">Reveal</span><span class="lab-sub">One hidden PowerShell command line mounts a WebDAV share and runs a DLL through rundll32; the C2 IP ties it to StrelaStealer</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><span class="cat-label">Endpoint forensics</span></td>
+          <td class="mono">T1218.011<br>T1059.001<br>T1564.003<br>T1105<br>T1571</td>
+          <td>Volatility 3, VirusTotal</td>
+          <td class="nowrap"><a class="card-link" href="Labs/reveal.html">Read<span class="sr-only"> the Reveal write-up</span> →</a></td>
+        </tr>
+        <tr data-cat="endpoint">
           <td><span class="lab-name">Ramnit</span><span class="lab-sub">Volatility 3 narrows 130 processes to a fake ChromeSetup.exe calling a C2 one second after launch</span><span class="lab-src">CyberDefenders · easy</span></td>
           <td><span class="cat-label">Endpoint forensics</span></td>
           <td class="mono">T1036.005<br>T1204.002<br>T1571</td>
           <td>Volatility 3, VirusTotal</td>
           <td class="nowrap"><a class="card-link" href="Labs/ramnit.html">Read<span class="sr-only"> the Ramnit write-up</span> →</a></td>
+        </tr>
+        <tr data-cat="intel">
+          <td><span class="lab-name">3CX Supply Chain</span><span class="lab-sub">The vendor&#x27;s own signed installer drops two trojanised DLLs that the real app side-loads; the family label pivots to Lazarus Group</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><span class="cat-label">Threat intel</span></td>
+          <td class="mono">T1195.002<br>T1574.002<br>T1497<br>T1027</td>
+          <td>VirusTotal</td>
+          <td class="nowrap"><a class="card-link" href="Labs/3cx-supply-chain.html">Read<span class="sr-only"> the 3CX Supply Chain write-up</span> →</a></td>
         </tr>
         <tr data-cat="intel">
           <td><span class="lab-name">IcedID</span><span class="lab-sub">An Excel 4.0 macro lure pulls IcedID from 5 redundant domains; the delivery pattern points to TA551</span><span class="lab-src">CyberDefenders · easy</span></td>
@@ -131,6 +146,13 @@
           <td class="mono">T1056.003<br>T1566<br>T1567</td>
           <td>VS Code</td>
           <td class="nowrap"><a class="card-link" href="Labs/grabthephisher.html">Read<span class="sr-only"> the GrabThePhisher write-up</span> →</a></td>
+        </tr>
+        <tr data-cat="cloud">
+          <td><span class="lab-name">AWS Raid</span><span class="lab-sub">Splunk over CloudTrail traces a brute-forced console login to S3 downloads, disabled Block Public Access and a backdoor admin in six minutes</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><span class="cat-label">Cloud forensics</span></td>
+          <td class="mono">T1110.001<br>T1078.004<br>T1530<br>T1136.003<br>T1098</td>
+          <td>Splunk</td>
+          <td class="nowrap"><a class="card-link" href="Labs/aws-raid.html">Read<span class="sr-only"> the AWS Raid write-up</span> →</a></td>
         </tr>
         <!-- /build:lab-rows -->
         </tbody>
@@ -232,7 +254,7 @@
         <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-volatility-body">
           <span class="tool-name">Volatility 3</span>
           <span class="tool-tagline">Windows memory forensics</span>
-          <span class="tool-count">Used in 1 lab</span>
+          <span class="tool-count">Used in 2 labs</span>
           <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button></h3>
         <div class="tool-body" id="tool-volatility-body">
@@ -269,6 +291,26 @@
                 <td>Carve a process&#x27;s binary for hashing; know DataSection vs ImageSection copies</td>
                 <td class="tool-used"><a href="Labs/ramnit.html#use-volatility-windows-dumpfiles">Ramnit</a></td>
               </tr>
+              <tr id="tool-volatility-windows-cmdline-lolbin">
+                <td class="tool-cmd"><code>windows.cmdline</code> → read the LOLBin arguments</td>
+                <td>One command line exposed the whole stager: hidden PowerShell → WebDAV <code>net use</code> → <code>rundll32 …\x.dll,entry</code></td>
+                <td class="tool-used"><a href="Labs/reveal.html#use-volatility-windows-cmdline-lolbin">Reveal</a></td>
+              </tr>
+              <tr id="tool-volatility-windows-pstree-orphans">
+                <td class="tool-cmd"><code>windows.pstree</code> → orphaned children</td>
+                <td>Parent PID gone, decoy (<code>wordpad.exe</code>) and stager spawned the same second; <code>net.exe</code> ran but no <code>rundll32</code> = intent vs evidence</td>
+                <td class="tool-used"><a href="Labs/reveal.html#use-volatility-windows-pstree-orphans">Reveal</a></td>
+              </tr>
+              <tr id="tool-volatility-windows-getsids">
+                <td class="tool-cmd"><code>windows.getsids --pid &lt;PID&gt;</code></td>
+                <td>Which account a process ran as, admin group membership, integrity level</td>
+                <td class="tool-used"><a href="Labs/reveal.html#use-volatility-windows-getsids">Reveal</a></td>
+              </tr>
+              <tr id="tool-volatility-windows-filescan-grep">
+                <td class="tool-cmd"><code>windows.filescan | grep -i &lt;name&gt;</code></td>
+                <td>Check whether a payload left a file object in memory (none → pivot on infrastructure instead)</td>
+                <td class="tool-used"><a href="Labs/reveal.html#use-volatility-windows-filescan-grep">Reveal</a></td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -277,7 +319,7 @@
         <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-virustotal-body">
           <span class="tool-name">VirusTotal</span>
           <span class="tool-tagline">Threat intelligence (hash search only, never upload)</span>
-          <span class="tool-count">Used in 4 labs</span>
+          <span class="tool-count">Used in 6 labs</span>
           <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button></h3>
         <div class="tool-body" id="tool-virustotal-body">
@@ -309,6 +351,31 @@
                 <td>Pivot to vendor reports to enrich (identify → enrich)</td>
                 <td class="tool-used"><a href="Labs/yellow-rat.html#use-virustotal-community">Yellow RAT</a></td>
               </tr>
+              <tr id="tool-virustotal-details-history-creation-signature">
+                <td class="tool-cmd">Details → History: Creation vs Signature date</td>
+                <td>Build-to-sign in 34 s = automated release pipeline → genuine signature on a trojanised installer</td>
+                <td class="tool-used"><a href="Labs/3cx-supply-chain.html#use-virustotal-details-history-creation-signature">3CX Supply Chain</a></td>
+              </tr>
+              <tr id="tool-virustotal-behavior-files-dropped">
+                <td class="tool-cmd">Behavior → files written / dropped</td>
+                <td>Find which DLLs an installer drops, then open each DLL&#x27;s own page</td>
+                <td class="tool-used"><a href="Labs/3cx-supply-chain.html#use-virustotal-behavior-files-dropped">3CX Supply Chain</a></td>
+              </tr>
+              <tr id="tool-virustotal-behavior-attack-mbc">
+                <td class="tool-cmd">Behavior → MITRE ATT&amp;CK + Malware Behavior Catalog</td>
+                <td>ATT&amp;CK for <em>what</em> (T1574.002, T1497); MBC for <em>how</em> (RC4 KSA/PRGA, VM checks)</td>
+                <td class="tool-used"><a href="Labs/3cx-supply-chain.html#use-virustotal-behavior-attack-mbc">3CX Supply Chain</a></td>
+              </tr>
+              <tr id="tool-virustotal-threat-categories-votes">
+                <td class="tool-cmd">Threat categories as votes</td>
+                <td>Category common to all samples = answer; minority labels (pua) are hedges</td>
+                <td class="tool-used"><a href="Labs/3cx-supply-chain.html#use-virustotal-threat-categories-votes">3CX Supply Chain</a></td>
+              </tr>
+              <tr id="tool-virustotal-search-ip-community">
+                <td class="tool-cmd">Search an <strong>IP</strong> → Community</td>
+                <td>No sample to hash (payload loaded remotely) → attribute via infrastructure; label as indirect</td>
+                <td class="tool-used"><a href="Labs/reveal.html#use-virustotal-search-ip-community">Reveal</a></td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -317,7 +384,7 @@
         <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-command-line-body">
           <span class="tool-name">Command line</span>
           <span class="tool-tagline">macOS / Linux</span>
-          <span class="tool-count">Used in 2 labs</span>
+          <span class="tool-count">Used in 3 labs</span>
           <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button></h3>
         <div class="tool-body" id="tool-command-line-body">
@@ -339,6 +406,11 @@
                 <td>MD5 when a question or IOC feed asks for it</td>
                 <td class="tool-used"><a href="Labs/danabot.html#use-command-line-md5sum">DanaBot</a></td>
               </tr>
+              <tr id="tool-command-line-grep-cmdline-lolbin">
+                <td class="tool-cmd"><code>grep -iE &quot;hidden|-enc|http|rundll32|regsvr32|mshta|certutil|bitsadmin|wscript|temp|appdata&quot; cmdline.txt</code></td>
+                <td>30-second first-pass sweep of saved command lines for LOLBin / script abuse</td>
+                <td class="tool-used"><a href="Labs/reveal.html#use-command-line-grep-cmdline-lolbin">Reveal</a></td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -358,6 +430,51 @@
                 <td class="tool-cmd"><code>npx webcrack@latest in.js &gt; out.js</code></td>
                 <td>Deobfuscate obfuscator.io-style JS locally (no global install, no <code>sudo</code>); for unknown samples run inside an analysis VM</td>
                 <td class="tool-used"><a href="Labs/danabot.html#use-webcrack-npx-webcrack">DanaBot</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tool-card" id="tool-splunk">
+        <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-splunk-body">
+          <span class="tool-name">Splunk</span>
+          <span class="tool-tagline">SIEM search (SPL) over AWS CloudTrail</span>
+          <span class="tool-count">Used in 1 lab</span>
+          <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button></h3>
+        <div class="tool-body" id="tool-splunk-body">
+          <table class="metrics-table tool-table">
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <tbody>
+              <tr id="tool-splunk-time-picker-all-time">
+                <td class="tool-cmd">Time picker → <strong>All time</strong></td>
+                <td>Historical data is invisible under the default recent range</td>
+                <td class="tool-used"><a href="Labs/aws-raid.html#use-splunk-time-picker-all-time">AWS Raid</a></td>
+              </tr>
+              <tr id="tool-splunk-consolelogin-stats">
+                <td class="tool-cmd"><code>eventName=ConsoleLogin | stats count min(_time) as first max(_time) as last by userIdentity.userName, responseElements.ConsoleLogin, sourceIPAddress</code></td>
+                <td>Brute force = dense failures then success from the same IP, outside the baseline range</td>
+                <td class="tool-used"><a href="Labs/aws-raid.html#use-splunk-consolelogin-stats">AWS Raid</a></td>
+              </tr>
+              <tr id="tool-splunk-sort-time">
+                <td class="tool-cmd"><code>… | sort _time</code></td>
+                <td>Splunk lists newest first — required for any &quot;first/earliest&quot; question</td>
+                <td class="tool-used"><a href="Labs/aws-raid.html#use-splunk-sort-time">AWS Raid</a></td>
+              </tr>
+              <tr id="tool-splunk-field-sidebar-values">
+                <td class="tool-cmd">Field sidebar → click a field&#x27;s values</td>
+                <td>Explore values (e.g. the only <code>.dwg</code> key) before writing a query</td>
+                <td class="tool-used"><a href="Labs/aws-raid.html#use-splunk-field-sidebar-values">AWS Raid</a></td>
+              </tr>
+              <tr id="tool-splunk-public-access-block-params">
+                <td class="tool-cmd"><code>eventName IN (PutBucketPublicAccessBlock, …)</code> + expand <code>requestParameters</code></td>
+                <td>Confirm guardrails were set to <code>false</code>, not just that the API was called</td>
+                <td class="tool-used"><a href="Labs/aws-raid.html#use-splunk-public-access-block-params">AWS Raid</a></td>
+              </tr>
+              <tr id="tool-splunk-iam-persistence-events">
+                <td class="tool-cmd"><code>eventSource=&quot;iam.amazonaws.com&quot; eventName IN (CreateUser, CreateLoginProfile, AddUserToGroup)</code></td>
+                <td>Find persistence accounts by event name, not by position in the results</td>
+                <td class="tool-used"><a href="Labs/aws-raid.html#use-splunk-iam-persistence-events">AWS Raid</a></td>
               </tr>
             </tbody>
           </table>

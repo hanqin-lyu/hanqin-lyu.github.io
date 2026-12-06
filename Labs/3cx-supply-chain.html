@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3CX Supply Chain – a signed installer, two side-loaded DLLs and Lazarus</title>
+<meta name="description" content="A CyberDefenders threat intel lab: the signed 3CX installer drops two trojanised DLLs that the real app side-loads; VirusTotal, ATT&amp;CK and MBC show sandbox evasion and RC4, and the NukeSped label pivots to Lazarus Group, with Defender hunting queries.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../style.css?v=7bd51a95">
+<script src="../theme.js?v=a643122c" defer></script>
+<script src="../toc.js?v=d579afb4" defer></script>
+</head>
+<body class="write-up">
+
+<!-- build:nav -->
+<nav class="site-nav" aria-label="Main">
+  <div class="wrap">
+    <a class="nav-mark" href="../">Hanqin<span>Lyu</span></a>
+    <div class="nav-links">
+      <a href="../projects.html">Architecture</a>
+      <a href="../labs.html" aria-current="page">Write-ups</a>
+      <a href="../certifications.html">Certifications</a>
+      <a href="../index.html#about">About</a>
+      <a href="mailto:hello@hanqinlyu.com">Contact</a>
+      <span class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="../Hanqin_Lyu_Cloud_Security_Engineer_Resume.pdf">Resume ↓</a>
+        <button class="theme-toggle" type="button" aria-label="Switch colour theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>
+        </button>
+      </span>
+    </div>
+  </div>
+</nav>
+<!-- /build:nav -->
+
+<header class="hero" style="padding-bottom:48px;">
+  <div class="wrap">
+    <div class="eyebrow">Write-up / Threat intel</div>
+    <h1 class="trim trim-on-load" style="max-width:24ch;">3CX Supply Chain – a signed installer, two side-loaded DLLs and Lazarus</h1>
+    <p class="lede">The official, <strong>digitally signed</strong> installer <code>3CXDesktopApp-18.12.416.msi</code> is one of two Windows versions that shipped a trojanised build. It drops <strong>ffmpeg.dll</strong> and <strong>d3dcompiler_47.dll</strong> beside the real <code>3CXDesktopApp.exe</code>, which loads them by DLL side-loading. Both are trojans that check for VMware, <code>ffmpeg.dll</code> uses RC4, and the <strong>NukeSped</strong> family label pivots to <strong>Lazarus Group</strong>.</p>
+    <div class="badge-row">
+      <span class="badge azure">VirusTotal</span>
+      <span class="badge azure">T1195.002</span>
+      <span class="badge azure">T1574.002</span>
+      <span class="badge azure">T1497</span>
+      <span class="badge azure">T1027</span>
+    </div>
+    <div class="meta-row">
+      <span><time datetime="2026-12-06">6 Dec 2026</time></span>
+      <span>·</span>
+      <span>CyberDefenders</span>
+      <span>·</span>
+      <span>Easy</span>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="summary" data-toc="Summary">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Summary</h2>
+      <p>Every other lab here started from something obviously malicious. This one starts from the vendor's own, correctly signed installer, delivered through the normal update channel – which is why the scenario's IT team dismissed the AV alerts as false positives.</p>
+    </div>
+    <div class="note-box">
+      <ul class="fact-list">
+        <li><strong>Source:</strong> <a href="https://cyberdefenders.org/blueteam-ctf-challenges/3cx-supply-chain/">CyberDefenders – 3CX Supply Chain</a>.</li>
+        <li><strong>Evidence:</strong> the installer <code>3CXDesktopApp-18.12.416.msi</code>, its hash searched on VirusTotal, and 3CX's security advisory of 30 March 2023.</li>
+        <li><strong>Root cause:</strong> per the advisory, a bundled library compiled into the Windows Electron app – the compromise was inside the vendor's build.</li>
+        <li><strong>Impact:</strong> Windows versions 18.12.407 and 18.12.416 run attacker code inside the trusted, signed <code>3CXDesktopApp.exe</code>.</li>
+        <li><strong>ATT&amp;CK:</strong> T1195.002 software supply chain, T1574.002 DLL side-loading, T1027 obfuscated files, T1497 virtualisation/sandbox evasion, T1082 system information discovery, T1071 application layer protocol.</li>
+        <li><strong>Handling:</strong> the 97.8 MB MSI is a real trojanised installer. It was hashed only, never run, then deleted; VirusTotal was used for hash search only, no uploads.</li>
+      </ul>
+    </div>
+
+    <h3 class="sub-head" id="timeline">Timeline</h3>
+    <p class="table-note" style="margin-top:0;">2023 dates from the installer's VirusTotal history and the vendor advisory. Each flag links to the step that found it.</p>
+    <ol class="flag-timeline">
+      <li class="is-attacker">
+        <time class="ft-time">13 Mar 06:33</time>
+        <span class="ft-role">Build</span>
+        <p>The trojanised MSI is created (UTC).</p>
+        <a class="flag-chip" href="#flag-2">Flag 2</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">13 Mar 06:34</time>
+        <span class="ft-role">Signed</span>
+        <p>It is signed 34 seconds later: an automated release pipeline gives it a genuine signature.</p>
+        <a class="flag-chip" href="#flag-2">Flag 2</a>
+      </li>
+      <li>
+        <time class="ft-time">22 Mar</time>
+        <span class="ft-role">Intel</span>
+        <p>First submission to VirusTotal.</p>
+        <a class="flag-chip" href="#flag-2">Flag 2</a>
+      </li>
+      <li>
+        <time class="ft-time">29 Mar</time>
+        <span class="ft-role">In the wild</span>
+        <p>First seen in the wild.</p>
+        <a class="flag-chip" href="#flag-2">Flag 2</a>
+      </li>
+      <li>
+        <time class="ft-time">30 Mar</time>
+        <span class="ft-role">Advisory</span>
+        <p>3CX names the affected versions: Windows 18.12.407 and 18.12.416.</p>
+        <a class="flag-chip" href="#flag-1">Flag 1</a>
+      </li>
+    </ol>
+
+    <h3 class="sub-head">Indicators</h3>
+    <div class="table-scroll" role="region" aria-label="Indicators of compromise" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Indicator</th><th>Type</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>SHA-256 59e1edf4d82fae4978e97512b0331b7eb21dd4b838b850ba46794d9c7a2c0983</td><td>Hash</td><td>3CXDesktopApp-18.12.416.msi</td></tr>
+          <tr><td>SHA-256 7986bbaee8940da11ce089383521ab420c443ab7b15ed42aed91fd31ce833896</td><td>Hash</td><td>ffmpeg.dll</td></tr>
+          <tr><td>SHA-256 11be1803e2e307b647a8a7e02d128335c448ff741bf06bf52b332e0bbf423b03</td><td>Hash</td><td>d3dcompiler_47.dll</td></tr>
+          <tr><td>%LOCALAPPDATA%\Programs\3CXDesktopApp\app-18.12.4xx\</td><td>File path</td><td>Install folder holding both DLLs</td></tr>
+          <tr><td>3CX Desktop App 18.12.407, 18.12.416</td><td>Software version</td><td>Affected Windows builds</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="analysis" data-toc="Analysis">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Analysis</h2>
+      <p>Scope came from the vendor; analysis came from VirusTotal. I hashed the MSI, followed it to the files it drops, opened each DLL's own page, then pivoted from the family label to the actor.</p>
+    </div>
+    <div class="prose">
+      <article class="flag-step" id="flag-1">
+        <h3><span class="flag-chip">Flag 1</span> Scope: which versions are affected</h3>
+        <p>The vendor's advisory (30 March 2023) is the authoritative scope; VirusTotal can't tell you which versions exist. On Windows (Electron), <strong>18.12.407 and 18.12.416</strong> are affected – <strong>2 versions</strong>. On macOS, 18.11.1213, 18.12.402, 18.12.407 and 18.12.416.</p>
+        <p>The advisory puts the problem in one of the bundled libraries compiled into the Windows Electron app via Git: the compromise was inside the vendor's build, not added afterwards.</p>
+        <div class="evidence">
+          <img width="1600" height="734" src="images/3cx-supply-chain/01-3cx-advisory.jpg" alt="3CX DesktopApp Security Alert, 30 March 2023: Electron Windows App Update 7, versions 18.12.407 and 18.12.416" loading="lazy">
+          <p class="diagram-caption">The 3CX advisory.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-2">
+        <h3><span class="flag-chip">Flag 2</span> The installer: timeline and trust</h3>
+        <pre class="code-block" tabindex="0"><code>shasum -a 256 3CXDesktopApp-18.12.416.msi
+# 59e1edf4d82fae4978e97512b0331b7eb21dd4b838b850ba46794d9c7a2c0983</code></pre>
+        <p>The hash was searched, not uploaded; the existing analysis from weeks earlier confirms no fresh upload.</p>
+        <span class="use-anchor" id="use-virustotal-details-history-creation-signature"></span><p><strong>Details → History:</strong> creation time <strong>2023-03-13 06:33:26 UTC</strong>, signature date 06:34:00 – <strong>signed 34 seconds after it was built</strong>. That is what an automated release pipeline looks like, and why the trojanised package carried a genuine signature. Detection is 41/62 with the tags <code>signed</code> and <code>revoked-cert</code>: the certificate was revoked later.</p>
+        <div class="evidence">
+          <img width="1600" height="734" src="images/3cx-supply-chain/02-msi-history.jpg" alt="VirusTotal details: Windows Installer, 97.80 MB; history: creation 2023-03-13 06:33:26 UTC, signature 06:34:00, first submission 2023-03-22, first seen in the wild 2023-03-29" loading="lazy">
+          <p class="diagram-caption">The MSI's details and history.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-3">
+        <h3><span class="flag-chip">Flag 3</span> Payload: two DLLs dropped beside the real app</h3>
+        <span class="use-anchor" id="use-virustotal-behavior-files-dropped"></span><p><strong>Behavior → files written:</strong> the MSI installs into <code>C:\Users\&lt;user&gt;\AppData\Local\Programs\3CXDesktopApp\app-18.12.416\</code>. Most files are legitimate Electron components. Two are not:</p>
+        <ul>
+          <li><code>ffmpeg.dll</code> – 55/68, family labels nukesped, loader, samscissors.</li>
+          <li><code>d3dcompiler_47.dll</code> – 41/62, family labels marte, supplychainagent, nukesped.</li>
+        </ul>
+        <p>Both names belong to libraries a Chromium/Electron app genuinely ships, which makes them easy to overlook in a file listing. I opened each DLL's own VirusTotal page from here.</p>
+        <div class="evidence">
+          <img width="1600" height="734" src="images/3cx-supply-chain/03-msi-dropped-dlls.jpg" alt="VirusTotal behavior, files written: app-18.12.416\d3dcompiler_47.dll and ffmpeg.dll with their SHA-256" loading="lazy">
+          <p class="diagram-caption">The two DLLs and their hashes.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-4">
+        <h3><span class="flag-chip">Flag 4</span> Loading technique: DLL side-loading</h3>
+        <p>The legitimate, signed <code>3CXDesktopApp.exe</code> loads <code>ffmpeg.dll</code> from its own folder, as it always does. Swap in a malicious DLL with the expected name and a trusted process runs attacker code: <strong>T1574.002 – Hijack Execution Flow: DLL Side-Loading</strong>. The <code>dllhijack</code> family label on the MSI points the same way.</p>
+        <p>ATT&amp;CK has since restructured its DLL-hijacking sub-techniques. The lab and VirusTotal use T1574.002; check the current release when mapping new incidents.</p>
+        <div class="evidence">
+          <img width="1600" height="734" src="images/3cx-supply-chain/04-msi-attack-sideloading.jpg" alt="MSI behavior, ATT&amp;CK: Hijack Execution Flow, DLL Side-Loading T1574.002" loading="lazy">
+          <p class="diagram-caption">VirusTotal's ATT&amp;CK mapping for the MSI.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-5">
+        <h3><span class="flag-chip">Flag 5</span> Threat category: trojan</h3>
+        <span class="use-anchor" id="use-virustotal-threat-categories-votes"></span><p><code>ffmpeg.dll</code> lists <strong>trojan</strong> and <strong>pua</strong>; <code>d3dcompiler_47.dll</code> lists only <strong>trojan</strong>. Read the categories like votes: nearly every vendor name says Trojan (<code>Trojan:Win64/SamScissors</code>, <code>Trojan.NukeSped.F</code>, <code>Troj/Loader-AF</code>), while pua comes from a handful of riskware labels. The category common to both DLLs is <strong>trojan</strong>.</p>
+        <p>The names are all over the place: NukeSped, SamScissors, DEEFFACE, FeedFace, Marte, SupplyChainAgent. SamScissors was the temporary industry name while the incident unfolded.</p>
+        <div class="evidence">
+          <img width="1600" height="734" src="images/3cx-supply-chain/05-ffmpeg-detection.jpg" alt="ffmpeg.dll: 55/68, popular label trojan.nukesped/loader, categories trojan and pua" loading="lazy">
+          <p class="diagram-caption">ffmpeg.dll detection.</p>
+        </div>
+        <div class="evidence">
+          <img width="1600" height="734" src="images/3cx-supply-chain/06-d3dcompiler-detection.jpg" alt="d3dcompiler_47.dll: 41/62, popular label trojan.marte/supplychainagent, category trojan" loading="lazy">
+          <p class="diagram-caption">d3dcompiler_47.dll detection.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-6">
+        <h3><span class="flag-chip">Flag 6</span> Anti-analysis: sandbox evasion that targets VMware</h3>
+        <span class="use-anchor" id="use-virustotal-behavior-attack-mbc"></span><p><strong>Behavior → MITRE ATT&amp;CK:</strong> both DLLs map to <strong>T1497 – Virtualization/Sandbox Evasion</strong>, plus discovery (T1082 system information, T1012 registry, T1083 files) and obfuscation (T1027). The tags <code>detect-debug-environment</code> and <code>long-sleeps</code> describe the same behaviour: sleep long enough to outlast a sandbox, and check whether anyone is watching.</p>
+        <p>The hypervisor <code>ffmpeg.dll</code> targets is <strong>VMware</strong> (the lab's answer; the exact VirusTotal line isn't in my screenshots). The Malware Behavior Catalog's <strong>B0009 Virtual Machine Detection</strong> explains what such checks look for: VMware Tools files, memory strings and processes such as <code>VMwareService.exe</code>. ATT&amp;CK says <em>what</em>; MBC says <em>how</em>. Detonating this sample in a stock VMware sandbox is likely to give a clean, misleading report.</p>
+        <div class="evidence">
+          <img width="1600" height="734" src="images/3cx-supply-chain/07-d3dcompiler-attack.jpg" alt="d3dcompiler_47.dll behavior, ATT&amp;CK: Virtualization/Sandbox Evasion T1497, System Information Discovery T1082, Obfuscated Files T1027" loading="lazy">
+          <p class="diagram-caption">d3dcompiler_47.dll's ATT&amp;CK mapping.</p>
+        </div>
+        <div class="evidence">
+          <img width="1600" height="734" src="images/3cx-supply-chain/08-mbc-vm-detection.jpg" alt="MBC Virtual Machine Detection B0009: VMware file, memory and process artefacts" loading="lazy">
+          <p class="diagram-caption">MBC B0009: what VM checks look for.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-7">
+        <h3><span class="flag-chip">Flag 7</span> Cryptography: RC4</h3>
+        <p>VirusTotal's MBC mapping for <code>ffmpeg.dll</code> shows a full <strong>RC4</strong> implementation: key scheduling (KSA, C0028.002), the keystream generator (PRGA, C0021.004) and encryption (C0027.009). That fits public reporting: <code>ffmpeg.dll</code> reads <code>d3dcompiler_47.dll</code> (tag <code>overlay</code> – data appended after the PE), finds an embedded marker and RC4-decrypts the shellcode stored there. The chain is from public vendor reporting; this lab's evidence shows the RC4 capability, not the decryption itself.</p>
+        <div class="evidence">
+          <img width="1600" height="734" src="images/3cx-supply-chain/09-ffmpeg-rc4.jpg" alt="ffmpeg.dll MBC cryptography: RC4 PRGA C0021.004, encrypt data RC4 C0027.009, RC4 KSA C0028.002" loading="lazy">
+          <p class="diagram-caption">ffmpeg.dll's cryptography capabilities.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-8">
+        <h3><span class="flag-chip">Flag 8</span> Attribution: NukeSped to Lazarus Group</h3>
+        <p>The family label <code>nukesped</code> appears on the MSI and both DLLs. In MITRE ATT&amp;CK, NukeSped (also Manuscrypt) is a Lazarus Group malware family, as the ThreatNeedle entry states. That matches public vendor attribution of the 3CX compromise to North Korean actors.</p>
+        <p><strong>Confidence:</strong> tooling-based attribution (a shared malware family), corroborated by public reporting. Vendors name the actor differently – Mandiant tracked the cluster as UNC4736 – and the lab expects the umbrella name, <strong>Lazarus Group</strong>.</p>
+        <div class="evidence">
+          <img width="1600" height="734" src="images/3cx-supply-chain/10-attack-lazarus.jpg" alt="MITRE ATT&amp;CK S0665 ThreatNeedle: used by Lazarus Group, an advanced cluster of Lazarus Group's Manuscrypt (a.k.a. NukeSped) family" loading="lazy">
+          <p class="diagram-caption">ATT&amp;CK S0665: NukeSped belongs to Lazarus Group.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="response" data-toc="Response and hardening">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Response and hardening</h2>
+      <p>Signed doesn't mean safe. Don't dismiss AV removals of signed software as false positives without checking – that delay is this scenario's lesson.</p>
+    </div>
+    <div class="prose">
+      <h3>Respond</h3>
+      <ol>
+        <li>Find every device with an affected version (first query below).</li>
+        <li>Block the two DLL hashes as custom indicators.</li>
+        <li>Uninstall the affected versions, then move to the vendor's fixed build or web client.</li>
+      </ol>
+
+      <h3>Detect it in Microsoft Sentinel</h3>
+      <p>Hunting starting points written against the Defender XDR schema, not tuned rules, and not run against this lab:</p>
+      <p><strong>Scope first: who has an affected version installed?</strong></p>
+      <pre class="code-block" tabindex="0"><code>DeviceTvmSoftwareInventory
+| where SoftwareName has "3cx"
+| where SoftwareVersion startswith "18.12.407" or SoftwareVersion startswith "18.12.416"
+| project DeviceName, SoftwareVendor, SoftwareName, SoftwareVersion</code></pre>
+      <p><strong>Malicious DLLs present or loaded</strong></p>
+      <pre class="code-block" tabindex="0"><code>let bad = dynamic(["7986bbaee8940da11ce089383521ab420c443ab7b15ed42aed91fd31ce833896",
+                   "11be1803e2e307b647a8a7e02d128335c448ff741bf06bf52b332e0bbf423b03"]);
+union DeviceFileEvents, DeviceImageLoadEvents
+| where SHA256 in (bad)
+| project Timestamp, DeviceName, ActionType, FileName, FolderPath, InitiatingProcessFileName</code></pre>
+      <p><strong>What did the app talk to?</strong></p>
+      <pre class="code-block" tabindex="0"><code>DeviceNetworkEvents
+| where InitiatingProcessFileName =~ "3CXDesktopApp.exe"
+| summarize Connections = count(), First = min(Timestamp) by DeviceName, RemoteUrl, RemoteIP
+| sort by Connections desc</code></pre>
+
+      <h3>Harden</h3>
+    </div>
+    <div class="table-scroll" role="region" aria-label="Hardening controls" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Control</th><th>How</th><th>Breaks the chain at</th></tr></thead>
+        <tbody>
+          <tr><td>Investigate AV removals of signed apps</td><td>Treat them as a lead, not a false positive, until checked</td><td>Flag 5</td></tr>
+          <tr><td>Pair publisher allow-listing with behaviour</td><td>Allow-listing by publisher would have permitted this; alert on unexpected child processes and new network destinations for a known app</td><td>Flags 2 and 4</td></tr>
+          <tr><td>Block the DLL hashes</td><td>Custom indicators for both SHA-256 values</td><td>Flag 3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="related-box" style="margin-top:28px;">
+      <p>Lab: <a href="https://cyberdefenders.org/blueteam-ctf-challenges/3cx-supply-chain/">3CX Supply Chain on CyberDefenders</a>. More write-ups: <a href="../labs.html">all write-ups</a>.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><a href="../labs.html">← Back to all write-ups</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
