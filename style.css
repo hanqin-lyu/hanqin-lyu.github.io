@@ -650,6 +650,11 @@ a.lab-row .lab-date::before {
   background: var(--verified); animation: breathe 3.6s ease-in-out infinite;
 }
 a.lab-row:nth-child(2n) .lab-date::before { animation-delay: -1.8s; }
+/* Write-ups table: each published row's category dot breathes, in its category colour.
+   The filter chips stay still – they are controls, not status. */
+.lab-table .cat-label::before { animation: breathe 3.6s ease-in-out infinite; }
+.lab-table tbody tr:nth-child(3n+2) .cat-label::before { animation-delay: -1.2s; }
+.lab-table tbody tr:nth-child(3n) .cat-label::before { animation-delay: -2.4s; }
 
 /* Earned certifications: the ✓ in the badge breathes. */
 .cert-row .badge.verified::before { display: inline-block; animation: breathe 3.6s ease-in-out infinite; }
@@ -804,7 +809,7 @@ a.flag-chip:hover, a.flag-chip:focus-visible { background: var(--azure); color: 
   .badge-row:target::after,
   .trim::before, .trim::after { animation: none; }
   .tracks.is-ready .track-panel,
-  .card-track::before, a.lab-row .lab-date::before,
+  .card-track::before, a.lab-row .lab-date::before, .lab-table .cat-label::before,
   .cert-row .badge.verified::before { animation: none; }
   .toc-bar, .toc-label, .toc-rail { transition: none; }
 }

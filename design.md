@@ -71,7 +71,7 @@
 - **Hover：** 链接 `azure` → `azure-bright` 并加下划线；导航链接只变色不加下划线；项目卡片描边变 `azure`、上移 2px 并浮起 `shadow-raised`；次按钮描边与文字变 `azure`。
 - **Focus：** 所有可聚焦元素 `focus-ring`（2px）实线 `azure-bright` 外框，offset 2px；在 `bg`、`surface` 上均 ≥3:1。键盘聚焦项目卡片时同样浮起阴影。
 - **动效：** 0.2s ease 的描边/位移过渡、平滑滚动，以及下面的 trim 动画；`prefers-reduced-motion: reduce` 时全部关闭。
-- **呼吸灯：** 慢呼吸 `breathe`（3.6s，透明度 1 → 0.45、缩放 1 → 0.8）表示“在线 / 已验证”，用在首页卡片的方向圆点、已发布 write-up 日期前的绿点、证书 ✓。同一组里相邻元素错开 `animation-delay`，不同步闪。不要再推广到其它元素，否则就不再是“状态”了。
+- **呼吸灯：** 慢呼吸 `breathe`（3.6s，透明度 1 → 0.45、缩放 1 → 0.8）表示“在线 / 已验证”，用在首页卡片的方向圆点、首页已发布 write-up 日期前的绿点、Write-ups 表格每行的分类圆点（按分类色呼吸；筛选标签上的圆点是控件，不呼吸）、证书 ✓。同一组里相邻元素错开 `animation-delay`，不同步闪。不要再推广到其它元素，否则就不再是“状态”了。
 
 ## Trim
 
@@ -198,6 +198,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 - 去掉 “On the bench” 与进行中的 lab（WebStrike）：首页与 Write-ups 页只列已发布的 write-up；删除 UpcomingLabRow、LiveDot（`live-pulse`）与 `status-pill.queued`。
 - Write-ups 页改为可筛选的总览：类别筛选标签（CategoryFilter）、低饱和类别色（`cat-*` token、CategoryLabel：圆点 + 行左 3px 边条），表格按类别分组并删去日期列，列宽固定。
 - 部署防缓存：`build.py` 给本地 CSS / JS 链接加内容哈希版本号（`?v=…`），部署后浏览器立即取新文件。
+- Write-ups 表格每行的分类圆点改为慢呼吸（按分类色，相邻行错开起点）；筛选标签上的圆点保持静止。
 
 
 ## Token 参考
@@ -357,7 +358,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 | `CardGrid3` | Layout | `.card-grid.cols-3`：首页三张方向简卡，三列；≤760px 变一列。三张卡的圆点呼吸错开 1.2s。 |
 | `Tracks` | Layout | Architecture 页：左侧 210px sticky 的 `track-list[role=tablist]`（每个 `track-tab` 有方向名与项目数，选中时方向色左边条与底色），右侧 `track-panel[role=tabpanel]`（方向色描边与底色、方向标题、一句说明、单列卡片）。悬停 90ms、点击、聚焦、方向键都会切换，`#iam` / `#cloud` / `#soc` 可直达。无 JS 时隐藏侧栏、所有面板依次显示。≤760px 侧栏变成顶部三列。 |
 | `SectionRail` | Layout | 项目页与 write-up 右侧固定的章节导航（`toc.js`）：从 `section[id][data-toc]` 生成，至少 3 节才出现；每节一条 14px 短条，当前节 28px `azure`，悬停或聚焦时显示文字标签。滚过 hero 后淡入；点击当前节会重播标题 trim。≤1100px 缩小。 |
-| `Breathe` | Motion | 状态呼吸灯：`breathe` 慢呼吸（3.6s）表示“在线 / 已验证”，用于方向圆点、已发布 write-up 绿点、证书 ✓。相邻元素错开起点；reduced-motion 下静止。 |
+| `Breathe` | Motion | 状态呼吸灯：`breathe` 慢呼吸（3.6s）表示“在线 / 已验证”，用于方向圆点、已发布 write-up 绿点、Write-ups 表格行的分类圆点、证书 ✓。相邻元素错开起点；reduced-motion 下静止。 |
 | `FlagTimeline` | Content | write-up Summary 里的竖向时间线 `ol.flag-timeline`：每行时间（mono）、角色（mono 大写，如 Victim / Attacker / Target）、一句事件、一个或几个 `a.flag-chip`（⚑ Flag N，跳到 `#flag-N`）。攻击者出手的行加 `.is-attacker`，圆点与角色用 `warn`。≤640px 变两行布局。 |
 | `FlagStep` | Content | write-up Analysis 的一步：`article.flag-step#flag-N`，标题前一个 `flag-chip`，接过滤器、发现、截图和 “↑ Timeline”。从时间线跳来时左侧 `azure` 边条亮起、底色闪一下。 |
 | `StatRow` | Content | Labs 页 hero 的 3 个统计：大号 `azure` 数字 + mono 大写说明，由 `build.py` 计算。 |
