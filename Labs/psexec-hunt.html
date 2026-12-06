@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="stylesheet" href="../style.css?v=18895c77">
+<link rel="stylesheet" href="../style.css?v=9409377d">
 <script src="../theme.js?v=a643122c" defer></script>
 <script src="../toc.js?v=d579afb4" defer></script>
 </head>
@@ -165,7 +165,7 @@
 
       <article class="flag-step" id="flag-3">
         <h3><span class="flag-chip">Flag 3</span> Which accounts were used?</h3>
-        <pre class="code-block" tabindex="0"><code>ntlmssp.messagetype == 0x00000003</code></pre>
+        <span class="use-anchor" id="use-wireshark-ntlmssp-messagetype-0x00000003"></span><pre class="code-block" tabindex="0"><code>ntlmssp.messagetype == 0x00000003</code></pre>
         <p>With <code>ntlmssp.auth.username</code> as a column: on SALES-PC the SMB session is <strong>ssales</strong> and the service-control RPC is <strong>.\IEUser</strong>, a local account. On MARKETING-PC, jdoe fails with STATUS_LOGON_FAILURE and <strong>.\IEUser</strong> succeeds. 4 anonymous SMB sessions to SALES-PC were all denied (noise).</p>
         <p>The same local account and password on both targets is a shared local administrator credential.</p>
         <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
@@ -173,7 +173,7 @@
 
       <article class="flag-step" id="flag-4">
         <h3><span class="flag-chip">Flag 4</span> What was copied and how?</h3>
-        <pre class="code-block" tabindex="0"><code>smb2.cmd == 3    # Tree Connect: which shares
+        <span class="use-anchor" id="use-wireshark-smb2-cmd"></span><pre class="code-block" tabindex="0"><code>smb2.cmd == 3    # Tree Connect: which shares
 smb2.cmd == 5    # Create: which files and pipes</code></pre>
         <p>On each target the attacker connected to <code>ADMIN$</code> and created <strong>PSEXESVC.exe</strong>, then connected to <code>IPC$</code> and opened the pipes <code>PSEXESVC-HR-PC-&lt;pid&gt;-stdin</code>, <code>-stdout</code> and <code>-stderr</code>. The client name in the pipe names confirms HR-PC as the source a second time.</p>
         <a class="back-to-timeline" href="#timeline">↑ Timeline</a>

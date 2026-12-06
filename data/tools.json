@@ -1,0 +1,88 @@
+{
+  "_note": "Tools section on labs.html. Only commands used as a distinct, documented step in a published write-up. cmd and purpose: `code` and *em* markup. used_in: lab page names (Labs/<name>.html); each needs id=\"use-<tool key>-<row slug>\" at the exact step - build.py fails if one is missing. count: \"labs\" counts labs.json labs whose tools list the tool name; \"rows\" counts the labs the rows link to. Row slugs are permanent: never rename one once published.",
+  "tools": [
+    {
+      "key": "wireshark",
+      "name": "Wireshark",
+      "tagline": "Packet capture analysis",
+      "count": "labs",
+      "rows": [
+        {"slug": "nbns-llmnr", "cmd": "`nbns` / `llmnr`", "purpose": "Spot name-resolution poisoning (a rogue host answering broadcast lookups)", "used_in": ["poisonedcredentials"]},
+        {"slug": "ntlmssp-messagetype-0x00000003", "cmd": "`ntlmssp.messagetype == 0x00000003`", "purpose": "Read the NTLM AUTH message: which account authenticated, from which host", "used_in": ["poisonedcredentials", "psexec-hunt"]},
+        {"slug": "smb2-cmd", "cmd": "`smb2.cmd == 1` / `3` / `5`", "purpose": "SMB Session Setup / Tree Connect / Create: auth → share (`ADMIN$`, `IPC$`) → file dropped", "used_in": ["psexec-hunt"]},
+        {"slug": "syn-scan", "cmd": "`tcp.flags.syn==1 && tcp.flags.ack==0`", "purpose": "Isolate connection attempts to reveal port scanning", "used_in": ["tomcat-takeover"]},
+        {"slug": "statistics-conversations", "cmd": "Statistics → Conversations (sort by Rel Start / Packets)", "purpose": "Find the attacker and the earliest activity; 3-packet flows = SYN scan hitting open ports", "used_in": ["tomcat-takeover", "xxe-infiltration"]},
+        {"slug": "http-authorization", "cmd": "`http.authorization`", "purpose": "Recover HTTP Basic credentials used in a brute-force/login", "used_in": ["tomcat-takeover"]},
+        {"slug": "statistics-protocol-hierarchy", "cmd": "Statistics → Protocol Hierarchy", "purpose": "5-second triage: plaintext (HTTP) vs encrypted (TLS), unknown \"Data\" protocols", "used_in": ["danabot"]},
+        {"slug": "statistics-http-requests", "cmd": "Statistics → HTTP → Requests", "purpose": "Group requests by host to separate OS noise from suspicious domains", "used_in": ["danabot"]},
+        {"slug": "http-request", "cmd": "`http.request`", "purpose": "Chronological request timeline — first suspicious outbound request = initial access", "used_in": ["danabot"]},
+        {"slug": "http-request-method-post", "cmd": "`http.request.method == \"POST\"`", "purpose": "Find upload endpoints when payloads hide inside multipart bodies", "used_in": ["xxe-infiltration"]},
+        {"slug": "follow-http-stream", "cmd": "Follow → HTTP Stream", "purpose": "Read the payload and the response headers (`Content-disposition`, `Content-Length`)", "used_in": ["danabot", "xxe-infiltration"]},
+        {"slug": "export-objects-http", "cmd": "File → Export Objects → HTTP", "purpose": "Carve delivered files (auto de-chunks `Transfer-Encoding: chunked`) for hashing", "used_in": ["danabot"]},
+        {"slug": "mysql-login-request", "cmd": "`mysql.login_request` + View → Time Display Format → UTC", "purpose": "Correlate credential use against the leak time across protocols", "used_in": ["xxe-infiltration"]}
+      ]
+    },
+    {
+      "key": "volatility",
+      "name": "Volatility 3",
+      "tagline": "Windows memory forensics",
+      "count": "labs",
+      "rows": [
+        {"slug": "windows-info", "cmd": "`windows.info`", "purpose": "Validate the image; `SystemTime` = capture time, the timeline anchor", "used_in": ["ramnit"]},
+        {"slug": "windows-pslist", "cmd": "`windows.pslist`", "purpose": "Process list with PID/PPID/create time; names truncated to 15 bytes", "used_in": ["ramnit"]},
+        {"slug": "windows-pstree", "cmd": "`windows.pstree`", "purpose": "Validate the boot chain, then isolate user-launched children of `explorer.exe` to catch masquerading processes and abnormal parents", "used_in": ["ramnit"]},
+        {"slug": "windows-cmdline", "cmd": "`windows.cmdline`", "purpose": "Full path + arguments (from the PEB, which malware can rewrite — compare with the kernel's Audit path)", "used_in": ["ramnit"]},
+        {"slug": "windows-netscan", "cmd": "`windows.netscan`", "purpose": "Map processes to network connections (e.g. installer → non-standard port 1 s after launch)", "used_in": ["ramnit"]},
+        {"slug": "windows-dumpfiles", "cmd": "`-o dump windows.dumpfiles --pid <PID>`", "purpose": "Carve a process's binary for hashing; know DataSection vs ImageSection copies", "used_in": ["ramnit"]}
+      ]
+    },
+    {
+      "key": "virustotal",
+      "name": "VirusTotal",
+      "tagline": "Threat intelligence (hash search only, never upload)",
+      "count": "labs",
+      "rows": [
+        {"slug": "detection", "cmd": "Detection tab → vendor rows", "purpose": "Family identification: read individual vendor names, not just the consensus label", "used_in": ["yellow-rat", "ramnit"]},
+        {"slug": "details-names-history", "cmd": "Details → Names / History", "purpose": "Original filename vs analyst renames; compile time vs first submission", "used_in": ["yellow-rat", "icedid"]},
+        {"slug": "behavior-memory-pattern-urls", "cmd": "Behavior → Memory Pattern URLs", "purpose": "URLs the sample *intended* to reach (vs only those contacted)", "used_in": ["icedid"]},
+        {"slug": "relations-contacted-domains", "cmd": "Relations → Contacted Domains (Created / Registrar)", "purpose": "Infrastructure pivot; compare `Created` to campaign date — WHOIS goes stale", "used_in": ["icedid", "ramnit"]},
+        {"slug": "community", "cmd": "Community tab", "purpose": "Pivot to vendor reports to enrich (identify → enrich)", "used_in": ["yellow-rat"]}
+      ]
+    },
+    {
+      "key": "command-line",
+      "name": "Command line",
+      "tagline": "macOS / Linux",
+      "count": "rows",
+      "rows": [
+        {"slug": "shasum", "cmd": "`shasum -a 1 <file>` / `shasum -a 256 <file>`", "purpose": "Hash carved/exported files locally before any lookup", "used_in": ["ramnit"]},
+        {"slug": "vol-grep", "cmd": "`vol … > out.txt` then `grep -i <term> out.txt`", "purpose": "Run each plugin once, search the saved output instead of re-running", "used_in": ["ramnit"]},
+        {"slug": "md5sum", "cmd": "`md5sum <file>`", "purpose": "MD5 when a question or IOC feed asks for it", "used_in": ["danabot"]}
+      ]
+    },
+    {
+      "key": "webcrack",
+      "name": "webcrack",
+      "tagline": "JavaScript deobfuscation",
+      "count": "labs",
+      "rows": [
+        {"slug": "npx-webcrack", "cmd": "`npx webcrack@latest in.js > out.js`", "purpose": "Deobfuscate obfuscator.io-style JS locally (no global install, no `sudo`); for unknown samples run inside an analysis VM", "used_in": ["danabot"]}
+      ]
+    },
+    {
+      "key": "kql",
+      "name": "KQL",
+      "tagline": "Microsoft Defender XDR / Sentinel",
+      "note": "Untested – to be validated in the M365 BEC lab",
+      "count": "rows",
+      "rows": [
+        {"slug": "appdata-marker-file", "cmd": "`DeviceFileEvents` — file created in `\\AppData\\Roaming\\` with a known marker name", "purpose": "Host artefact hunt", "used_in": ["yellow-rat"]},
+        {"slug": "excel-ioc-domains", "cmd": "`DeviceNetworkEvents` — `InitiatingProcessFileName =~ \"excel.exe\"` + IOC domains", "purpose": "Office app reaching download infrastructure", "used_in": ["icedid"]},
+        {"slug": "downloads-non-web-ports", "cmd": "`DeviceNetworkEvents` — process in `\\Downloads\\` on non-web ports", "purpose": "Behavioural C2 hunt that survives IOC rotation", "used_in": ["ramnit"]},
+        {"slug": "wscript-rundll32-temp", "cmd": "`DeviceProcessEvents` — `wscript.exe` → `rundll32.exe` with `\\Temp\\`", "purpose": "Script host launching a downloaded DLL", "used_in": ["danabot"]},
+        {"slug": "mysql-public", "cmd": "`DeviceNetworkEvents` — `LocalPort == 3306`, `RemoteIPType == \"Public\"`", "purpose": "Database exposed to the internet", "used_in": ["xxe-infiltration"]},
+        {"slug": "php-web-root", "cmd": "`DeviceFileEvents` — new `.php` under `/var/www/`", "purpose": "Web-shell drop", "used_in": ["xxe-infiltration"]}
+      ]
+    }
+  ]
+}

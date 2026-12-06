@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="stylesheet" href="../style.css?v=18895c77">
+<link rel="stylesheet" href="../style.css?v=9409377d">
 <script src="../theme.js?v=a643122c" defer></script>
 <script src="../toc.js?v=d579afb4" defer></script>
 </head>
@@ -130,10 +130,12 @@
     <div class="prose">
       <article class="flag-step" id="flag-1">
         <h3><span class="flag-chip">Flag 1</span> Baseline the tree, then isolate user processes</h3>
-        <pre class="code-block" tabindex="0"><code>vol -f memory.dmp windows.pstree &gt; pstree.txt
+        <span class="use-anchor" id="use-volatility-windows-info"></span><span class="use-anchor" id="use-volatility-windows-pstree"></span><span class="use-anchor" id="use-volatility-windows-cmdline"></span><pre class="code-block" tabindex="0"><code>vol -f memory.dmp windows.info
+vol -f memory.dmp windows.pstree &gt; pstree.txt
 vol -f memory.dmp windows.cmdline &gt; cmdline.txt</code></pre>
+        <span class="use-anchor" id="use-command-line-vol-grep"></span><p><code>windows.info</code> confirmed the image – Windows 10 x64, build 19041 – and its <code>SystemTime</code>, 2024-02-01 19:54:11 UTC, is the capture time and the timeline anchor. Every plugin's output went to a <code>.txt</code> file, so I could search it, re-read it and screenshot it without re-running the analysis.</p>
         <p>The boot chain was intact: every <code>svchost.exe</code> had PPID 660 (<code>services.exe</code>) and lived in System32, and <code>lsass.exe</code> sat under <code>wininit.exe</code>. That left the children of <code>explorer.exe</code> (4568): OneDrive, SecurityHealthSystray and VMware tools – all normal – and <strong>ChromeSetup.exe</strong> (PID 4628) from Downloads, with no arguments.</p>
-        <p>A path alone proves nothing. The case built from weak signals: run from Downloads, 32-bit, <strong>still running 5 minutes later</strong> and <strong>no chrome.exe in memory</strong> – an installer that installed nothing. <code>pslist</code> shows <code>ChromeSetup.ex</code> because the kernel's name field holds only 15 bytes; <code>pstree</code> and <code>cmdline</code> give the full path, and both agree.</p>
+        <span class="use-anchor" id="use-volatility-windows-pslist"></span><p>A path alone proves nothing. The case built from weak signals: run from Downloads, 32-bit, <strong>still running 5 minutes later</strong> and <strong>no chrome.exe in memory</strong> – an installer that installed nothing. <code>pslist</code> shows <code>ChromeSetup.ex</code> because the kernel's name field holds only 15 bytes; <code>pstree</code> and <code>cmdline</code> give the full path, and both agree.</p>
         <div class="evidence">
           <img src="images/ramnit/01-pstree-chromesetup.jpg" alt="pstree output with the ChromeSetup.exe path highlighted" loading="lazy">
           <p class="diagram-caption">pstree: ChromeSetup.exe under explorer.exe.</p>
@@ -143,7 +145,7 @@ vol -f memory.dmp windows.cmdline &gt; cmdline.txt</code></pre>
 
       <article class="flag-step" id="flag-2">
         <h3><span class="flag-chip">Flag 2</span> Network activity: the decisive signal</h3>
-        <pre class="code-block" tabindex="0"><code>vol -f memory.dmp windows.netscan &gt; netscan.txt</code></pre>
+        <span class="use-anchor" id="use-volatility-windows-netscan"></span><pre class="code-block" tabindex="0"><code>vol -f memory.dmp windows.netscan &gt; netscan.txt</code></pre>
         <p><code>192.168.19.133:49682 → 58.64.204.181:5202</code>, owned by PID 4628, created at 19:48:51 – one second after the process started, before any plausible install work. Port 5202 is non-standard; a genuine Google installer talks HTTPS to Google. <code>SYN_SENT</code> means the handshake never completed, so the C2 was likely already offline.</p>
         <p>A WHOIS lookup places 58.64.204.181 in <strong>Hong Kong</strong>, AS17444 (HKBN Enterprise Solutions), netblock NWT iDC Data Service.</p>
         <div class="evidence">
@@ -159,7 +161,8 @@ vol -f memory.dmp windows.cmdline &gt; cmdline.txt</code></pre>
 
       <article class="flag-step" id="flag-3">
         <h3><span class="flag-chip">Flag 3</span> Carving the binary from memory</h3>
-        <pre class="code-block" tabindex="0"><code>vol -f memory.dmp -o dump windows.dumpfiles --pid 4628
+        <span class="use-anchor" id="use-volatility-windows-dumpfiles"></span><span class="use-anchor" id="use-command-line-shasum"></span><pre class="code-block" tabindex="0"><code>vol -f memory.dmp -o dump windows.dumpfiles --pid 4628
+ls dump | grep -i chrome
 shasum -a 1   dump/*ChromeSetup*
 shasum -a 256 dump/*ChromeSetup*</code></pre>
         <p>Windows can keep 2 views of the same file. The <code>DataSectionObject</code> – the file cached as data – returned <em>Error dumping file</em>, only a partial copy. The <code>ImageSectionObject</code> – the file mapped as a running executable – dumped successfully, and its hash is the one that matched on VirusTotal.</p>
@@ -177,8 +180,8 @@ shasum -a 256 dump/*ChromeSetup*</code></pre>
 
       <article class="flag-step" id="flag-4">
         <h3><span class="flag-chip">Flag 4</span> Threat intel on the carved binary</h3>
-        <p><strong>66/71</strong> detections, popular label <code>virus.nimnul/vjadtre</code>. Nimnul is Kaspersky's name for <strong>Ramnit</strong>, which began as a file-infecting worm spread on removable media and became a banking and credential stealer; the tags <code>spreader</code> and <code>persistence</code> fit. It is a 980 KB PE32 GUI executable; the PE compile time, 2019-12-01, is attacker-controlled. First submission was 2024-02-03, 2 days after the capture.</p>
-        <p><strong>Relations:</strong> sandbox runs fetch <code>k1.rar</code> to <code>k5.rar</code> from <code>ddos.dnsnb8.net:799</code>, another non-standard port. The parent domain <code>dnsnb8.net</code> was registered at Dynadot on 2020-08-13.</p>
+        <span class="use-anchor" id="use-virustotal-detection"></span><p><strong>66/71</strong> detections, popular label <code>virus.nimnul/vjadtre</code>. Nimnul is Kaspersky's name for <strong>Ramnit</strong>, which began as a file-infecting worm spread on removable media and became a banking and credential stealer; the tags <code>spreader</code> and <code>persistence</code> fit. It is a 980 KB PE32 GUI executable; the PE compile time, 2019-12-01, is attacker-controlled. First submission was 2024-02-03, 2 days after the capture.</p>
+        <span class="use-anchor" id="use-virustotal-relations-contacted-domains"></span><p><strong>Relations:</strong> sandbox runs fetch <code>k1.rar</code> to <code>k5.rar</code> from <code>ddos.dnsnb8.net:799</code>, another non-standard port. The parent domain <code>dnsnb8.net</code> was registered at Dynadot on 2020-08-13.</p>
         <div class="evidence">
           <img src="images/ramnit/06-vt-detection.jpg" alt="VirusTotal: 66/71, label virus.nimnul/vjadtre, tags persistence and spreader" loading="lazy">
           <p class="diagram-caption">VirusTotal detection.</p>
@@ -219,7 +222,7 @@ shasum -a 256 dump/*ChromeSetup*</code></pre>
 | where RemoteIP == "58.64.204.181" or RemoteUrl has "dnsnb8.net"
 | project Timestamp, DeviceName, InitiatingProcessFileName,
           InitiatingProcessFolderPath, RemoteIP, RemotePort, RemoteUrl</code></pre>
-      <p><strong>Executables in Downloads talking on non-web ports – survives new infrastructure</strong></p>
+      <span class="use-anchor" id="use-kql-downloads-non-web-ports"></span><p><strong>Executables in Downloads talking on non-web ports – survives new infrastructure</strong></p>
       <pre class="code-block" tabindex="0"><code>DeviceNetworkEvents
 | where InitiatingProcessFolderPath has @"\Downloads\"
 | where RemotePort !in (80, 443, 53)

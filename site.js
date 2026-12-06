@@ -104,4 +104,51 @@
     filters.hidden = false;
     apply(location.hash.slice(1) || 'all', false);
   }
+
+  // Write-ups page, Tools: one card per tool, collapsed on load; each header opens its own card.
+  // "Expand all" / "Collapse all" sets every card. A link to a row (labs.html#tool-volatility-windows-pstree)
+  // or to a card (#tool-kql) opens that card and scrolls to it. Without JavaScript every card stays open.
+  var toolsSection = document.querySelector('.lab-tools');
+  if (toolsSection) {
+    var heads = Array.prototype.slice.call(toolsSection.querySelectorAll('.tool-head'));
+    var toggleAll = toolsSection.querySelector('.tools-toggle');
+    var setOpen = function (head, open) {
+      head.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.getElementById(head.getAttribute('aria-controls')).hidden = !open;
+    };
+    var syncToggle = function () {
+      var allOpen = heads.every(function (h) { return h.getAttribute('aria-expanded') === 'true'; });
+      toggleAll.textContent = allOpen ? 'Collapse all' : 'Expand all';
+      toggleAll.setAttribute('aria-expanded', allOpen ? 'true' : 'false');
+    };
+    var openTarget = function () {
+      var id = location.hash.slice(1);
+      // #tools: the browser scrolled there before the cards collapsed, so scroll again.
+      if (id === 'tools') { toolsSection.scrollIntoView(); return; }
+      if (id.indexOf('tool-') !== 0) return;
+      var target = document.getElementById(id);
+      var card = target && target.closest('.tool-card');
+      if (!card) return;
+      setOpen(card.querySelector('.tool-head'), true);
+      syncToggle();
+      target.scrollIntoView({ block: target === card ? 'start' : 'center' });
+    };
+    heads.forEach(function (head) {
+      setOpen(head, false);
+      head.addEventListener('click', function () {
+        setOpen(head, head.getAttribute('aria-expanded') !== 'true');
+        syncToggle();
+      });
+    });
+    toggleAll.setAttribute('aria-controls', heads.map(function (h) { return h.getAttribute('aria-controls'); }).join(' '));
+    toggleAll.addEventListener('click', function () {
+      var open = toggleAll.getAttribute('aria-expanded') !== 'true';
+      heads.forEach(function (h) { setOpen(h, open); });
+      syncToggle();
+    });
+    toggleAll.hidden = false;
+    syncToggle();
+    openTarget();
+    window.addEventListener('hashchange', openTarget);
+  }
 })();

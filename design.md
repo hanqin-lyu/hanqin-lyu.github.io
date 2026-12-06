@@ -111,14 +111,14 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 |---|---|---|
 | `index.html` | hero（行动 + 悬念）、“What happened” 3 张简卡（每条方向一张，3 列）、最新 3 篇 write-up、About（两段 + 两个证明链接） | 固定：只显示 `featured` 项目与最新 3 篇 write-up |
 | `projects.html`（Architecture） | 侧栏三条方向（IAM / Cloud and AI / Blue team / SOC），悬停或点击切换右侧面板 | 加项目 = 在对应方向加卡片 |
-| `labs.html`（Write-ups） | 3 个统计数字 + 类别筛选标签 + write-up 表格（按类别分组，组内最新在前；不显示日期） | 加 write-up = 加一行 |
+| `labs.html`（Write-ups） | 3 个统计数字 + 类别筛选标签 + write-up 表格（按类别分组，组内最新在前；不显示日期）+ Tools 手风琴 | 加 write-up = 加一行；它用到的命令加进 `data/tools.json` |
 | `certifications.html` | 按组列出全部认证，状态、签发方、日期、Verify 链接 | 加认证 = 加一行 |
 | `Projects/*.html`、`Labs/*.html` | 详情页与 lab 笔记 | 每篇一页 |
 
-- **数据：** `data/projects.json`、`data/labs.json`、`data/certifications.json`。未知值写字面量 `"TODO"`，页面上显示为 “date TODO” 等可见占位；没有 URL 时不出 “Verify →”，不留死链。
-- **生成：** 根目录 `build.py`（仅标准库）只替换页面里 `<!-- build:名字 -->…<!-- /build:名字 -->` 之间的区域，其余仍是手写 HTML。区域：`nav`（每页）、`featured`、`latest-labs`、`project-total`（首页）、`project-tracks`、`project-split`（Architecture）、`lab-stats`、`lab-filters`、`lab-rows`（Write-ups）、`cert-groups`（Certifications）。方向在 `data/projects.json` 的 `tracks` 里定义，每个项目用 `track` 字段归属；规划中且还没有设计页的项目不写 `href`，生成一张不可点击的卡片。`data/labs.json` 只列已发布的 write-up；`categories` 定义筛选顺序与颜色键，每篇的 `category` 必须在其中，否则 `build.py` 报错。生成后的 HTML 直接提交，GitHub Pages 没有构建步骤。`build.py` 同时给所有页面里本地 CSS / JS 的链接（`style.css`、`briefing.css`、`theme.js`、`site.js`、`toc.js`、`briefing.js`）加上 `?v=<文件内容 SHA-256 前 8 位>`：GitHub Pages 让浏览器把 CSS / JS 缓存 10 分钟，版本号一变浏览器就立刻取新文件，部署后不会出现“新 HTML 配旧样式”。所以改了这些文件也要运行一次 `python3 build.py`，否则 `--check` 会报页面过期。新增本地 CSS / JS 文件时把它加进 `build.py` 的 `ASSETS`。
+- **数据：** `data/projects.json`、`data/labs.json`、`data/tools.json`、`data/certifications.json`。未知值写字面量 `"TODO"`，页面上显示为 “date TODO” 等可见占位；没有 URL 时不出 “Verify →”，不留死链。
+- **生成：** 根目录 `build.py`（仅标准库）只替换页面里 `<!-- build:名字 -->…<!-- /build:名字 -->` 之间的区域，其余仍是手写 HTML。区域：`nav`（每页）、`featured`、`latest-labs`、`project-total`（首页）、`project-tracks`、`project-split`（Architecture）、`lab-stats`、`lab-filters`、`lab-rows`、`lab-tools`（Write-ups）、`cert-groups`（Certifications）。方向在 `data/projects.json` 的 `tracks` 里定义，每个项目用 `track` 字段归属；规划中且还没有设计页的项目不写 `href`，生成一张不可点击的卡片。`data/labs.json` 只列已发布的 write-up；`categories` 定义筛选顺序与颜色键，每篇的 `category` 必须在其中，否则 `build.py` 报错。生成后的 HTML 直接提交，GitHub Pages 没有构建步骤。`build.py` 同时给所有页面里本地 CSS / JS 的链接（`style.css`、`briefing.css`、`theme.js`、`site.js`、`toc.js`、`briefing.js`）加上 `?v=<文件内容 SHA-256 前 8 位>`：GitHub Pages 让浏览器把 CSS / JS 缓存 10 分钟，版本号一变浏览器就立刻取新文件，部署后不会出现“新 HTML 配旧样式”。所以改了这些文件也要运行一次 `python3 build.py`，否则 `--check` 会报页面过期。新增本地 CSS / JS 文件时把它加进 `build.py` 的 `ASSETS`。
 - `python3 build.py` 重写页面；`python3 build.py --check` 不改文件，有页面过期时退出码为 1。
-- **脚本：** `theme.js`（主题，每页）、`site.js`（trim 重播、卡片点击 trim、Architecture 方向切换、Write-ups 类别筛选；首页与列表页）、`briefing.js`（项目页简报）、`toc.js`（项目页与 write-up 的侧边章节导航）。
+- **脚本：** `theme.js`（主题，每页）、`site.js`（trim 重播、卡片点击 trim、Architecture 方向切换、Write-ups 类别筛选与 Tools 手风琴；首页与列表页）、`briefing.js`（项目页简报）、`toc.js`（项目页与 write-up 的侧边章节导航）。
 
 ### 如何添加一篇 lab 笔记
 
@@ -129,8 +129,9 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
    - **Analysis**（`#analysis`）：开头一句原理，然后每个 Flag 一个 `article.flag-step#flag-N`：问题、一条过滤器、发现，末尾 “↑ Timeline”。截图放在对应的 Flag 里（`evidence`，图放 `Labs/images/<lab>/`，压成 JPEG）。发布前逐张看截图：密码、token、平台题目里的答案提示（哪怕带星号）一律涂黑；第三方的样本下载链接裁掉。
    - **Response and hardening**（`#response`）：Respond 列表、一条 Sentinel 查询（注明未在本 lab 运行时照写）、Harden 表，最后一列写 “在第几个 Flag 打断攻击链”。
    保留平台原题链接。不再写 Background、Lessons learned、单独的 MITRE 表。
-4. 运行 `python3 build.py`：首页 “Latest write-ups”、Write-ups 页统计与表格一起更新。
-5. 运行 `python3 build.py --check`，应输出 “All pages up to date.”。
+4. 把这篇里作为独立步骤用到的命令加进 `data/tools.json`（同一次提交）：每行 `slug`（发布后不再改）、`cmd`、`purpose`、`used_in`（页面名）；并在 write-up 对应步骤处加 `<span class="use-anchor" id="use-<tool>-<slug>"></span>`。只写真的用过、写进了 write-up 的命令。
+5. 运行 `python3 build.py`：首页 “Latest write-ups”、Write-ups 页统计、表格与 Tools 一起更新；有 Used-in 链接找不到锚点时直接报错。
+6. 运行 `python3 build.py --check`，应输出 “All pages up to date.”。
 
 ## Briefing（60 秒简报）
 
@@ -200,6 +201,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 - 部署防缓存：`build.py` 给本地 CSS / JS 链接加内容哈希版本号（`?v=…`），部署后浏览器立即取新文件。
 - Write-ups 表格每行的分类圆点改为慢呼吸（按分类色，相邻行错开起点）；筛选标签上的圆点保持静止。
 - 首页 “Latest write-ups” 与 Write-ups 表格统一：日期换成呼吸的类别标记，行左加类别色边条；筛选标签 All 前也加圆点（`azure`）。
+- Write-ups 页表格下加 Tools 手风琴（ToolAccordion，数据在 `data/tools.json`）：每个工具一张卡，展开是 命令 / 用途 / 用在哪 三列；每行可直链（`#tool-<tool>-<row>`），Used in 链接落到 write-up 里那一步（`#use-<tool>-<row>`，UseAnchor），`build.py` 检查每个锚点都存在。Ramnit 补上 `windows.info` 与 `ls dump | grep -i chrome`。
 
 
 ## Token 参考
@@ -365,6 +367,8 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 | `StatRow` | Content | Labs 页 hero 的 3 个统计：大号 `azure` 数字 + mono 大写说明，由 `build.py` 计算。 |
 | `TableBox` | Content | `.table-box`：`surface` 底、`line` 描边、圆角，内部可横向滚动（`role="region"`、`tabindex="0"`）；lab 表格最小宽 760px、`table-layout: fixed`，后四列定宽，筛选时列不跳动。这是手机端唯一允许横向滚动的地方。 |
 | `CategoryFilter` | Actions | Write-ups 表格上方一排 `button.filter-chip`（`aria-pressed`）：All 与每个类别各一个，带篇数；每个标签前一个圆点（类别用类别色，All 用 `azure`），选中时类别色描边、文字与 tint 底（All 用 `azure`）。一次只选一个；选择写进 URL hash（`labs.html#intel`），可直接分享；右侧 `filter-status` 读出 “Showing 3 of 9”。没有 JavaScript 时整排隐藏、表格全显示。 |
+| `ToolAccordion` | Content | Write-ups 页表格下的 Tools：每个工具一张 `.tool-card`（与 TableBox 同底、描边、圆角），标题是 `button.tool-head`（`aria-expanded` / `aria-controls`）：工具名（display 字体）、一句说明、mono “Used in N labs”、16px 描边 chevron（展开时转 180°）。展开是 `metrics-table` 三列：命令（行内 `code`）/ 用途 / Used in 链接。默认收起；右上 “Expand all / Collapse all” 一次切换全部，单张开合时文字跟着变。每行 `tr#tool-<tool>-<row>` 可直链，打开时自动展开那张卡、滚到该行，行底 `surface-tint` + 左侧 `azure` 边条。N 来自 `labs.json` 的 `tools`（Command line、KQL 不在其中，按行里链接的 lab 数）。无 JS 时全部展开、隐藏切换按钮。≤640px 行变成上下堆叠。 |
+| `UseAnchor` | Content | write-up 里 `span.use-anchor#use-<tool>-<row>`（0 高，放在那一步的代码块或段落前），Tools 的 Used in 链接落在这里；命中时所在 `FlagStep` 亮起左侧 `azure` 边条，与 `#flag-N` 相同。锚点名发布后不改。 |
 | `CategoryLabel` | Content | 表格类别列的 `span.cat-label`：8px 类别色圆点 + `ink-soft` 文字；所在行 `tr[data-cat]` 的第一格左侧有 3px 类别色边条。不整行涂色。 |
 | `CertRow` | Content | 认证行：状态 badge（`verified` ✓ / `in-progress` ○，最小宽 112px）、官方全名、mono 元信息（签发方 · 日期 · 分数）、“Verify →”（有 URL 时才出现）。 |
 | `CodeBlock` | Content | lab 笔记里的 Wireshark 过滤器与 KQL：`pre.code-block`，mono 13px、`surface` 底、`line` 描边、圆角，内部横向滚动且可键盘聚焦。同页的行内 `code` 为小号描边胶囊。仅作用于 `body.write-up`。 |

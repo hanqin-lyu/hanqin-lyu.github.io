@@ -569,6 +569,42 @@ a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decor
 .filter-chip[aria-pressed="true"] .count { color: var(--ink-soft); }
 .filter-status { margin-left: auto; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-faint); }
 
+/* Tools (labs.html): one card per tool, collapsed by default (site.js); open, it shows a
+   Command / filter | Purpose | Used in table. Same surface as the write-ups table above it.
+   Without JavaScript every card stays open. Each row (#tool-<tool>-<row>) can be linked to. */
+.lab-tools { margin-top: var(--space-64); }
+.tools-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-16); margin: calc(-1 * var(--space-20)) 0 var(--space-20); }
+.tools-bar .table-note { margin: 0; max-width: var(--measure-section); }
+.tools-toggle { flex-shrink: 0; }
+.tools-toggle[hidden] { display: none; }
+.tool-card { background: var(--surface); border: var(--border-hairline) solid var(--line); border-radius: var(--radius); }
+.tool-card + .tool-card { margin-top: var(--space-12); }
+.tool-card h3 { font-size: inherit; }
+.tool-head {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-4) var(--space-14);
+  width: 100%; padding: var(--space-16) var(--space-18); border: 0; background: none;
+  font: inherit; text-align: left; color: var(--ink); cursor: pointer; border-radius: var(--radius);
+}
+.tool-head:hover .tool-name { color: var(--azure); }
+.tool-name { font-family: var(--font-display); font-size: 17px; font-weight: 600; transition: color 0.2s ease; }
+.tool-tagline { font-size: 14px; color: var(--ink-soft); }
+.tool-note { margin-left: var(--space-8); font-size: 12.5px; font-style: italic; color: var(--ink-faint); }
+.tool-count { margin-left: auto; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-faint); }
+.tool-chevron { align-self: center; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; color: var(--ink-soft); transition: transform 0.2s ease; }
+.tool-head[aria-expanded="true"] .tool-chevron { transform: rotate(180deg); }
+.tool-body { overflow-x: auto; border-top: var(--border-hairline) solid var(--line); }
+.tool-body[hidden] { display: none; }
+.tool-table { margin: 0; table-layout: fixed; }
+.tool-table th:nth-child(1) { width: 38%; }
+.tool-table th:nth-child(3) { width: 22%; }
+.tool-table th, .tool-table td { padding: var(--space-12) var(--space-18); vertical-align: top; }
+.tool-table td:first-child { font-weight: 400; }
+.tool-table tr:target { background: var(--surface-tint); box-shadow: inset var(--border-accent) 0 0 var(--azure); }
+.tool-used a { font-weight: 600; }
+/* Targets in the write-ups: the "Used in" links land here; the step gets the same edge as #flag-N. */
+.use-anchor { display: block; height: 0; }
+.flag-step:has(.use-anchor:target) { border-left-color: var(--azure); animation: flag-hit 1.6s ease-out; }
+
 /* Lab write-up (Labs/*.html): running prose, code blocks for filters and queries, scrolling tables. */
 .prose { max-width: 760px; color: var(--ink-soft); }
 .prose h3 { font-size: 18px; color: var(--ink); margin: var(--space-36) 0 var(--space-12); }
@@ -577,7 +613,7 @@ a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decor
 .prose ol, .prose ul { padding-left: var(--space-20); }
 .prose li + li { margin-top: var(--space-8); }
 .prose strong { color: var(--ink); }
-.write-up code { font-family: var(--font-mono); font-size: 0.88em; padding: 1px 5px; border-radius: 4px; background: var(--surface); border: var(--border-hairline) solid var(--line); color: var(--ink); overflow-wrap: anywhere; }
+.write-up code, .tool-table code { font-family: var(--font-mono); font-size: 0.88em; padding: 1px 5px; border-radius: 4px; background: var(--surface); border: var(--border-hairline) solid var(--line); color: var(--ink); overflow-wrap: anywhere; }
 .code-block {
   margin: var(--space-12) 0 var(--space-16); padding: var(--space-14) var(--space-18);
   background: var(--surface); border: var(--border-hairline) solid var(--line); border-radius: var(--radius);
@@ -792,7 +828,8 @@ a.flag-chip:hover, a.flag-chip:focus-visible { background: var(--azure); color: 
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flag-step:target { animation: none; }
+  .flag-step:target, .flag-step:has(.use-anchor:target) { animation: none; }
+  .tool-chevron, .tool-name { transition: none; }
   html { scroll-behavior: auto; }
   .theme-toggle svg { transition: none; }
   .project-card { transition: none; }
@@ -843,6 +880,14 @@ a.flag-chip:hover, a.flag-chip:focus-visible { background: var(--azure); color: 
   .page-hero { padding: var(--space-48) 0 var(--space-36); }
   .page-hero h1 { font-size: 30px; }
   .lab-row .cat-label { width: auto; }
+  .tools-bar { flex-direction: column; }
+  .tool-count { margin-left: 0; }
+  .tool-table thead { display: none; }
+  .tool-table, .tool-table tbody, .tool-table tr, .tool-table td { display: block; width: auto; }
+  .tool-table tr { padding: var(--space-12) var(--space-14); border-bottom: var(--border-hairline) solid var(--line); }
+  .tool-table tr:last-child { border-bottom: none; }
+  .tool-table td { padding: 0; border: 0; }
+  .tool-table td + td { margin-top: var(--space-6); }
   .nav-actions { position: absolute; top: var(--space-14); right: var(--space-24); }
   [id] { scroll-margin-top: 116px; }
 }

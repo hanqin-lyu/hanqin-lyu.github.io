@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=18895c77">
+<link rel="stylesheet" href="style.css?v=9409377d">
 <script src="theme.js?v=a643122c" defer></script>
 </head>
 <body>
@@ -137,6 +137,279 @@
       </table>
     </div>
     <p class="table-note">Grouped by category, newest first within each. Only retired or write-up-permitted labs are published.</p>
+
+    <!-- build:lab-tools -->
+    <section class="lab-tools" id="tools" aria-labelledby="tools-title">
+      <div class="section-head">
+        <h2 id="tools-title">Tools</h2>
+        <p>The commands and filters from the write-ups, each linked to the step where I used it.</p>
+      </div>
+      <div class="tools-bar">
+        <p class="table-note">Each row links only to the labs where that command was a distinct, documented step. A lab missing from a row doesn&#x27;t mean the tool wasn&#x27;t used there – only that it wasn&#x27;t a standalone step in that write-up.</p>
+        <button class="btn btn-secondary btn-sm tools-toggle" type="button" hidden>Expand all</button>
+      </div>
+      <div class="tool-card" id="tool-wireshark">
+        <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-wireshark-body">
+          <span class="tool-name">Wireshark</span>
+          <span class="tool-tagline">Packet capture analysis</span>
+          <span class="tool-count">Used in 5 labs</span>
+          <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button></h3>
+        <div class="tool-body" id="tool-wireshark-body">
+          <table class="metrics-table tool-table">
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <tbody>
+              <tr id="tool-wireshark-nbns-llmnr">
+                <td class="tool-cmd"><code>nbns</code> / <code>llmnr</code></td>
+                <td>Spot name-resolution poisoning (a rogue host answering broadcast lookups)</td>
+                <td class="tool-used"><a href="Labs/poisonedcredentials.html#use-wireshark-nbns-llmnr">PoisonedCredentials</a></td>
+              </tr>
+              <tr id="tool-wireshark-ntlmssp-messagetype-0x00000003">
+                <td class="tool-cmd"><code>ntlmssp.messagetype == 0x00000003</code></td>
+                <td>Read the NTLM AUTH message: which account authenticated, from which host</td>
+                <td class="tool-used"><a href="Labs/poisonedcredentials.html#use-wireshark-ntlmssp-messagetype-0x00000003">PoisonedCredentials</a>, <a href="Labs/psexec-hunt.html#use-wireshark-ntlmssp-messagetype-0x00000003">PsExec Hunt</a></td>
+              </tr>
+              <tr id="tool-wireshark-smb2-cmd">
+                <td class="tool-cmd"><code>smb2.cmd == 1</code> / <code>3</code> / <code>5</code></td>
+                <td>SMB Session Setup / Tree Connect / Create: auth → share (<code>ADMIN$</code>, <code>IPC$</code>) → file dropped</td>
+                <td class="tool-used"><a href="Labs/psexec-hunt.html#use-wireshark-smb2-cmd">PsExec Hunt</a></td>
+              </tr>
+              <tr id="tool-wireshark-syn-scan">
+                <td class="tool-cmd"><code>tcp.flags.syn==1 &amp;&amp; tcp.flags.ack==0</code></td>
+                <td>Isolate connection attempts to reveal port scanning</td>
+                <td class="tool-used"><a href="Labs/tomcat-takeover.html#use-wireshark-syn-scan">Tomcat Takeover</a></td>
+              </tr>
+              <tr id="tool-wireshark-statistics-conversations">
+                <td class="tool-cmd">Statistics → Conversations (sort by Rel Start / Packets)</td>
+                <td>Find the attacker and the earliest activity; 3-packet flows = SYN scan hitting open ports</td>
+                <td class="tool-used"><a href="Labs/tomcat-takeover.html#use-wireshark-statistics-conversations">Tomcat Takeover</a>, <a href="Labs/xxe-infiltration.html#use-wireshark-statistics-conversations">XXE Infiltration</a></td>
+              </tr>
+              <tr id="tool-wireshark-http-authorization">
+                <td class="tool-cmd"><code>http.authorization</code></td>
+                <td>Recover HTTP Basic credentials used in a brute-force/login</td>
+                <td class="tool-used"><a href="Labs/tomcat-takeover.html#use-wireshark-http-authorization">Tomcat Takeover</a></td>
+              </tr>
+              <tr id="tool-wireshark-statistics-protocol-hierarchy">
+                <td class="tool-cmd">Statistics → Protocol Hierarchy</td>
+                <td>5-second triage: plaintext (HTTP) vs encrypted (TLS), unknown &quot;Data&quot; protocols</td>
+                <td class="tool-used"><a href="Labs/danabot.html#use-wireshark-statistics-protocol-hierarchy">DanaBot</a></td>
+              </tr>
+              <tr id="tool-wireshark-statistics-http-requests">
+                <td class="tool-cmd">Statistics → HTTP → Requests</td>
+                <td>Group requests by host to separate OS noise from suspicious domains</td>
+                <td class="tool-used"><a href="Labs/danabot.html#use-wireshark-statistics-http-requests">DanaBot</a></td>
+              </tr>
+              <tr id="tool-wireshark-http-request">
+                <td class="tool-cmd"><code>http.request</code></td>
+                <td>Chronological request timeline — first suspicious outbound request = initial access</td>
+                <td class="tool-used"><a href="Labs/danabot.html#use-wireshark-http-request">DanaBot</a></td>
+              </tr>
+              <tr id="tool-wireshark-http-request-method-post">
+                <td class="tool-cmd"><code>http.request.method == &quot;POST&quot;</code></td>
+                <td>Find upload endpoints when payloads hide inside multipart bodies</td>
+                <td class="tool-used"><a href="Labs/xxe-infiltration.html#use-wireshark-http-request-method-post">XXE Infiltration</a></td>
+              </tr>
+              <tr id="tool-wireshark-follow-http-stream">
+                <td class="tool-cmd">Follow → HTTP Stream</td>
+                <td>Read the payload and the response headers (<code>Content-disposition</code>, <code>Content-Length</code>)</td>
+                <td class="tool-used"><a href="Labs/danabot.html#use-wireshark-follow-http-stream">DanaBot</a>, <a href="Labs/xxe-infiltration.html#use-wireshark-follow-http-stream">XXE Infiltration</a></td>
+              </tr>
+              <tr id="tool-wireshark-export-objects-http">
+                <td class="tool-cmd">File → Export Objects → HTTP</td>
+                <td>Carve delivered files (auto de-chunks <code>Transfer-Encoding: chunked</code>) for hashing</td>
+                <td class="tool-used"><a href="Labs/danabot.html#use-wireshark-export-objects-http">DanaBot</a></td>
+              </tr>
+              <tr id="tool-wireshark-mysql-login-request">
+                <td class="tool-cmd"><code>mysql.login_request</code> + View → Time Display Format → UTC</td>
+                <td>Correlate credential use against the leak time across protocols</td>
+                <td class="tool-used"><a href="Labs/xxe-infiltration.html#use-wireshark-mysql-login-request">XXE Infiltration</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tool-card" id="tool-volatility">
+        <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-volatility-body">
+          <span class="tool-name">Volatility 3</span>
+          <span class="tool-tagline">Windows memory forensics</span>
+          <span class="tool-count">Used in 1 lab</span>
+          <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button></h3>
+        <div class="tool-body" id="tool-volatility-body">
+          <table class="metrics-table tool-table">
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <tbody>
+              <tr id="tool-volatility-windows-info">
+                <td class="tool-cmd"><code>windows.info</code></td>
+                <td>Validate the image; <code>SystemTime</code> = capture time, the timeline anchor</td>
+                <td class="tool-used"><a href="Labs/ramnit.html#use-volatility-windows-info">Ramnit</a></td>
+              </tr>
+              <tr id="tool-volatility-windows-pslist">
+                <td class="tool-cmd"><code>windows.pslist</code></td>
+                <td>Process list with PID/PPID/create time; names truncated to 15 bytes</td>
+                <td class="tool-used"><a href="Labs/ramnit.html#use-volatility-windows-pslist">Ramnit</a></td>
+              </tr>
+              <tr id="tool-volatility-windows-pstree">
+                <td class="tool-cmd"><code>windows.pstree</code></td>
+                <td>Validate the boot chain, then isolate user-launched children of <code>explorer.exe</code> to catch masquerading processes and abnormal parents</td>
+                <td class="tool-used"><a href="Labs/ramnit.html#use-volatility-windows-pstree">Ramnit</a></td>
+              </tr>
+              <tr id="tool-volatility-windows-cmdline">
+                <td class="tool-cmd"><code>windows.cmdline</code></td>
+                <td>Full path + arguments (from the PEB, which malware can rewrite — compare with the kernel&#x27;s Audit path)</td>
+                <td class="tool-used"><a href="Labs/ramnit.html#use-volatility-windows-cmdline">Ramnit</a></td>
+              </tr>
+              <tr id="tool-volatility-windows-netscan">
+                <td class="tool-cmd"><code>windows.netscan</code></td>
+                <td>Map processes to network connections (e.g. installer → non-standard port 1 s after launch)</td>
+                <td class="tool-used"><a href="Labs/ramnit.html#use-volatility-windows-netscan">Ramnit</a></td>
+              </tr>
+              <tr id="tool-volatility-windows-dumpfiles">
+                <td class="tool-cmd"><code>-o dump windows.dumpfiles --pid &lt;PID&gt;</code></td>
+                <td>Carve a process&#x27;s binary for hashing; know DataSection vs ImageSection copies</td>
+                <td class="tool-used"><a href="Labs/ramnit.html#use-volatility-windows-dumpfiles">Ramnit</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tool-card" id="tool-virustotal">
+        <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-virustotal-body">
+          <span class="tool-name">VirusTotal</span>
+          <span class="tool-tagline">Threat intelligence (hash search only, never upload)</span>
+          <span class="tool-count">Used in 4 labs</span>
+          <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button></h3>
+        <div class="tool-body" id="tool-virustotal-body">
+          <table class="metrics-table tool-table">
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <tbody>
+              <tr id="tool-virustotal-detection">
+                <td class="tool-cmd">Detection tab → vendor rows</td>
+                <td>Family identification: read individual vendor names, not just the consensus label</td>
+                <td class="tool-used"><a href="Labs/yellow-rat.html#use-virustotal-detection">Yellow RAT</a>, <a href="Labs/ramnit.html#use-virustotal-detection">Ramnit</a></td>
+              </tr>
+              <tr id="tool-virustotal-details-names-history">
+                <td class="tool-cmd">Details → Names / History</td>
+                <td>Original filename vs analyst renames; compile time vs first submission</td>
+                <td class="tool-used"><a href="Labs/yellow-rat.html#use-virustotal-details-names-history">Yellow RAT</a>, <a href="Labs/icedid.html#use-virustotal-details-names-history">IcedID</a></td>
+              </tr>
+              <tr id="tool-virustotal-behavior-memory-pattern-urls">
+                <td class="tool-cmd">Behavior → Memory Pattern URLs</td>
+                <td>URLs the sample <em>intended</em> to reach (vs only those contacted)</td>
+                <td class="tool-used"><a href="Labs/icedid.html#use-virustotal-behavior-memory-pattern-urls">IcedID</a></td>
+              </tr>
+              <tr id="tool-virustotal-relations-contacted-domains">
+                <td class="tool-cmd">Relations → Contacted Domains (Created / Registrar)</td>
+                <td>Infrastructure pivot; compare <code>Created</code> to campaign date — WHOIS goes stale</td>
+                <td class="tool-used"><a href="Labs/icedid.html#use-virustotal-relations-contacted-domains">IcedID</a>, <a href="Labs/ramnit.html#use-virustotal-relations-contacted-domains">Ramnit</a></td>
+              </tr>
+              <tr id="tool-virustotal-community">
+                <td class="tool-cmd">Community tab</td>
+                <td>Pivot to vendor reports to enrich (identify → enrich)</td>
+                <td class="tool-used"><a href="Labs/yellow-rat.html#use-virustotal-community">Yellow RAT</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tool-card" id="tool-command-line">
+        <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-command-line-body">
+          <span class="tool-name">Command line</span>
+          <span class="tool-tagline">macOS / Linux</span>
+          <span class="tool-count">Used in 2 labs</span>
+          <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button></h3>
+        <div class="tool-body" id="tool-command-line-body">
+          <table class="metrics-table tool-table">
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <tbody>
+              <tr id="tool-command-line-shasum">
+                <td class="tool-cmd"><code>shasum -a 1 &lt;file&gt;</code> / <code>shasum -a 256 &lt;file&gt;</code></td>
+                <td>Hash carved/exported files locally before any lookup</td>
+                <td class="tool-used"><a href="Labs/ramnit.html#use-command-line-shasum">Ramnit</a></td>
+              </tr>
+              <tr id="tool-command-line-vol-grep">
+                <td class="tool-cmd"><code>vol … &gt; out.txt</code> then <code>grep -i &lt;term&gt; out.txt</code></td>
+                <td>Run each plugin once, search the saved output instead of re-running</td>
+                <td class="tool-used"><a href="Labs/ramnit.html#use-command-line-vol-grep">Ramnit</a></td>
+              </tr>
+              <tr id="tool-command-line-md5sum">
+                <td class="tool-cmd"><code>md5sum &lt;file&gt;</code></td>
+                <td>MD5 when a question or IOC feed asks for it</td>
+                <td class="tool-used"><a href="Labs/danabot.html#use-command-line-md5sum">DanaBot</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tool-card" id="tool-webcrack">
+        <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-webcrack-body">
+          <span class="tool-name">webcrack</span>
+          <span class="tool-tagline">JavaScript deobfuscation</span>
+          <span class="tool-count">Used in 1 lab</span>
+          <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button></h3>
+        <div class="tool-body" id="tool-webcrack-body">
+          <table class="metrics-table tool-table">
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <tbody>
+              <tr id="tool-webcrack-npx-webcrack">
+                <td class="tool-cmd"><code>npx webcrack@latest in.js &gt; out.js</code></td>
+                <td>Deobfuscate obfuscator.io-style JS locally (no global install, no <code>sudo</code>); for unknown samples run inside an analysis VM</td>
+                <td class="tool-used"><a href="Labs/danabot.html#use-webcrack-npx-webcrack">DanaBot</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tool-card" id="tool-kql">
+        <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-kql-body">
+          <span class="tool-name">KQL</span>
+          <span class="tool-tagline">Microsoft Defender XDR / Sentinel<span class="tool-note">Untested – to be validated in the M365 BEC lab</span></span>
+          <span class="tool-count">Used in 5 labs</span>
+          <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button></h3>
+        <div class="tool-body" id="tool-kql-body">
+          <table class="metrics-table tool-table">
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <tbody>
+              <tr id="tool-kql-appdata-marker-file">
+                <td class="tool-cmd"><code>DeviceFileEvents</code> — file created in <code>\AppData\Roaming\</code> with a known marker name</td>
+                <td>Host artefact hunt</td>
+                <td class="tool-used"><a href="Labs/yellow-rat.html#use-kql-appdata-marker-file">Yellow RAT</a></td>
+              </tr>
+              <tr id="tool-kql-excel-ioc-domains">
+                <td class="tool-cmd"><code>DeviceNetworkEvents</code> — <code>InitiatingProcessFileName =~ &quot;excel.exe&quot;</code> + IOC domains</td>
+                <td>Office app reaching download infrastructure</td>
+                <td class="tool-used"><a href="Labs/icedid.html#use-kql-excel-ioc-domains">IcedID</a></td>
+              </tr>
+              <tr id="tool-kql-downloads-non-web-ports">
+                <td class="tool-cmd"><code>DeviceNetworkEvents</code> — process in <code>\Downloads\</code> on non-web ports</td>
+                <td>Behavioural C2 hunt that survives IOC rotation</td>
+                <td class="tool-used"><a href="Labs/ramnit.html#use-kql-downloads-non-web-ports">Ramnit</a></td>
+              </tr>
+              <tr id="tool-kql-wscript-rundll32-temp">
+                <td class="tool-cmd"><code>DeviceProcessEvents</code> — <code>wscript.exe</code> → <code>rundll32.exe</code> with <code>\Temp\</code></td>
+                <td>Script host launching a downloaded DLL</td>
+                <td class="tool-used"><a href="Labs/danabot.html#use-kql-wscript-rundll32-temp">DanaBot</a></td>
+              </tr>
+              <tr id="tool-kql-mysql-public">
+                <td class="tool-cmd"><code>DeviceNetworkEvents</code> — <code>LocalPort == 3306</code>, <code>RemoteIPType == &quot;Public&quot;</code></td>
+                <td>Database exposed to the internet</td>
+                <td class="tool-used"><a href="Labs/xxe-infiltration.html#use-kql-mysql-public">XXE Infiltration</a></td>
+              </tr>
+              <tr id="tool-kql-php-web-root">
+                <td class="tool-cmd"><code>DeviceFileEvents</code> — new <code>.php</code> under <code>/var/www/</code></td>
+                <td>Web-shell drop</td>
+                <td class="tool-used"><a href="Labs/xxe-infiltration.html#use-kql-php-web-root">XXE Infiltration</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <!-- /build:lab-tools -->
   </div>
 </main>
 
@@ -146,7 +419,7 @@
   </div>
 </footer>
 
-<script src="site.js?v=c25f0777" defer></script>
+<script src="site.js?v=8272b073" defer></script>
 
 </body>
 </html>

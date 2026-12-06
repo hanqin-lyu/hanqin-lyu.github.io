@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="stylesheet" href="../style.css?v=18895c77">
+<link rel="stylesheet" href="../style.css?v=9409377d">
 <script src="../theme.js?v=a643122c" defer></script>
 <script src="../toc.js?v=d579afb4" defer></script>
 </head>
@@ -146,7 +146,7 @@
     <div class="prose">
       <article class="flag-step" id="flag-1">
         <h3><span class="flag-chip">Flag 1</span> Reconnaissance: 2 open ports, one a database</h3>
-        <p><strong>Statistics → Conversations → TCP:</strong> one IPv4 conversation and 10,473 TCP flows – a scan. Many flows to 80 and 3306 have exactly 3 packets: SYN → SYN/ACK → RST, the half-open signature of an <strong>open</strong> port. A closed port answers in 2 packets; a filtered one in 1.</p>
+        <span class="use-anchor" id="use-wireshark-statistics-conversations"></span><p><strong>Statistics → Conversations → TCP:</strong> one IPv4 conversation and 10,473 TCP flows – a scan. Many flows to 80 and 3306 have exactly 3 packets: SYN → SYN/ACK → RST, the half-open signature of an <strong>open</strong> port. A closed port answers in 2 packets; a filtered one in 1.</p>
         <p>MySQL reachable from the internet is a critical misconfiguration in its own right. It is what turned a file-read bug into database access later.</p>
         <div class="evidence">
           <img src="images/xxe-infiltration/01-conversations-scan.jpg" alt="Wireshark TCP conversations: many 3-packet flows from 210.106.114.183 to ports 3306 and 80" loading="lazy">
@@ -157,7 +157,7 @@
 
       <article class="flag-step" id="flag-2">
         <h3><span class="flag-chip">Flag 2</span> The vulnerable endpoint</h3>
-        <pre class="code-block" tabindex="0"><code>http.request.method == "POST"</code></pre>
+        <span class="use-anchor" id="use-wireshark-http-request-method-post"></span><pre class="code-block" tabindex="0"><code>http.request.method == "POST"</code></pre>
         <p><code>http contains "&lt;!ENTITY"</code> matched nothing, because the payload sits inside a multipart file upload. Filtering on POST showed 5 uploads to <strong>/review/upload.php</strong>, with Referer <code>/review/form.html</code>: a review form that parses uploaded XML.</p>
         <div class="evidence">
           <img src="images/xxe-infiltration/02-post-upload-requests.jpg" alt="POST requests filter: 5 uploads to /review/upload.php" loading="lazy">
@@ -172,7 +172,7 @@
 &lt;!ELEMENT foo ANY &gt;
 &lt;!ENTITY xxe SYSTEM "file:///etc/passwd" &gt;]&gt;
 &lt;foo&gt;&amp;xxe;&lt;/foo&gt;</code></pre>
-        <p>The first malicious file is <strong>TheGreatGatsby.xml</strong> – filenames copy book titles to blend into a book-review site. The server answered <code>200 OK</code> with <code>Content-Length: 0</code>: the entity was not echoed, so the attacker kept trying.</p>
+        <span class="use-anchor" id="use-wireshark-follow-http-stream"></span><p>The first malicious file is <strong>TheGreatGatsby.xml</strong> – filenames copy book titles to blend into a book-review site. The server answered <code>200 OK</code> with <code>Content-Length: 0</code>: the entity was not echoed, so the attacker kept trying.</p>
         <div class="evidence">
           <img src="images/xxe-infiltration/03-xxe-etc-passwd.jpg" alt="Follow HTTP Stream: TheGreatGatsby.xml with an entity for file:///etc/passwd and an empty response" loading="lazy">
           <p class="diagram-caption">Attempt 1: the entity is not returned.</p>
@@ -197,7 +197,7 @@
 
       <article class="flag-step" id="flag-5">
         <h3><span class="flag-chip">Flag 5</span> The credentials are used 5 minutes later</h3>
-        <pre class="code-block" tabindex="0"><code>mysql.login_request</code></pre>
+        <span class="use-anchor" id="use-wireshark-mysql-login-request"></span><pre class="code-block" tabindex="0"><code>mysql.login_request</code></pre>
         <p>With the time display set to UTC, MySQL logins fall into 2 clusters. At 11:47:24, frames 20308–20679 are a burst within milliseconds during the scan – automated probing. Then frame <strong>88348 at 12:08:49</strong> is the first login after the leak, and frame 88422 at 12:16:23 a second session. Leak at 12:03:12, authenticated database access at 12:08:49.</p>
         <div class="evidence">
           <img src="images/xxe-infiltration/06-mysql-login-after-leak.jpg" alt="mysql.login_request in UTC: a burst at 11:47 and logins at 12:08:49 and 12:16:23" loading="lazy">
@@ -239,14 +239,14 @@
 
       <h3>Detect it in Microsoft Sentinel</h3>
       <p>Hunting starting points for Defender for Endpoint on the Linux web server (Defender for Servers), not tuned rules, and not run against this lab:</p>
-      <p><strong>Database port accepting internet connections</strong></p>
+      <span class="use-anchor" id="use-kql-mysql-public"></span><p><strong>Database port accepting internet connections</strong></p>
       <pre class="code-block" tabindex="0"><code>DeviceNetworkEvents
 | where LocalPort == 3306
 | where ActionType == "InboundConnectionAccepted"
 | where RemoteIPType == "Public"
 | summarize Connections = count(), First = min(Timestamp), Last = max(Timestamp)
           by DeviceName, RemoteIP</code></pre>
-      <p><strong>New PHP files in the web root</strong></p>
+      <span class="use-anchor" id="use-kql-php-web-root"></span><p><strong>New PHP files in the web root</strong></p>
       <pre class="code-block" tabindex="0"><code>DeviceFileEvents
 | where FolderPath startswith "/var/www/"
 | where FileName endswith ".php"

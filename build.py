@@ -11,6 +11,8 @@ Usage:
     python3 build.py --check   change nothing; exit 1 if any page is out of date
 
 Adding a lab: add one entry to data/labs.json, add its page under Labs/, run this script.
+Its commands go in data/tools.json; each Used-in link needs id="use-<tool>-<row>" at that
+step of the write-up, and the build stops if one is missing.
 It also stamps links to style.css, site.js and the other local CSS/JS files with ?v=<content hash>,
 so run it after editing any of them too.
 Standard library only; no build step on GitHub Pages - the generated HTML is committed.
@@ -277,6 +279,96 @@ def render_lab_rows(page, up):
     return "\n        ".join(rows)
 
 
+# ---------------------------------------------------------------- tools (labs.html)
+
+TOOLS = load("tools.json")["tools"]
+LAB_BY_PAGE = {Path(lab["href"]).stem: lab for lab in LABS}
+TOOLS_NOTE = ("Each row links only to the labs where that command was a distinct, documented step. "
+              "A lab missing from a row doesn't mean the tool wasn't used there – only that it wasn't "
+              "a standalone step in that write-up.")
+CHEVRON = '<svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+
+
+def inline_md(text):
+    """`code` and *em* in tools.json text -> HTML (escaped first)."""
+    out = e(text)
+    out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
+    return re.sub(r"\*([^*]+)\*", r"<em>\1</em>", out)
+
+
+def tool_labs(tool):
+    """The labs a tool card counts: from labs.json tools, or from the labs its rows link to."""
+    if tool["count"] == "labs":
+        return [lab for lab in LABS if tool["name"] in lab["tools"]]
+    pages = {p for row in tool["rows"] for p in row["used_in"]}
+    return [lab for lab in LABS if Path(lab["href"]).stem in pages]
+
+
+def check_tool_anchors():
+    """Every Used-in link must land on an id="use-<tool>-<row>" in the write-up page."""
+    problems = []
+    for tool in TOOLS:
+        counted = {Path(lab["href"]).stem for lab in tool_labs(tool)}
+        for row in tool["rows"]:
+            for p in row["used_in"]:
+                if p not in LAB_BY_PAGE:
+                    problems.append(f"{tool['key']}/{row['slug']}: no lab {p!r} in labs.json")
+                    continue
+                if p not in counted:
+                    problems.append(f"{tool['key']}/{row['slug']}: {p} does not list {tool['name']!r} in labs.json tools")
+                anchor = f'id="use-{tool["key"]}-{row["slug"]}"'
+                if anchor not in (ROOT / LAB_BY_PAGE[p]["href"]).read_text(encoding="utf-8"):
+                    problems.append(f"{tool['key']}/{row['slug']}: {LAB_BY_PAGE[p]['href']} has no {anchor}")
+    if problems:
+        raise SystemExit("tools.json links that don't resolve:\n  " + "\n  ".join(problems))
+
+
+def render_lab_tools(page, up):
+    cards = []
+    for tool in TOOLS:
+        key = tool["key"]
+        rows = []
+        for row in tool["rows"]:
+            links = ", ".join(
+                f'<a href="{up}{url(LAB_BY_PAGE[p]["href"])}#use-{key}-{row["slug"]}">{e(LAB_BY_PAGE[p]["title"])}</a>'
+                for p in row["used_in"])
+            rows.append(f"""<tr id="tool-{key}-{row['slug']}">
+                <td class="tool-cmd">{inline_md(row['cmd'])}</td>
+                <td>{inline_md(row['purpose'])}</td>
+                <td class="tool-used">{links}</td>
+              </tr>""")
+        note = f'<span class="tool-note">{e(tool["note"])}</span>' if tool.get("note") else ""
+        rows = "\n              ".join(rows)
+        cards.append(f"""<div class="tool-card" id="tool-{key}">
+        <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-{key}-body">
+          <span class="tool-name">{e(tool['name'])}</span>
+          <span class="tool-tagline">{e(tool['tagline'])}{note}</span>
+          <span class="tool-count">Used in {plural(len(tool_labs(tool)), 'lab')}</span>
+          {CHEVRON}
+        </button></h3>
+        <div class="tool-body" id="tool-{key}-body">
+          <table class="metrics-table tool-table">
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <tbody>
+              {rows}
+            </tbody>
+          </table>
+        </div>
+      </div>""")
+    cards = "\n      ".join(cards)
+    return f"""<section class="lab-tools" id="tools" aria-labelledby="tools-title">
+      <div class="section-head">
+        <h2 id="tools-title">Tools</h2>
+        <p>The commands and filters from the write-ups, each linked to the step where I used it.</p>
+      </div>
+      <div class="tools-bar">
+        <p class="table-note">{e(TOOLS_NOTE)}</p>
+        <button class="btn btn-secondary btn-sm tools-toggle" type="button" hidden>Expand all</button>
+      </div>
+      {cards}
+    </section>"""
+
+
 # ---------------------------------------------------------------- certifications
 
 def cert_row(c):
@@ -324,6 +416,7 @@ RENDERERS = {
     "lab-stats": render_lab_stats,
     "lab-rows": render_lab_rows,
     "lab-filters": render_lab_filters,
+    "lab-tools": render_lab_tools,
     "cert-groups": render_cert_groups,
 }
 INLINE = {"project-total", "project-split"}
@@ -366,6 +459,7 @@ def pages():
 
 def main():
     check = "--check" in sys.argv[1:]
+    check_tool_anchors()
     stale = []
     for path in pages():
         old, new = build_page(path)

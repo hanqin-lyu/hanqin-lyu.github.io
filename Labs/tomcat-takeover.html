@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="stylesheet" href="../style.css?v=18895c77">
+<link rel="stylesheet" href="../style.css?v=9409377d">
 <script src="../theme.js?v=a643122c" defer></script>
 <script src="../toc.js?v=d579afb4" defer></script>
 </head>
@@ -145,7 +145,7 @@
     <div class="prose">
       <article class="flag-step" id="flag-1">
         <h3><span class="flag-chip">Flag 1</span> Who is talking?</h3>
-        <p><strong>Statistics → Conversations → IPv4:</strong> one external address, <strong>14.0.0.120</strong>, accounts for 19,607 of 21,070 packets, all with the web server 10.0.0.112. <strong>Statistics → Endpoints</strong> with GeoIP places it in China – where the traffic came from, not necessarily where the attacker is.</p>
+        <span class="use-anchor" id="use-wireshark-statistics-conversations"></span><p><strong>Statistics → Conversations → IPv4:</strong> one external address, <strong>14.0.0.120</strong>, accounts for 19,607 of 21,070 packets, all with the web server 10.0.0.112. <strong>Statistics → Endpoints</strong> with GeoIP places it in China – where the traffic came from, not necessarily where the attacker is.</p>
         <div class="evidence">
           <img src="images/tomcat-takeover/01-conversations.jpg" alt="Wireshark Conversations, IPv4: 14.0.0.120 and 10.0.0.112 exchange 19,607 packets" loading="lazy">
           <p class="diagram-caption">Conversations: one external address dominates the capture.</p>
@@ -159,7 +159,7 @@
 
       <article class="flag-step" id="flag-2">
         <h3><span class="flag-chip">Flag 2</span> Port scan</h3>
-        <pre class="code-block" tabindex="0"><code>tcp.flags == 0x002</code></pre>
+        <span class="use-anchor" id="use-wireshark-syn-scan"></span><pre class="code-block" tabindex="0"><code>tcp.flags == 0x002</code></pre>
         <p>SYN-only packets show 14.0.0.120 probing 9,426 distinct ports in about 5 minutes. The server answered SYN/ACK on 3: 22, 8009 and <strong>8080</strong>. Every later step targets 8080.</p>
         <div class="evidence">
           <img src="images/tomcat-takeover/03-syn-scan.jpg" alt="SYN-only packets from 14.0.0.120 to 10.0.0.112 across many ports" loading="lazy">
@@ -181,7 +181,7 @@
 
       <article class="flag-step" id="flag-4">
         <h3><span class="flag-chip">Flag 4</span> Password guessing and default credentials</h3>
-        <pre class="code-block" tabindex="0"><code>ip.addr == 14.0.0.120 &amp;&amp; http.authorization</code></pre>
+        <span class="use-anchor" id="use-wireshark-http-authorization"></span><pre class="code-block" tabindex="0"><code>ip.addr == 14.0.0.120 &amp;&amp; http.authorization</code></pre>
         <p>HTTP Basic authentication is Base64, not encryption, and Wireshark decodes it. 6 pairs in about 18 s: admin:admin, tomcat:tomcat, admin with an empty password, admin:s3cr3t, tomcat:s3cr3t and finally <strong>admin:tomcat</strong>, which succeeded.</p>
         <div class="evidence">
           <img src="images/tomcat-takeover/05-credentials.jpg" alt="HTTP Basic authorization decoded to admin:tomcat on the upload request" loading="lazy">
