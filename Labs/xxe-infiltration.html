@@ -149,7 +149,7 @@
         <span class="use-anchor" id="use-wireshark-statistics-conversations"></span><p><strong>Statistics → Conversations → TCP:</strong> one IPv4 conversation and 10,473 TCP flows – a scan. Many flows to 80 and 3306 have exactly 3 packets: SYN → SYN/ACK → RST, the half-open signature of an <strong>open</strong> port. A closed port answers in 2 packets; a filtered one in 1.</p>
         <p>MySQL reachable from the internet is a critical misconfiguration in its own right. It is what turned a file-read bug into database access later.</p>
         <div class="evidence">
-          <img src="images/xxe-infiltration/01-conversations-scan.jpg" alt="Wireshark TCP conversations: many 3-packet flows from 210.106.114.183 to ports 3306 and 80" loading="lazy">
+          <img width="1600" height="697" src="images/xxe-infiltration/01-conversations-scan.jpg" alt="Wireshark TCP conversations: many 3-packet flows from 210.106.114.183 to ports 3306 and 80" loading="lazy">
           <p class="diagram-caption">3-packet flows to 3306 and 80: both ports are open.</p>
         </div>
         <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
@@ -160,7 +160,7 @@
         <span class="use-anchor" id="use-wireshark-http-request-method-post"></span><pre class="code-block" tabindex="0"><code>http.request.method == "POST"</code></pre>
         <p><code>http contains "&lt;!ENTITY"</code> matched nothing, because the payload sits inside a multipart file upload. Filtering on POST showed 5 uploads to <strong>/review/upload.php</strong>, with Referer <code>/review/form.html</code>: a review form that parses uploaded XML.</p>
         <div class="evidence">
-          <img src="images/xxe-infiltration/02-post-upload-requests.jpg" alt="POST requests filter: 5 uploads to /review/upload.php" loading="lazy">
+          <img width="1600" height="697" src="images/xxe-infiltration/02-post-upload-requests.jpg" alt="POST requests filter: 5 uploads to /review/upload.php" loading="lazy">
           <p class="diagram-caption">5 POSTs to the upload endpoint.</p>
         </div>
         <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
@@ -174,7 +174,7 @@
 &lt;foo&gt;&amp;xxe;&lt;/foo&gt;</code></pre>
         <span class="use-anchor" id="use-wireshark-follow-http-stream"></span><p>The first malicious file is <strong>TheGreatGatsby.xml</strong> – filenames copy book titles to blend into a book-review site. The server answered <code>200 OK</code> with <code>Content-Length: 0</code>: the entity was not echoed, so the attacker kept trying.</p>
         <div class="evidence">
-          <img src="images/xxe-infiltration/03-xxe-etc-passwd.jpg" alt="Follow HTTP Stream: TheGreatGatsby.xml with an entity for file:///etc/passwd and an empty response" loading="lazy">
+          <img width="1600" height="697" src="images/xxe-infiltration/03-xxe-etc-passwd.jpg" alt="Follow HTTP Stream: TheGreatGatsby.xml with an entity for file:///etc/passwd and an empty response" loading="lazy">
           <p class="diagram-caption">Attempt 1: the entity is not returned.</p>
         </div>
         <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
@@ -185,11 +185,11 @@
         <p><strong>ToKillaMockingbird.xml</strong> pointed the entity at <code>/var/www/html/config.php</code>. At 12:03:12 the server echoed the file inside the XML response: <code>$db_host = 'localhost'</code>, <code>$db_name = 'pageturner'</code>, <code>$db_user = 'webuser'</code> and the password (redacted here).</p>
         <p>A <code>file://</code> entity returns PHP <strong>source</strong>, not rendered output, because the XML parser reads the file directly. That is why config files are the classic XXE target.</p>
         <div class="evidence">
-          <img src="images/xxe-infiltration/04-xxe-config-request.jpg" alt="Upload of ToKillaMockingbird.xml with an entity for file:///var/www/html/config.php" loading="lazy">
+          <img width="1600" height="697" src="images/xxe-infiltration/04-xxe-config-request.jpg" alt="Upload of ToKillaMockingbird.xml with an entity for file:///var/www/html/config.php" loading="lazy">
           <p class="diagram-caption">Attempt 3 targets the app's config file.</p>
         </div>
         <div class="evidence">
-          <img src="images/xxe-infiltration/05-xxe-config-leak.jpg" alt="The response echoes config.php with the database host, name and user; the password is redacted" loading="lazy">
+          <img width="1600" height="697" src="images/xxe-infiltration/05-xxe-config-leak.jpg" alt="The response echoes config.php with the database host, name and user; the password is redacted" loading="lazy">
           <p class="diagram-caption">The leaked database settings, password redacted.</p>
         </div>
         <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
@@ -200,7 +200,7 @@
         <span class="use-anchor" id="use-wireshark-mysql-login-request"></span><pre class="code-block" tabindex="0"><code>mysql.login_request</code></pre>
         <p>With the time display set to UTC, MySQL logins fall into 2 clusters. At 11:47:24, frames 20308–20679 are a burst within milliseconds during the scan – automated probing. Then frame <strong>88348 at 12:08:49</strong> is the first login after the leak, and frame 88422 at 12:16:23 a second session. Leak at 12:03:12, authenticated database access at 12:08:49.</p>
         <div class="evidence">
-          <img src="images/xxe-infiltration/06-mysql-login-after-leak.jpg" alt="mysql.login_request in UTC: a burst at 11:47 and logins at 12:08:49 and 12:16:23" loading="lazy">
+          <img width="1600" height="697" src="images/xxe-infiltration/06-mysql-login-after-leak.jpg" alt="mysql.login_request in UTC: a burst at 11:47 and logins at 12:08:49 and 12:16:23" loading="lazy">
           <p class="diagram-caption">Login requests before and after the leak.</p>
         </div>
         <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
@@ -213,7 +213,7 @@
         <p>The last upload, <strong>PrideandPrejudice.xml</strong> at 12:15:42, switched to an out-of-band parameter entity. <code>%payload</code> makes the <strong>server</strong> fetch from the attacker's host, so XXE also gives SSRF; <code>php://filter</code> Base64-encodes the result so it does not break the XML. The web shell is <strong>booking.php</strong>, named to fit a site with bookings and reviews.</p>
         <p>The lab frames the shell as planted through the MySQL access, which fits the timeline: database logins at 12:08 and 12:16 around the 12:15 reference. The usual way is writing a file from SQL with <code>INTO OUTFILE</code>, which needs the <code>FILE</code> privilege. The trial VM's time limit ended before I pulled the exact SQL statement, so it is not shown here.</p>
         <div class="evidence">
-          <img src="images/xxe-infiltration/07-oob-xxe-booking.jpg" alt="PrideandPrejudice.xml: parameter entities pulling http://203.0.113.15/booking.php through php://filter" loading="lazy">
+          <img width="1600" height="697" src="images/xxe-infiltration/07-oob-xxe-booking.jpg" alt="PrideandPrejudice.xml: parameter entities pulling http://203.0.113.15/booking.php through php://filter" loading="lazy">
           <p class="diagram-caption">The out-of-band payload that names booking.php.</p>
         </div>
         <a class="back-to-timeline" href="#timeline">↑ Timeline</a>

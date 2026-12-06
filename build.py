@@ -439,8 +439,50 @@ def build_page(path):
         return f"{m.group(1)}\n{indent}{body}\n{indent}{m.group(4)}"
 
     out = MARKER.sub(fill, src)
+    out = IMG_TAG.sub(lambda m: stamp_img_size(m.group(0), path.parent), out)
     out = ASSET_LINK.sub(lambda m: f'{m.group(1)}{m.group(2)}?v={asset_version(m.group(2))}"', out)
     return src, out
+
+
+# Image sizes: every local <img> gets width/height from the file itself, so the browser reserves
+# the space before a lazy screenshot loads. Without it, a link to a step lower down a write-up
+# (#flag-3, #use-…) lands, then the screenshots above it load and push the step off screen.
+# CSS still scales the images (height: auto); the attributes only fix the aspect ratio.
+IMG_TAG = re.compile(r"<img\b[^>]*>")
+_sizes = {}
+
+
+def image_size(file):
+    """(width, height) of a PNG or JPEG, read from its header; None for anything else."""
+    if file not in _sizes:
+        data = file.read_bytes()
+        size = None
+        if data[:8] == b"\x89PNG\r\n\x1a\n":
+            size = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+        elif data[:2] == b"\xff\xd8":
+            i = 2
+            while i + 9 < len(data) and data[i] == 0xFF:
+                marker, length = data[i + 1], int.from_bytes(data[i + 2:i + 4], "big")
+                if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):  # start of frame
+                    size = int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+                    break
+                i += 2 + length
+        _sizes[file] = size
+    return _sizes[file]
+
+
+def stamp_img_size(tag, folder):
+    src = re.search(r'\bsrc="([^"]+)"', tag)
+    if not src or re.match(r"[a-z]+:|//", src.group(1)):
+        return tag
+    file = (folder / src.group(1)).resolve()
+    if not file.is_file():
+        raise SystemExit(f"missing image: {file.relative_to(ROOT)}")
+    size = image_size(file)
+    if not size:
+        return tag
+    tag = re.sub(r'\s(?:width|height)="\d+"', "", tag)
+    return tag.replace("<img ", f'<img width="{size[0]}" height="{size[1]}" ', 1)
 
 
 _versions = {}

@@ -136,7 +136,7 @@
         <span class="use-anchor" id="use-virustotal-detection"></span><p><strong>57/69</strong> vendors flag it: a 68 KB .NET (MSIL) DLL. The popular threat label <code>trojan.msil/fful</code> is VirusTotal's automatic consensus – useful for triage, not a family you can search. The family label <strong>polazert</strong> and individual vendors give the lead: ALYac <code>Trojan.MSIL.Polazer</code>, Elastic <code>Windows.Trojan.Jupyter</code>, Rising <code>Backdoor.SolarMarker</code>.</p>
         <p>Polazert, Jupyter and SolarMarker are aliases of one family, which Red Canary tracks as <strong>Yellow Cockatoo</strong>. Read the vendor rows, not just the headline label.</p>
         <div class="evidence">
-          <img src="images/yellow-rat/01-vt-detection.jpg" alt="VirusTotal detection: 57/69, family labels msil, fful and polazert" loading="lazy">
+          <img width="1600" height="755" src="images/yellow-rat/01-vt-detection.jpg" alt="VirusTotal detection: 57/69, family labels msil, fful and polazert" loading="lazy">
           <p class="diagram-caption">VirusTotal detection.</p>
         </div>
         <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
@@ -146,7 +146,7 @@
         <h3><span class="flag-chip">Flag 2</span> Original filename and timeline</h3>
         <span class="use-anchor" id="use-virustotal-details-names-history"></span><p><strong>Details</strong>: common filename <code>111bc461-1ca8-43c6-97ed-911e0e69fdf8.dll</code>, a PE32 DLL and .NET assembly. Compile time 2020-09-24 18:26:47 UTC, first submission 2020-10-15 02:47:37 UTC, first seen in the wild 2021-01-12 20:48:12 UTC. A GUID-style DLL name is itself a weak indicator; legitimate software rarely puts one in a user directory.</p>
         <div class="evidence">
-          <img src="images/yellow-rat/02-vt-history.jpg" alt="VirusTotal details: hashes, .NET assembly and history dates" loading="lazy">
+          <img width="1600" height="755" src="images/yellow-rat/02-vt-history.jpg" alt="VirusTotal details: hashes, .NET assembly and history dates" loading="lazy">
           <p class="diagram-caption">Details and history.</p>
         </div>
         <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
@@ -156,7 +156,7 @@
         <h3><span class="flag-chip">Flag 3</span> Pivot to the vendor report</h3>
         <span class="use-anchor" id="use-virustotal-community"></span><p>The <strong>Community</strong> tab is where analysts leave pivots. One comment links to Red Canary's Yellow Cockatoo write-up; another sandbox comment tags the sample <code>#jupyter</code>, confirming the alias mapping.</p>
         <div class="evidence">
-          <img src="images/yellow-rat/03-vt-community.jpg" alt="VirusTotal community comments linking the Red Canary Yellow Cockatoo report and tagging jupyter" loading="lazy">
+          <img width="1600" height="485" src="images/yellow-rat/03-vt-community.jpg" alt="VirusTotal community comments linking the Red Canary Yellow Cockatoo report and tagging jupyter" loading="lazy">
           <p class="diagram-caption">Community comments, cropped above a sample download link.</p>
         </div>
         <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
@@ -166,7 +166,7 @@
         <h3><span class="flag-chip">Flag 4</span> Host artefact: the .dat file</h3>
         <p>VirusTotal's sandbox runs the DLL on its own, without the full infection chain, so the artefact never appears under Behavior. The report, written from real incidents, says the RAT writes a random string to <code>%USERPROFILE%\AppData\Roaming\solarmarker.dat</code> as a unique host ID – a cheap, high-fidelity file-creation indicator.</p>
         <div class="evidence">
-          <img src="images/yellow-rat/04-report-dat.jpg" alt="Report excerpt: a random string written to AppData Roaming solarmarker.dat" loading="lazy">
+          <img width="1600" height="1521" src="images/yellow-rat/04-report-dat.jpg" alt="Report excerpt: a random string written to AppData Roaming solarmarker.dat" loading="lazy">
           <p class="diagram-caption">The report on the marker file.</p>
         </div>
         <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
@@ -178,7 +178,7 @@
 https://gogohid[.]com/success?i=&lt;encoded cmd + host id&gt;  # report execution status</code></pre>
         <p>The RAT polls for commands in an infinite loop over HTTPS.</p>
         <div class="evidence">
-          <img src="images/yellow-rat/05-report-c2.jpg" alt="Report excerpt: C2 URLs on gogohid[.]com with gate and success paths" loading="lazy">
+          <img width="1600" height="1505" src="images/yellow-rat/05-report-c2.jpg" alt="Report excerpt: C2 URLs on gogohid[.]com with gate and success paths" loading="lazy">
           <p class="diagram-caption">The report on the C2 URLs.</p>
         </div>
         <a class="back-to-timeline" href="#timeline">↑ Timeline</a>

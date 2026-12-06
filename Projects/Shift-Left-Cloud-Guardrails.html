@@ -142,7 +142,7 @@
         <p class="slide-kicker">Proof</p>
         <h3 class="slide-title trim">I tried to sneak the unsafe change past the checks. Azure blocked it.</h3>
         <div class="slide-proof">
-          <a href="images/p2-policy-deny-403.png" target="_blank" rel="noopener" title="Open the full-size screenshot"><img src="images/p2-policy-deny-403.png" alt="Deployment log: Terraform Apply failed creating the rule AllowSSHAll with RequestDisallowedByPolicy" loading="lazy"></a>
+          <a href="images/p2-policy-deny-403.png" target="_blank" rel="noopener" title="Open the full-size screenshot"><img width="2508" height="1030" src="images/p2-policy-deny-403.png" alt="Deployment log: Terraform Apply failed creating the rule AllowSSHAll with RequestDisallowedByPolicy" loading="lazy"></a>
           <div>
             <p class="slide-body">This is the real deployment log. The checks were bypassed on purpose, and Azure still answered
               <strong style="color:var(--ink)">403 – disallowed by policy</strong>.</p>
@@ -250,7 +250,7 @@ flowchart LR
       would have silently never matched.
     </p>
     <div class="evidence">
-      <img src="images/p2-cd-approval-gate.png" alt="GitHub Review pending deployments dialog showing the production-demo environment waiting for approval from the repository owner" loading="lazy">
+      <img width="2478" height="1020" src="images/p2-cd-approval-gate.png" alt="GitHub Review pending deployments dialog showing the production-demo environment waiting for approval from the repository owner" loading="lazy">
       <p class="diagram-caption">CD pauses at the production-demo Environment until the reviewer approves.</p>
     </div>
   </div>
@@ -283,7 +283,7 @@ sequenceDiagram
     <p class="diagram-caption">In both rounds the failing scan gates were bypassed by an admin merge – only the Policy effect differed.</p>
 
     <div class="evidence">
-      <img src="images/p2-policy-deny-403.png" alt="GitHub Actions log: Terraform Apply failed creating security rule AllowSSHAll with RequestDisallowedByPolicy under the policy assignment Assign Custom deny: NSG Open SSH" loading="lazy">
+      <img width="2508" height="1030" src="images/p2-policy-deny-403.png" alt="GitHub Actions log: Terraform Apply failed creating security rule AllowSSHAll with RequestDisallowedByPolicy under the policy assignment Assign Custom deny: NSG Open SSH" loading="lazy">
       <p class="diagram-caption">Round 2 CD log: the platform rejects the rule that Round 1 allowed. Subscription IDs are masked by GitHub.</p>
     </div>
 
