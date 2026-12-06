@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrabThePhisher – a crypto phishing kit, read statically</title>
+<meta name="description" content="A CyberDefenders threat intelligence lab: a PancakeSwap clone with a fake MetaMask page sends stolen seed phrases to a Telegram bot and a backup log, analysed statically, with Defender hunting queries and response steps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../style.css">
+<script src="../theme.js" defer></script>
+<script src="../toc.js" defer></script>
+</head>
+<body class="write-up">
+
+<!-- build:nav -->
+<nav class="site-nav" aria-label="Main">
+  <div class="wrap">
+    <a class="nav-mark" href="../">Hanqin<span>Lyu</span></a>
+    <div class="nav-links">
+      <a href="../projects.html">Architecture</a>
+      <a href="../labs.html" aria-current="page">Write-ups</a>
+      <a href="../certifications.html">Certifications</a>
+      <a href="../index.html#about">About</a>
+      <a href="mailto:hello@hanqinlyu.com">Contact</a>
+      <span class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="../Hanqin_Lyu_Cloud_Security_Engineer_Resume.pdf">Resume ↓</a>
+        <button class="theme-toggle" type="button" aria-label="Switch colour theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>
+        </button>
+      </span>
+    </div>
+  </div>
+</nav>
+<!-- /build:nav -->
+
+<header class="hero" style="padding-bottom:48px;">
+  <div class="wrap">
+    <div class="eyebrow">Write-up / Threat intel</div>
+    <h1 class="trim trim-on-load" style="max-width:24ch;">GrabThePhisher – a crypto phishing kit, read statically</h1>
+    <p class="lede">The kit clones the <strong>PancakeSwap</strong> exchange and embeds a fake <strong>MetaMask</strong> page that asks victims to import their wallet. Whatever seed phrase they type goes to the operator's <strong>Telegram bot</strong> with their IP, location and browser, and a backup copy is written to a log on the server. The log already held 3 stolen phrases.</p>
+    <div class="badge-row">
+      <span class="badge azure">VS Code</span>
+      <span class="badge azure">Static analysis</span>
+      <span class="badge azure">T1566</span>
+      <span class="badge azure">T1056.003</span>
+      <span class="badge azure">T1567</span>
+    </div>
+    <div class="meta-row">
+      <span><time datetime="2026-12-04">4 Dec 2026</time></span>
+      <span>·</span>
+      <span>CyberDefenders</span>
+      <span>·</span>
+      <span>SOC Analyst Tier 1</span>
+      <span>·</span>
+      <span>Easy</span>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="summary" data-toc="Summary">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Summary</h2>
+      <p>A phishing kit is mostly borrowed camouflage. The analyst's job is to find the few files that do the stealing – here, 3 of them.</p>
+    </div>
+    <div class="note-box">
+      <ul class="fact-list">
+        <li><strong>Source:</strong> <a href="https://cyberdefenders.org/blueteam-ctf-challenges/grabthephisher/">CyberDefenders – GrabThePhisher</a>. Write-ups are permitted for this lab.</li>
+        <li><strong>Evidence:</strong> one phishing kit archive – HTML, JavaScript, CSS, images and one PHP handler – analysed statically.</li>
+        <li><strong>Impact:</strong> 3 victims' wallets fully compromised. A seed phrase cannot be changed; the only remedy is moving funds to a new wallet.</li>
+        <li><strong>Attribution:</strong> the handler carries the kit author's signature, <code>j1j1b1s@m3r0</code>. The author and the operator who deployed the kit may be different people.</li>
+        <li><strong>ATT&amp;CK:</strong> T1566 phishing, T1056.003 web portal capture, T1614 system location discovery, T1567 exfiltration over web service, T1608.005 link target.</li>
+        <li><strong>Handling:</strong> files opened only in VS Code Restricted Mode, never in a browser; no PHP runtime; no contact with any domain in the kit. Seed phrases and the bot token are redacted.</li>
+      </ul>
+    </div>
+
+    <h3 class="sub-head" id="timeline">Timeline</h3>
+    <p class="table-note" style="margin-top:0;">The kit's flow, in order. Each flag links to the step that found it.</p>
+    <ol class="flag-timeline">
+      <li>
+        <time class="ft-time">Stage 1</time>
+        <span class="ft-role">Lure</span>
+        <p>A page titled <strong>Home | PancakeSwap</strong> hosts a <code>metamask/</code> sub-page asking the victim to import a wallet.</p>
+        <span class="ft-flags"><a class="flag-chip" href="#flag-1">Flag 1</a><a class="flag-chip" href="#flag-2">Flag 2</a></span>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">Stage 2</time>
+        <span class="ft-role">Capture</span>
+        <p>The import button posts the 12-word seed phrase to <code>metamask.php</code>.</p>
+        <span class="ft-flags"><a class="flag-chip" href="#flag-2">Flag 2</a><a class="flag-chip" href="#flag-3">Flag 3</a></span>
+      </li>
+      <li>
+        <time class="ft-time">Stage 3</time>
+        <span class="ft-role">Enrich</span>
+        <p>The handler looks up the victim's IP at <code>api.sypexgeo.net</code> for country and city.</p>
+        <a class="flag-chip" href="#flag-3">Flag 3</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">Stage 4</time>
+        <span class="ft-role">Exfiltrate</span>
+        <p>Phrase, IP, location and User-Agent go to a <strong>Telegram bot</strong>, chat 5442785564.</p>
+        <span class="ft-flags"><a class="flag-chip" href="#flag-3">Flag 3</a><a class="flag-chip" href="#flag-5">Flag 5</a></span>
+      </li>
+      <li>
+        <time class="ft-time">Stage 5</time>
+        <span class="ft-role">Backup</span>
+        <p>A copy is appended to <code>/log/log.txt</code>, readable only from the server itself. It holds 3 phrases.</p>
+        <span class="ft-flags"><a class="flag-chip" href="#flag-3">Flag 3</a><a class="flag-chip" href="#flag-4">Flag 4</a></span>
+      </li>
+    </ol>
+
+    <h3 class="sub-head">Indicators</h3>
+    <div class="table-scroll" role="region" aria-label="Indicators of compromise" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Indicator</th><th>Type</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>PancakeSwap clone with a <code>metamask/</code> sub-page</td><td>Kit fingerprint</td><td>Lure: an exchange site with an embedded fake wallet import</td></tr>
+          <tr><td>metamask/metamask.php</td><td>File</td><td>Seed-phrase handler and exfiltration</td></tr>
+          <tr><td>.import-account__secret-phrase posted as <code>data</code></td><td>Form field</td><td>Seed-phrase capture</td></tr>
+          <tr><td>api.sypexgeo.net/json/</td><td>URL</td><td>Geo-IP lookup of each victim</td></tr>
+          <tr><td>api.telegram.org/bot5457463144:AAG8…[redacted]/sendMessage</td><td>URL / bot</td><td>Exfiltration endpoint, bot ID 5457463144</td></tr>
+          <tr><td>5442785564</td><td>Telegram chat ID</td><td>Operator's receiving chat</td></tr>
+          <tr><td>/log/log.txt with .htaccess allowing only 127.0.0.1</td><td>File</td><td>Local backup of stolen phrases</td></tr>
+          <tr><td>Welcome 2 The Jungle</td><td>Message header</td><td>Exfiltrated message template</td></tr>
+          <tr><td>j1j1b1s@m3r0</td><td>Author handle</td><td>Kit author's signature</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="analysis" data-toc="Analysis">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Analysis</h2>
+      <p>Triage of the folder structure found the 3 malicious files before any code was read; reading them by input, output and storage gave the whole flow.</p>
+    </div>
+    <div class="prose">
+      <article class="flag-step" id="flag-1">
+        <h3><span class="flag-chip">Flag 1</span> Triage: what does not belong?</h3>
+        <ul>
+          <li>The site is titled <strong>Home | PancakeSwap</strong>, yet contains a <code>metamask/</code> folder with its own page titled <strong>MetaMask</strong>: a wallet inside an exchange site.</li>
+          <li>Of hundreds of files, only one is server-side code: <code>metamask/metamask.php</code>.</li>
+          <li>A <code>log/</code> folder sits inside the web root, holding <code>log.txt</code> and an <code>.htaccess</code> file.</li>
+          <li>Developer files – <code>.github/</code>, <code>.eslintrc</code>, <code>src/voting/</code> – show a whole open-source repository was copied to make the clone look real.</li>
+        </ul>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-2">
+        <h3><span class="flag-chip">Flag 2</span> The fake wallet page</h3>
+        <p>In <code>metamask/index.html</code>, the import button posts the text box straight to the handler:</p>
+        <pre class="code-block" tabindex="0"><code>$.post("../metamask.php",
+  { data1: "MetaMask", data: $(".import-account__secret-phrase").val() })</code></pre>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-3">
+        <h3><span class="flag-chip">Flag 3</span> The handler: metamask.php</h3>
+        <p>Searching for input (<code>$_POST</code>), output (<code>file_get_contents</code>, <code>api.telegram.org</code>) and storage (<code>file_put_contents</code>) showed the whole flow in 40 lines:</p>
+        <ul>
+          <li><strong>Lines 3–6:</strong> request <code>api.sypexgeo.net/json/&lt;victim IP&gt;</code> and keep country and city.</li>
+          <li><strong>Lines 10–17:</strong> a comment signed <code>j1j1b1s@m3r0</code>, a gift to “my brothers” – the kit was shared in a scam community.</li>
+          <li><strong>Lines 21–26:</strong> build a message with the wallet name, the seed phrase from <code>$_POST["data"]</code>, IP, country, city and User-Agent.</li>
+          <li><strong>Lines 32–35:</strong> send it to <code>api.telegram.org/bot&lt;token&gt;/sendMessage</code> with a fixed chat ID – the main channel.</li>
+          <li><strong>Line 37:</strong> append the phrase to <code>/log/log.txt</code> – the backup if the bot is shut down.</li>
+        </ul>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-4">
+        <h3><span class="flag-chip">Flag 4</span> The log and its protection</h3>
+        <p><code>log/log.txt</code> holds 3 lines of exactly 12 words: BIP-39 seed phrases from 3 victims, redacted here. The <code>.htaccess</code> beside it reads <code>deny from all</code> / <code>allow from 127.0.0.1</code>, so only the server itself can read the stolen data – not visitors, and not other scammers.</p>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-5">
+        <h3><span class="flag-chip">Flag 5</span> Any hidden second channel?</h3>
+        <p>Kit authors sometimes plant a second channel that copies every victim to themselves. Listing every URL in the kit's PHP and HTML showed only 2 non-library hosts, <code>api.sypexgeo.net</code> and <code>api.telegram.org</code>, and only one PHP file. No hidden channel to the author was found.</p>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="response" data-toc="Response and hardening">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Response and hardening</h2>
+      <p>An organisation meets this kit in 2 ways: its users are lured to it, or its own web server is hijacked to host it.</p>
+    </div>
+    <div class="prose">
+      <h3>Respond</h3>
+      <ol>
+        <li>Report the phishing host to its hosting provider and registrar, and the bot to Telegram abuse, for takedown.</li>
+        <li>Tell affected users to move funds to a new wallet immediately; a seed phrase cannot be reset.</li>
+        <li>If an internal server hosted the kit, treat it as compromised: find the initial access, remove the kit and rotate credentials.</li>
+        <li>Share the kit fingerprint and author handle with threat-intel partners so other deployments are recognised.</li>
+      </ol>
+
+      <h3>Detect it in Microsoft Sentinel</h3>
+      <p>Defender for Office 365 Safe Links and SmartScreen block known phishing URLs; once the host is known, add it as a Defender XDR URL indicator. Hunting starting points, not tuned rules, and not run against this lab:</p>
+      <p><strong>Users who already clicked</strong></p>
+      <pre class="code-block" tabindex="0"><code>UrlClickEvents
+| where Url has "&lt;phishing domain&gt;"
+| project Timestamp, AccountUpn, Url, ActionType, IsClickedThrough</code></pre>
+      <p><strong>Own server hosting the kit</strong></p>
+      <pre class="code-block" tabindex="0"><code>DeviceFileEvents
+| where FolderPath has_any ("/var/www", "inetpub\\wwwroot")
+| where FileName in~ ("metamask.php", "log.txt", ".htaccess") or FolderPath has "metamask"
+| project Timestamp, DeviceName, FolderPath, FileName, InitiatingProcessAccountName</code></pre>
+      <p><strong>A web server calling Telegram or a geo-IP API</strong></p>
+      <pre class="code-block" tabindex="0"><code>DeviceNetworkEvents
+| where RemoteUrl has_any ("api.telegram.org", "api.sypexgeo.net")
+| where InitiatingProcessFileName in~ ("php", "php-fpm", "httpd", "apache2", "nginx", "w3wp.exe")
+| summarize Calls = count() by DeviceName, RemoteUrl, InitiatingProcessFileName</code></pre>
+      <p>Reputation-based blocking will not catch the exfiltration: both domains are legitimate, so detection has to ask why a web server calls them at all.</p>
+
+      <h3>Harden</h3>
+    </div>
+    <div class="table-scroll" role="region" aria-label="Hardening controls" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Control</th><th>How</th><th>Breaks the chain at</th></tr></thead>
+        <tbody>
+          <tr><td>Block the lure</td><td>Safe Links, SmartScreen and a URL indicator for the phishing host</td><td>Flags 1 and 2</td></tr>
+          <tr><td>Restrict web server egress</td><td>Allow only required destinations; a web server has no need for the Telegram Bot API</td><td>Flag 3</td></tr>
+          <tr><td>Watch the web root</td><td>Alert on new wallet-branded folders, lone PHP handlers and log files under the web root</td><td>Flags 1 and 4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="related-box" style="margin-top:28px;">
+      <p>Lab: <a href="https://cyberdefenders.org/blueteam-ctf-challenges/grabthephisher/">GrabThePhisher on CyberDefenders</a>. More write-ups: <a href="../labs.html">all write-ups</a>.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><a href="../labs.html">← Back to all write-ups</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

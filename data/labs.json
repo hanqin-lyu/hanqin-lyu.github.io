@@ -2,6 +2,84 @@
   "_note": "labs = published write-ups. upcoming = labs on the bench; status is in-progress or queued. Upcoming entries have no page yet.",
   "labs": [
     {
+      "date": "2026-12-05",
+      "title": "XXE Infiltration",
+      "short": "XXE Infiltration – XML upload to database access",
+      "subtitle": "XXE on an upload form leaks database credentials; the attacker logs in to an exposed MySQL and leaves a web shell",
+      "platform": "CyberDefenders",
+      "difficulty": "easy",
+      "category": "Network forensics",
+      "track": "SOC Tier 1",
+      "attack": ["T1190", "T1552.001", "T1078", "T1505.003"],
+      "tools": ["Wireshark"],
+      "href": "Labs/xxe-infiltration.html"
+    },
+    {
+      "date": "2026-12-05",
+      "title": "DanaBot",
+      "short": "DanaBot – JavaScript dropper to a DLL",
+      "subtitle": "A fake login page delivers an obfuscated JavaScript dropper that runs DanaBot through rundll32",
+      "platform": "CyberDefenders",
+      "difficulty": "medium",
+      "category": "Network forensics",
+      "track": "SOC Tier 1",
+      "attack": ["T1059.007", "T1105", "T1218.011", "T1070.004"],
+      "tools": ["Wireshark", "webcrack", "VirusTotal"],
+      "href": "Labs/danabot.html"
+    },
+    {
+      "date": "2026-12-05",
+      "title": "Ramnit",
+      "short": "Ramnit – memory forensics of a fake installer",
+      "subtitle": "Volatility 3 narrows 130 processes to a fake ChromeSetup.exe calling a C2 one second after launch",
+      "platform": "CyberDefenders",
+      "difficulty": "easy",
+      "category": "Endpoint forensics",
+      "track": "SOC Tier 1",
+      "attack": ["T1036.005", "T1204.002", "T1571"],
+      "tools": ["Volatility 3", "VirusTotal"],
+      "href": "Labs/ramnit.html"
+    },
+    {
+      "date": "2026-12-04",
+      "title": "IcedID",
+      "short": "IcedID – from a macro hash to the threat actor",
+      "subtitle": "An Excel 4.0 macro lure pulls IcedID from 5 redundant domains; the delivery pattern points to TA551",
+      "platform": "CyberDefenders",
+      "difficulty": "easy",
+      "category": "Threat intel",
+      "track": "SOC Tier 1",
+      "attack": ["T1105", "T1204.002", "T1036.008"],
+      "tools": ["VirusTotal"],
+      "href": "Labs/icedid.html"
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Yellow RAT",
+      "short": "Yellow RAT – threat intel from a single hash",
+      "subtitle": "One hash identified as Yellow Cockatoo, then enriched with its host artefact and C2",
+      "platform": "CyberDefenders",
+      "difficulty": "easy",
+      "category": "Threat intel",
+      "track": "SOC Tier 1",
+      "attack": ["T1071.001", "T1082"],
+      "tools": ["VirusTotal"],
+      "href": "Labs/yellow-rat.html"
+    },
+    {
+      "date": "2026-12-04",
+      "title": "GrabThePhisher",
+      "short": "GrabThePhisher – a crypto phishing kit",
+      "subtitle": "A PancakeSwap clone with a fake MetaMask page sends seed phrases to a Telegram bot",
+      "platform": "CyberDefenders",
+      "difficulty": "easy",
+      "category": "Threat intel",
+      "track": "SOC Tier 1",
+      "attack": ["T1056.003", "T1566", "T1567"],
+      "tools": ["VS Code"],
+      "href": "Labs/grabthephisher.html"
+    },
+    {
       "date": "2026-12-04",
       "title": "Tomcat Takeover",
       "short": "Tomcat Takeover – default credentials to a root shell",
@@ -48,13 +126,6 @@
       "platform": "CyberDefenders",
       "category": "Network forensics",
       "status": "in-progress"
-    },
-    {
-      "title": "Ramnit",
-      "short": "Ramnit – memory forensics of a banking trojan",
-      "platform": "CyberDefenders",
-      "category": "Endpoint forensics",
-      "status": "queued"
     }
   ]
 }

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ramnit – memory forensics of a fake Chrome installer</title>
+<meta name="description" content="A CyberDefenders endpoint forensics lab: Volatility 3 narrows 130 processes to a fake ChromeSetup.exe that calls a Hong Kong C2 one second after launch, carved from memory and matched to Ramnit on VirusTotal, with Defender hunting queries.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../style.css">
+<script src="../theme.js" defer></script>
+<script src="../toc.js" defer></script>
+</head>
+<body class="write-up">
+
+<!-- build:nav -->
+<nav class="site-nav" aria-label="Main">
+  <div class="wrap">
+    <a class="nav-mark" href="../">Hanqin<span>Lyu</span></a>
+    <div class="nav-links">
+      <a href="../projects.html">Architecture</a>
+      <a href="../labs.html" aria-current="page">Write-ups</a>
+      <a href="../certifications.html">Certifications</a>
+      <a href="../index.html#about">About</a>
+      <a href="mailto:hello@hanqinlyu.com">Contact</a>
+      <span class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="../Hanqin_Lyu_Cloud_Security_Engineer_Resume.pdf">Resume ↓</a>
+        <button class="theme-toggle" type="button" aria-label="Switch colour theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>
+        </button>
+      </span>
+    </div>
+  </div>
+</nav>
+<!-- /build:nav -->
+
+<header class="hero" style="padding-bottom:48px;">
+  <div class="wrap">
+    <div class="eyebrow">Write-up / Endpoint forensics</div>
+    <h1 class="trim trim-on-load" style="max-width:24ch;">Ramnit – memory forensics of a fake Chrome installer</h1>
+    <p class="lede">From a 4 GB Windows 10 memory dump, I narrowed 130 processes down to one fake installer, <strong>ChromeSetup.exe</strong> in the user's Downloads. It tried to reach <strong>58.64.204.181:5202</strong> in Hong Kong one second after launch, and no Chrome was ever installed. Carved from memory, it matched <strong>Ramnit</strong> on VirusTotal.</p>
+    <div class="badge-row">
+      <span class="badge azure">Volatility 3</span>
+      <span class="badge azure">VirusTotal</span>
+      <span class="badge azure">T1204.002</span>
+      <span class="badge azure">T1036.005</span>
+      <span class="badge azure">T1571</span>
+    </div>
+    <div class="meta-row">
+      <span><time datetime="2026-12-05">5 Dec 2026</time></span>
+      <span>·</span>
+      <span>CyberDefenders</span>
+      <span>·</span>
+      <span>Easy</span>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="summary" data-toc="Summary">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Summary</h2>
+      <p>No single signal convicted the process. Its path, bitness, lifetime and the missing Chrome were each weak; a connection on a non-standard port one second after launch made the case.</p>
+    </div>
+    <div class="note-box">
+      <ul class="fact-list">
+        <li><strong>Source:</strong> <a href="https://cyberdefenders.org/blueteam-ctf-challenges/ramnit/">CyberDefenders – Ramnit</a>.</li>
+        <li><strong>Evidence:</strong> one memory dump: Windows 10 x64 build 19041, captured 2024-02-01 19:54:11 UTC, analysed with Volatility 3.</li>
+        <li><strong>Root cause:</strong> the user ran a fake <code>ChromeSetup.exe</code> from <code>C:\Users\alex\Downloads</code>.</li>
+        <li><strong>Impact:</strong> Ramnit (Kaspersky: Nimnul) running on the host; the family spreads through removable media and steals credentials.</li>
+        <li><strong>ATT&amp;CK:</strong> T1204.002 user execution, T1036.005 masquerading as a legitimate name, T1571 non-standard port; from Ramnit's documented behaviour, T1105, T1091 and T1555.003.</li>
+        <li><strong>Handling:</strong> Volatility only parses bytes; the carved binary was hashed, never run, and deleted after the lab.</li>
+      </ul>
+    </div>
+
+    <h3 class="sub-head" id="timeline">Timeline</h3>
+    <p class="table-note" style="margin-top:0;">UTC on 1 Feb 2024, then the VirusTotal record. Each flag links to the step that found it.</p>
+    <ol class="flag-timeline">
+      <li>
+        <time class="ft-time">19:48:50</time>
+        <span class="ft-role">Execution</span>
+        <p><strong>ChromeSetup.exe</strong> (PID 4628) starts from <code>C:\Users\alex\Downloads</code> under <code>explorer.exe</code>.</p>
+        <a class="flag-chip" href="#flag-1">Flag 1</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">19:48:51</time>
+        <span class="ft-role">C2</span>
+        <p>PID 4628 sends a SYN to <strong>58.64.204.181:5202</strong> (Hong Kong, AS17444). The handshake never completes.</p>
+        <a class="flag-chip" href="#flag-2">Flag 2</a>
+      </li>
+      <li>
+        <time class="ft-time">19:54:11</time>
+        <span class="ft-role">Capture</span>
+        <p>Memory is captured. The process is still running, and no <code>chrome.exe</code> exists anywhere.</p>
+        <span class="ft-flags"><a class="flag-chip" href="#flag-1">Flag 1</a><a class="flag-chip" href="#flag-3">Flag 3</a></span>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">3 Feb 2024</time>
+        <span class="ft-role">Intel</span>
+        <p>First VirusTotal submission of the carved image: 66/71, family Nimnul – Kaspersky's name for Ramnit. Its sandbox runs fetch files from <code>dnsnb8.net</code>.</p>
+        <a class="flag-chip" href="#flag-4">Flag 4</a>
+      </li>
+    </ol>
+
+    <h3 class="sub-head">Indicators</h3>
+    <div class="table-scroll" role="region" aria-label="Indicators of compromise" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Indicator</th><th>Type</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>C:\Users\alex\Downloads\ChromeSetup.exe</td><td>File path</td><td>Fake installer</td></tr>
+          <tr><td>SHA-1 280c9d36039f9432433893dee6126d72b9112ad2</td><td>Hash (memory carve)</td><td>Matched on VirusTotal</td></tr>
+          <tr><td>SHA-256 1ac890f5fa78c857de42a112983357b0892537b73223d7ec1e1f43f8fc6b7496</td><td>Hash (memory carve)</td><td>Matched on VirusTotal</td></tr>
+          <tr><td>58.64.204.181:5202</td><td>IP / port</td><td>C2, Hong Kong, AS17444</td></tr>
+          <tr><td>dnsnb8[.]net, ddos.dnsnb8[.]net</td><td>Domain</td><td>Download infrastructure from VirusTotal relations</td></tr>
+          <tr><td>http://ddos.dnsnb8[.]net:799/cj/k[1-5].rar</td><td>URL pattern</td><td>Payload downloads in sandbox runs</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="analysis" data-toc="Analysis">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Analysis</h2>
+      <p>I baselined the process tree, isolated what the user launched, checked who talked outbound, then carved and hashed the binary. Each step has its Volatility plugin, what it showed and the screenshot from my analysis.</p>
+    </div>
+    <div class="prose">
+      <article class="flag-step" id="flag-1">
+        <h3><span class="flag-chip">Flag 1</span> Baseline the tree, then isolate user processes</h3>
+        <pre class="code-block" tabindex="0"><code>vol -f memory.dmp windows.pstree &gt; pstree.txt
+vol -f memory.dmp windows.cmdline &gt; cmdline.txt</code></pre>
+        <p>The boot chain was intact: every <code>svchost.exe</code> had PPID 660 (<code>services.exe</code>) and lived in System32, and <code>lsass.exe</code> sat under <code>wininit.exe</code>. That left the children of <code>explorer.exe</code> (4568): OneDrive, SecurityHealthSystray and VMware tools – all normal – and <strong>ChromeSetup.exe</strong> (PID 4628) from Downloads, with no arguments.</p>
+        <p>A path alone proves nothing. The case built from weak signals: run from Downloads, 32-bit, <strong>still running 5 minutes later</strong> and <strong>no chrome.exe in memory</strong> – an installer that installed nothing. <code>pslist</code> shows <code>ChromeSetup.ex</code> because the kernel's name field holds only 15 bytes; <code>pstree</code> and <code>cmdline</code> give the full path, and both agree.</p>
+        <div class="evidence">
+          <img src="images/ramnit/01-pstree-chromesetup.jpg" alt="pstree output with the ChromeSetup.exe path highlighted" loading="lazy">
+          <p class="diagram-caption">pstree: ChromeSetup.exe under explorer.exe.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-2">
+        <h3><span class="flag-chip">Flag 2</span> Network activity: the decisive signal</h3>
+        <pre class="code-block" tabindex="0"><code>vol -f memory.dmp windows.netscan &gt; netscan.txt</code></pre>
+        <p><code>192.168.19.133:49682 → 58.64.204.181:5202</code>, owned by PID 4628, created at 19:48:51 – one second after the process started, before any plausible install work. Port 5202 is non-standard; a genuine Google installer talks HTTPS to Google. <code>SYN_SENT</code> means the handshake never completed, so the C2 was likely already offline.</p>
+        <p>A WHOIS lookup places 58.64.204.181 in <strong>Hong Kong</strong>, AS17444 (HKBN Enterprise Solutions), netblock NWT iDC Data Service.</p>
+        <div class="evidence">
+          <img src="images/ramnit/02-netscan-c2.jpg" alt="netscan output: 192.168.19.133 to 58.64.204.181 port 5202 from PID 4628" loading="lazy">
+          <p class="diagram-caption">netscan: the only outbound attempt from PID 4628.</p>
+        </div>
+        <div class="evidence">
+          <img src="images/ramnit/03-ip-geolocation.jpg" alt="WHOIS lookup: 58.64.204.181 in Hong Kong, AS17444" loading="lazy">
+          <p class="diagram-caption">The C2 address resolves to Hong Kong.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-3">
+        <h3><span class="flag-chip">Flag 3</span> Carving the binary from memory</h3>
+        <pre class="code-block" tabindex="0"><code>vol -f memory.dmp -o dump windows.dumpfiles --pid 4628
+shasum -a 1   dump/*ChromeSetup*
+shasum -a 256 dump/*ChromeSetup*</code></pre>
+        <p>Windows can keep 2 views of the same file. The <code>DataSectionObject</code> – the file cached as data – returned <em>Error dumping file</em>, only a partial copy. The <code>ImageSectionObject</code> – the file mapped as a running executable – dumped successfully, and its hash is the one that matched on VirusTotal.</p>
+        <p>A memory carve is not byte-identical to the file on disk. VirusTotal's names for this hash are almost all <code>ImageSectionObject.ChromeSetup.exe.img</code>: the match exists because other analysts submitted the same carve. In a real case I would pull the on-disk file through EDR.</p>
+        <div class="evidence">
+          <img src="images/ramnit/04-dumpfiles.jpg" alt="dumpfiles: DataSectionObject error, ImageSectionObject ChromeSetup.exe.img written" loading="lazy">
+          <p class="diagram-caption">dumpfiles for PID 4628.</p>
+        </div>
+        <div class="evidence">
+          <img src="images/ramnit/05-hashes.jpg" alt="shasum output for both carved copies" loading="lazy">
+          <p class="diagram-caption">SHA-1 and SHA-256 of both carves.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-4">
+        <h3><span class="flag-chip">Flag 4</span> Threat intel on the carved binary</h3>
+        <p><strong>66/71</strong> detections, popular label <code>virus.nimnul/vjadtre</code>. Nimnul is Kaspersky's name for <strong>Ramnit</strong>, which began as a file-infecting worm spread on removable media and became a banking and credential stealer; the tags <code>spreader</code> and <code>persistence</code> fit. It is a 980 KB PE32 GUI executable; the PE compile time, 2019-12-01, is attacker-controlled. First submission was 2024-02-03, 2 days after the capture.</p>
+        <p><strong>Relations:</strong> sandbox runs fetch <code>k1.rar</code> to <code>k5.rar</code> from <code>ddos.dnsnb8.net:799</code>, another non-standard port. The parent domain <code>dnsnb8.net</code> was registered at Dynadot on 2020-08-13.</p>
+        <div class="evidence">
+          <img src="images/ramnit/06-vt-detection.jpg" alt="VirusTotal: 66/71, label virus.nimnul/vjadtre, tags persistence and spreader" loading="lazy">
+          <p class="diagram-caption">VirusTotal detection.</p>
+        </div>
+        <div class="evidence">
+          <img src="images/ramnit/07-vt-details-history.jpg" alt="VirusTotal details: hashes, PE32 GUI, creation time 2019-12-01" loading="lazy">
+          <p class="diagram-caption">VirusTotal details and history.</p>
+        </div>
+        <div class="evidence">
+          <img src="images/ramnit/08-vt-relations-domains.jpg" alt="VirusTotal relations: contacted URLs on ddos.dnsnb8.net:799 and the domain dnsnb8.net at Dynadot" loading="lazy">
+          <p class="diagram-caption">Contacted URLs and domains.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="response" data-toc="Response and hardening">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Response and hardening</h2>
+      <p>Ramnit spreads, so contain the host and look beyond it before cleaning anything.</p>
+    </div>
+    <div class="prose">
+      <h3>Respond</h3>
+      <ol>
+        <li>Isolate the host, and check mapped drives and removable media.</li>
+        <li>Block 58.64.204.181 and <code>dnsnb8.net</code> at the firewall and DNS layer.</li>
+        <li>Pull the on-disk <code>ChromeSetup.exe</code> through Defender Live Response for a clean hash, and add it as a custom indicator.</li>
+        <li>Escalate with the timeline: launch 19:48:50 → C2 attempt 19:48:51 → capture 19:54:11.</li>
+      </ol>
+
+      <h3>Detect it in Microsoft Sentinel</h3>
+      <p>Hunting starting points written against the Defender XDR schema, not tuned rules, and not run against this lab:</p>
+      <p><strong>Known infrastructure</strong></p>
+      <pre class="code-block" tabindex="0"><code>DeviceNetworkEvents
+| where RemoteIP == "58.64.204.181" or RemoteUrl has "dnsnb8.net"
+| project Timestamp, DeviceName, InitiatingProcessFileName,
+          InitiatingProcessFolderPath, RemoteIP, RemotePort, RemoteUrl</code></pre>
+      <p><strong>Executables in Downloads talking on non-web ports – survives new infrastructure</strong></p>
+      <pre class="code-block" tabindex="0"><code>DeviceNetworkEvents
+| where InitiatingProcessFolderPath has @"\Downloads\"
+| where RemotePort !in (80, 443, 53)
+| where ActionType in ("ConnectionSuccess", "ConnectionAttempt")
+| summarize Ports = make_set(RemotePort), IPs = make_set(RemoteIP), FirstSeen = min(Timestamp)
+          by DeviceName, InitiatingProcessFileName, InitiatingProcessSHA1</code></pre>
+      <p><strong>A Chrome installer not signed by Google</strong></p>
+      <pre class="code-block" tabindex="0"><code>DeviceProcessEvents
+| where FileName =~ "ChromeSetup.exe"
+| join kind=leftouter (DeviceFileCertificateInfo | project SHA1, Signer, IsTrusted) on SHA1
+| where Signer !has "Google" or isempty(Signer) or IsTrusted == false
+| project Timestamp, DeviceName, FolderPath, SHA1, Signer, IsTrusted</code></pre>
+
+      <h3>Harden</h3>
+    </div>
+    <div class="table-scroll" role="region" aria-label="Hardening controls" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Control</th><th>How</th><th>Breaks the chain at</th></tr></thead>
+        <tbody>
+          <tr><td>Alert on unsigned look-alikes</td><td>The signer query above as a detection rule: a <code>ChromeSetup.exe</code> not signed by Google</td><td>Flag 1</td></tr>
+          <tr><td>Restrict egress</td><td>Allow only web and DNS ports outbound from workstations</td><td>Flag 2</td></tr>
+          <tr><td>Block known infrastructure</td><td>IP and domain indicators in Defender, firewall and DNS</td><td>Flags 2 and 4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="related-box" style="margin-top:28px;">
+      <p>Lab: <a href="https://cyberdefenders.org/blueteam-ctf-challenges/ramnit/">Ramnit on CyberDefenders</a>. More write-ups: <a href="../labs.html">all write-ups</a>.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><a href="../labs.html">← Back to all write-ups</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

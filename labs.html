@@ -42,8 +42,8 @@
     <p class="lede">Each write-up has 3 parts: what happened, with a timeline; how I found it, one step per flag; and how I would detect, respond and harden in a Microsoft environment.</p>
     <!-- build:lab-stats -->
     <div class="stat-row">
-      <div class="stat"><b>3</b><span>Write-ups published</span></div>
-      <div class="stat"><b>10</b><span>ATT&amp;CK techniques</span></div>
+      <div class="stat"><b>9</b><span>Write-ups published</span></div>
+      <div class="stat"><b>25</b><span>ATT&amp;CK techniques</span></div>
       <div class="stat"><b>SOC Tier 1</b><span>Current track</span></div>
     </div>
     <!-- /build:lab-stats -->
@@ -60,6 +60,54 @@
         </thead>
         <tbody>
         <!-- build:lab-rows -->
+        <tr>
+          <td class="lab-date"><time datetime="2026-12-05">5 Dec 2026</time></td>
+          <td><span class="lab-name">XXE Infiltration</span><span class="lab-sub">XXE on an upload form leaks database credentials; the attacker logs in to an exposed MySQL and leaves a web shell</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td>Network forensics</td>
+          <td class="mono">T1190<br>T1552.001<br>T1078<br>T1505.003</td>
+          <td>Wireshark</td>
+          <td class="nowrap"><a class="card-link" href="Labs/xxe-infiltration.html">Read<span class="sr-only"> the XXE Infiltration write-up</span> →</a></td>
+        </tr>
+        <tr>
+          <td class="lab-date"><time datetime="2026-12-05">5 Dec 2026</time></td>
+          <td><span class="lab-name">DanaBot</span><span class="lab-sub">A fake login page delivers an obfuscated JavaScript dropper that runs DanaBot through rundll32</span><span class="lab-src">CyberDefenders · medium</span></td>
+          <td>Network forensics</td>
+          <td class="mono">T1059.007<br>T1105<br>T1218.011<br>T1070.004</td>
+          <td>Wireshark, webcrack, VirusTotal</td>
+          <td class="nowrap"><a class="card-link" href="Labs/danabot.html">Read<span class="sr-only"> the DanaBot write-up</span> →</a></td>
+        </tr>
+        <tr>
+          <td class="lab-date"><time datetime="2026-12-05">5 Dec 2026</time></td>
+          <td><span class="lab-name">Ramnit</span><span class="lab-sub">Volatility 3 narrows 130 processes to a fake ChromeSetup.exe calling a C2 one second after launch</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td>Endpoint forensics</td>
+          <td class="mono">T1036.005<br>T1204.002<br>T1571</td>
+          <td>Volatility 3, VirusTotal</td>
+          <td class="nowrap"><a class="card-link" href="Labs/ramnit.html">Read<span class="sr-only"> the Ramnit write-up</span> →</a></td>
+        </tr>
+        <tr>
+          <td class="lab-date"><time datetime="2026-12-04">4 Dec 2026</time></td>
+          <td><span class="lab-name">IcedID</span><span class="lab-sub">An Excel 4.0 macro lure pulls IcedID from 5 redundant domains; the delivery pattern points to TA551</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td>Threat intel</td>
+          <td class="mono">T1105<br>T1204.002<br>T1036.008</td>
+          <td>VirusTotal</td>
+          <td class="nowrap"><a class="card-link" href="Labs/icedid.html">Read<span class="sr-only"> the IcedID write-up</span> →</a></td>
+        </tr>
+        <tr>
+          <td class="lab-date"><time datetime="2026-12-04">4 Dec 2026</time></td>
+          <td><span class="lab-name">Yellow RAT</span><span class="lab-sub">One hash identified as Yellow Cockatoo, then enriched with its host artefact and C2</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td>Threat intel</td>
+          <td class="mono">T1071.001<br>T1082</td>
+          <td>VirusTotal</td>
+          <td class="nowrap"><a class="card-link" href="Labs/yellow-rat.html">Read<span class="sr-only"> the Yellow RAT write-up</span> →</a></td>
+        </tr>
+        <tr>
+          <td class="lab-date"><time datetime="2026-12-04">4 Dec 2026</time></td>
+          <td><span class="lab-name">GrabThePhisher</span><span class="lab-sub">A PancakeSwap clone with a fake MetaMask page sends seed phrases to a Telegram bot</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td>Threat intel</td>
+          <td class="mono">T1056.003<br>T1566<br>T1567</td>
+          <td>VS Code</td>
+          <td class="nowrap"><a class="card-link" href="Labs/grabthephisher.html">Read<span class="sr-only"> the GrabThePhisher write-up</span> →</a></td>
+        </tr>
         <tr>
           <td class="lab-date"><time datetime="2026-12-04">4 Dec 2026</time></td>
           <td><span class="lab-name">Tomcat Takeover</span><span class="lab-sub">Port scan, default Tomcat Manager login, WAR upload, reverse shell and cron persistence</span><span class="lab-src">CyberDefenders · easy</span></td>
@@ -99,11 +147,6 @@
         <span class="lab-date"><span class="status-pill in-progress"><span class="live-dot" aria-hidden="true"></span>In progress</span></span>
         <span class="lab-title">WebStrike – web shell upload and exfiltration</span>
         <span class="lab-tags"><span class="tag">Network forensics</span><span class="tag">CyberDefenders</span></span>
-      </div>
-      <div class="lab-row is-upcoming" data-status="queued">
-        <span class="lab-date"><span class="status-pill queued">Up next</span></span>
-        <span class="lab-title">Ramnit – memory forensics of a banking trojan</span>
-        <span class="lab-tags"><span class="tag">Endpoint forensics</span><span class="tag">CyberDefenders</span></span>
       </div>
     </div>
       <!-- /build:lab-upcoming -->

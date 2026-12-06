@@ -124,8 +124,8 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 1. 只发布已退役或平台允许公开 write-up 的 lab。
 2. 在 `data/labs.json` 的 `labs` 里加一项：`date`（ISO，如 `2026-12-01`）、`title`、`short`（首页列表用，“名称 – 主题”）、`subtitle`、`platform`、`difficulty`、`category`、`track`、`attack`（ATT&CK ID 列表，首个显示在首页）、`tools`（首个显示在首页）、`href`（`Labs/xxx.html`）。
 3. 复制 `Labs/poisonedcredentials.html` 为新页面：`<body class="write-up">`，保留空的 `<!-- build:nav --><!-- /build:nav -->`，改 `<title>`、description、hero（eyebrow “Write-up / 类别”、`h1.trim.trim-on-load`、导语、badge 行、meta 行）。正文只有三个 section，它是调查报告，不是技术博客：
-   - **Summary**（`#summary`）：一句结论、`fact-list` 要点（来源、证据、影响、ATT&CK）、`#timeline` 时间线（`FlagTimeline`，每行一个或几个 Flag 链接）、IOC 表。
-   - **Analysis**（`#analysis`）：开头一句原理，然后每个 Flag 一个 `article.flag-step#flag-N`：问题、一条过滤器、发现，末尾 “↑ Timeline”。截图放在对应的 Flag 里（`evidence`，图放 `Labs/images/<lab>/`，压成 JPEG）。
+   - **Summary**（`#summary`）：一句结论、`fact-list` 要点（来源、证据、影响、ATT&CK，需要时加一行 Handling：怎么安全地处理样本、哪些内容已打码）、`#timeline` 时间线（`FlagTimeline`，每行一个或几个 Flag 链接）、IOC 表。没有时间戳的 lab（威胁情报、钓鱼工具包）时间列写 “Stage 1…” 或 VirusTotal 上的日期，时间线上方的说明写清楚是哪一种；pcap 可以用帧号。
+   - **Analysis**（`#analysis`）：开头一句原理，然后每个 Flag 一个 `article.flag-step#flag-N`：问题、一条过滤器、发现，末尾 “↑ Timeline”。截图放在对应的 Flag 里（`evidence`，图放 `Labs/images/<lab>/`，压成 JPEG）。发布前逐张看截图：密码、token、平台题目里的答案提示（哪怕带星号）一律涂黑；第三方的样本下载链接裁掉。
    - **Response and hardening**（`#response`）：Respond 列表、一条 Sentinel 查询（注明未在本 lab 运行时照写）、Harden 表，最后一列写 “在第几个 Flag 打断攻击链”。
    保留平台原题链接。不再写 Background、Lessons learned、单独的 MITRE 表。
 4. 如果这篇原来在 `upcoming` 里，把它删掉。运行 `python3 build.py`：首页 “Latest write-ups”、Write-ups 页统计与表格一起更新。
@@ -193,6 +193,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 - 60 秒简报 Briefing（`briefing.css` / `briefing.js`）：六张固定结构、默认自动播放、深链与全屏；首页卡片新增 “60-sec briefing →”。
 - 拆分为多页（首页、Projects、Labs、Certifications、lab 笔记），`data/*.json` + `build.py` 生成共享导航与列表；新增组件 NavActive、NavCount、ButtonSmall、BadgeLink、CardGrid2、HeadRow、PageHero、FilterChip、LayerGroup、LabRow、StatRow、TableBox、CertRow、CodeBlock、Prose。
 - 首页改为“橱窗”：hero 讲行动与悬念、3 张方向简卡、About 两段加证明链接。Projects 改名 Architecture，按三条方向（IAM / Cloud and AI / Blue team / SOC）做侧栏切换，新增方向色 token；Labs 改名 Write-ups，加 “On the bench”。去掉导航计数、筛选胶囊、分层分组与首页两列网格（NavCount、FilterChip、LayerGroup、CardGrid2）；新增 SimpleCard、CardGrid3、Tracks、SectionRail、Breathe / LiveDot、UpcomingLabRow、FlagTimeline。项目页删去 Overview 与 “What this project demonstrates”，加侧边章节导航；write-up 改为 Summary / Analysis / Response 三段式。
+- 新增 6 篇 write-up（XXE Infiltration、DanaBot、Ramnit、IcedID、Yellow RAT、GrabThePhisher），类别加入 Endpoint forensics 与 Threat intel；补充无时间戳 lab 的时间线写法与截图打码规则。
 
 
 ## Token 参考
