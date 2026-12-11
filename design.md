@@ -167,8 +167,8 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 和上面的 60 秒项目简报不是一回事：这里是独立页面，分析一段时间内的真实事件，并对照 ATT&CK、合规框架和我自己的 write-up。
 
 - **快照：** 每篇有一个截止日期（eyebrow “Briefing / Threat landscape”，日期行 “Snapshot as of 11 Dec 2026”），发布后不再更新，也没有 “last updated” 或更新记录；之后的进展写成新的 follow-up 简报。
-- **原文照录：** 正文从 Markdown 原稿逐字转换，标点也不改。所以简报正文里可以出现 em dash（—），这是“标点”规则的唯一例外，只适用于简报正文。
-- **结构：** 套用 write-up 页面（`body.write-up`、`toc.js` 侧边目录）：每个 `##` 一个 `section[data-toc]`，正文放 `.prose`，引用块转为 `.note-box`，表格放进 `.table-scroll` + `.stack-table`。站内链接写相对路径。
+- **每句话都有着落：** 只写能在面试里讲清楚的内容。事实要有出处，判断写成我自己的看法；未经核实的说法（如攻击者在论坛上的叫卖）不写。Sources 只列正文引用过的链接，正文引用的外部链接也都要列进 Sources。没做过、也没计划做的实验不提，写清楚不在范围内即可。
+- **结构：** 套用 write-up 页面（`body.write-up`、`toc.js` 侧边目录）：页头是 eyebrow + 短 h1（手机上不超过 3 行）+ `.lede` 副标题 + badge + 日期行；每个 `##` 一个 `section[data-toc]`，正文放 `.prose`，有表格时放进 `.table-scroll` + `.stack-table`。Sources 里的裸 URL 写成 `a.source-url`（可断行，不撑宽页面）。站内链接写相对路径。
 - **入口：** 暂不加导航项。首页 `#briefing` 放最新一篇的单卡（`project-card simple-card`，不带 `data-track`，所以 `--track` 取 azure）；相关 write-up 在页脚加一行 “Seen in the wild: …”。
 
 ## 图像与图表
@@ -192,7 +192,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 
 ## 补充项（本次完善）
 
-- 新增 `Briefings/` 威胁态势简报页、首页 “Latest briefing” 卡片（`.project-card:not([data-track])` 用 azure）和 6 篇 write-up 的页脚反链。
+- 新增 `Briefings/` 威胁态势简报页、首页 “Latest briefing” 卡片（`.project-card:not([data-track])` 用 azure）和 5 篇被引用 write-up 的页脚反链；`.source-url` 让长链接断行。
 - 新增 dark 主题，以及 `on-azure` 前景色 token。
 - 把源站硬编码的颜色提升为 token：`azure-line`、`verified-line`、`warn`、`warn-tint`、`warn-line`、`warn-ink`、`warn-ink-strong`。
 - 把项目页内联样式（`kpi`、`note-box`、`evidence`）收进组件。
