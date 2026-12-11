@@ -258,6 +258,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 - Write-ups 页表格下加 Tools 手风琴（ToolAccordion，数据在 `data/tools.json`）：每个工具一张卡，展开是 命令 / 用途 / 用在哪 三列；每行可直链（`#tool-<tool>-<row>`），Used in 链接落到 write-up 里那一步（`#use-<tool>-<row>`，UseAnchor），`build.py` 检查每个锚点都存在。Ramnit 补上 `windows.info` 与 `ls dump | grep -i chrome`。
 - 所有截图由 `build.py` 写上实际宽高，页面内跳转（Flag、Used in 链接）不再因截图加载而偏移。
 - 新增 3 篇 write-up（Reveal、AWS Raid、3CX Supply Chain），类别加入 Cloud forensics（`cat-cloud`）；Tools 加 Splunk 卡，Volatility 3、VirusTotal、Command line 补上这 3 篇的命令。
+- 新增 write-up PhishStrike（Threat intel，Medium，track 为 SOC Tier 2）；Tools 新增 PhishTool、URLhaus、ANY.RUN、CyberChef 四张卡，VirusTotal 与 KQL 各加一行。截图里的真实寄件邮箱和 Telegram bot token 已打码。
 
 
 ## Token 参考

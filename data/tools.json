@@ -55,7 +55,8 @@
         {"slug": "behavior-files-dropped", "cmd": "Behavior → files written / dropped", "purpose": "Find which DLLs an installer drops, then open each DLL's own page", "used_in": ["3cx-supply-chain"]},
         {"slug": "behavior-attack-mbc", "cmd": "Behavior → MITRE ATT&CK + Malware Behavior Catalog", "purpose": "ATT&CK for *what* (T1574.002, T1497); MBC for *how* (RC4 KSA/PRGA, VM checks)", "used_in": ["3cx-supply-chain"]},
         {"slug": "threat-categories-votes", "cmd": "Threat categories as votes", "purpose": "Category common to all samples = answer; minority labels (pua) are hedges", "used_in": ["3cx-supply-chain"]},
-        {"slug": "search-ip-community", "cmd": "Search an **IP** → Community", "purpose": "No sample to hash (payload loaded remotely) → attribute via infrastructure; label as indirect", "used_in": ["reveal"]}
+        {"slug": "search-ip-community", "cmd": "Search an **IP** → Community", "purpose": "No sample to hash (payload loaded remotely) → attribute via infrastructure; label as indirect", "used_in": ["reveal"]},
+        {"slug": "relations-contacted-urls", "cmd": "Relations → Contacted URLs", "purpose": "What a sample fetched: next-stage URLs hiding behind image extensions", "used_in": ["phishstrike"]}
       ]
     },
     {
@@ -94,6 +95,47 @@
       ]
     },
     {
+      "key": "phishtool",
+      "name": "PhishTool",
+      "tagline": "Email header and URL triage",
+      "count": "labs",
+      "rows": [
+        {"slug": "source-search", "cmd": "Source → search `softfail`", "purpose": "Read the raw `Authentication-Results` line when the summary verdict doesn't match the question", "used_in": ["phishstrike"]},
+        {"slug": "details-return-path", "cmd": "Details → Return-Path", "purpose": "Envelope sender vs signing domain: a real mailbox or a spoof", "used_in": ["phishstrike"]},
+        {"slug": "urls-tab", "cmd": "URLs tab", "purpose": "Every link in the body, and where it was found (link, text)", "used_in": ["phishstrike"]}
+      ]
+    },
+    {
+      "key": "urlhaus",
+      "name": "URLhaus",
+      "tagline": "Malware URL database",
+      "count": "labs",
+      "rows": [
+        {"slug": "search-host", "cmd": "Browse → search the **host or IP**, not `http://…`", "purpose": "The web search finds nothing when the scheme is included; the IP also lists sibling URLs", "used_in": ["phishstrike"]},
+        {"slug": "payload-delivery", "cmd": "URL page → Payload delivery", "purpose": "Every file the URL served, by date, with SHA-256 and family", "used_in": ["phishstrike"]}
+      ]
+    },
+    {
+      "key": "anyrun",
+      "name": "ANY.RUN",
+      "tagline": "Public sandbox reports (read only, no submissions)",
+      "count": "labs",
+      "rows": [
+        {"slug": "http-requests", "cmd": "HTTP Requests tab", "purpose": "What each process downloaded, with timeshift and size", "used_in": ["phishstrike"]},
+        {"slug": "behavior-activities", "cmd": "Process → Behavior activities", "purpose": "Registry writes (Run keys) and dropped files with their hashes", "used_in": ["phishstrike"]},
+        {"slug": "dns-requests", "cmd": "DNS Requests tab", "purpose": "Domains resolved late in the run: the C2 after the sleep", "used_in": ["phishstrike"]}
+      ]
+    },
+    {
+      "key": "cyberchef",
+      "name": "CyberChef",
+      "tagline": "Decoding",
+      "count": "labs",
+      "rows": [
+        {"slug": "from-base64-utf16", "cmd": "From Base64 → Decode text (UTF-16LE)", "purpose": "Read a PowerShell `-enc` command; nulls between letters mean UTF-16LE", "used_in": ["phishstrike"]}
+      ]
+    },
+    {
       "key": "kql",
       "name": "KQL",
       "tagline": "Microsoft Defender XDR / Sentinel",
@@ -106,7 +148,8 @@
         {"slug": "downloads-non-web-ports", "cmd": "`DeviceNetworkEvents` — process in `\\Downloads\\` on non-web ports", "purpose": "Behavioural C2 hunt that survives IOC rotation", "used_in": ["ramnit"]},
         {"slug": "wscript-rundll32-temp", "cmd": "`DeviceProcessEvents` — `wscript.exe` → `rundll32.exe` with `\\Temp\\`", "purpose": "Script host launching a downloaded DLL", "used_in": ["danabot"]},
         {"slug": "mysql-public", "cmd": "`DeviceNetworkEvents` — `LocalPort == 3306`, `RemoteIPType == \"Public\"`", "purpose": "Database exposed to the internet", "used_in": ["xxe-infiltration"]},
-        {"slug": "php-web-root", "cmd": "`DeviceFileEvents` — new `.php` under `/var/www/`", "purpose": "Web-shell drop", "used_in": ["xxe-infiltration"]}
+        {"slug": "php-web-root", "cmd": "`DeviceFileEvents` — new `.php` under `/var/www/`", "purpose": "Web-shell drop", "used_in": ["xxe-infiltration"]},
+        {"slug": "run-key-appdata-roaming", "cmd": "`DeviceRegistryEvents` — `\\CurrentVersion\\Run` value pointing into `\\AppData\\Roaming\\`", "purpose": "Persistence hunt", "used_in": ["phishstrike"]}
       ]
     }
   ]

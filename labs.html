@@ -42,9 +42,9 @@
     <p class="lede">Each write-up has 3 parts: what happened, with a timeline; how I found it, one step per flag; and how I would detect, respond and harden in a Microsoft environment.</p>
     <!-- build:lab-stats -->
     <div class="stat-row">
-      <div class="stat"><b>12</b><span>Write-ups published</span></div>
-      <div class="stat"><b>35</b><span>ATT&amp;CK techniques</span></div>
-      <div class="stat"><b>SOC Tier 1</b><span>Current track</span></div>
+      <div class="stat"><b>13</b><span>Write-ups published</span></div>
+      <div class="stat"><b>40</b><span>ATT&amp;CK techniques</span></div>
+      <div class="stat"><b>SOC Tier 2</b><span>Current track</span></div>
     </div>
     <!-- /build:lab-stats -->
   </div>
@@ -54,10 +54,10 @@
   <div class="wrap">
     <!-- build:lab-filters -->
     <div class="lab-filters" role="group" aria-label="Filter write-ups by category" hidden>
-      <button class="filter-chip" type="button" data-cat="all" aria-pressed="true">All <span class="count">12</span></button>
+      <button class="filter-chip" type="button" data-cat="all" aria-pressed="true">All <span class="count">13</span></button>
       <button class="filter-chip" type="button" data-cat="network" aria-pressed="false">Network forensics <span class="count">5</span></button>
       <button class="filter-chip" type="button" data-cat="endpoint" aria-pressed="false">Endpoint forensics <span class="count">2</span></button>
-      <button class="filter-chip" type="button" data-cat="intel" aria-pressed="false">Threat intel <span class="count">4</span></button>
+      <button class="filter-chip" type="button" data-cat="intel" aria-pressed="false">Threat intel <span class="count">5</span></button>
       <button class="filter-chip" type="button" data-cat="cloud" aria-pressed="false">Cloud forensics <span class="count">1</span></button>
       <span class="filter-status" role="status" aria-live="polite"></span>
     </div>
@@ -118,6 +118,13 @@
           <td class="mono">T1036.005<br>T1204.002<br>T1571</td>
           <td>Volatility 3, VirusTotal</td>
           <td class="nowrap"><a class="card-link" href="Labs/ramnit.html">Read<span class="sr-only"> the Ramnit write-up</span> →</a></td>
+        </tr>
+        <tr data-cat="intel">
+          <td><span class="lab-name">PhishStrike</span><span class="lab-sub">A receipt email links to a loader server; URLhaus splits it into a coin miner, BitRAT and AsyncRAT, and sandboxes show a Run key, a 50-second sleep and a Telegram bot</span><span class="lab-src">CyberDefenders · medium</span></td>
+          <td><span class="cat-label">Threat intel</span></td>
+          <td class="mono">T1566.002<br>T1547.001<br>T1497.003<br>T1102.002<br>T1496</td>
+          <td>PhishTool, URLhaus, ANY.RUN, CyberChef, VirusTotal</td>
+          <td class="nowrap"><a class="card-link" href="Labs/phishstrike.html">Read<span class="sr-only"> the PhishStrike write-up</span> →</a></td>
         </tr>
         <tr data-cat="intel">
           <td><span class="lab-name">3CX Supply Chain</span><span class="lab-sub">The vendor&#x27;s own signed installer drops two trojanised DLLs that the real app side-loads; the family label pivots to Lazarus Group</span><span class="lab-src">CyberDefenders · easy</span></td>
@@ -319,7 +326,7 @@
         <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-virustotal-body">
           <span class="tool-name">VirusTotal</span>
           <span class="tool-tagline">Threat intelligence (hash search only, never upload)</span>
-          <span class="tool-count">Used in 6 labs</span>
+          <span class="tool-count">Used in 7 labs</span>
           <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button></h3>
         <div class="tool-body" id="tool-virustotal-body">
@@ -375,6 +382,11 @@
                 <td class="tool-cmd">Search an <strong>IP</strong> → Community</td>
                 <td>No sample to hash (payload loaded remotely) → attribute via infrastructure; label as indirect</td>
                 <td class="tool-used"><a href="Labs/reveal.html#use-virustotal-search-ip-community">Reveal</a></td>
+              </tr>
+              <tr id="tool-virustotal-relations-contacted-urls">
+                <td class="tool-cmd">Relations → Contacted URLs</td>
+                <td>What a sample fetched: next-stage URLs hiding behind image extensions</td>
+                <td class="tool-used"><a href="Labs/phishstrike.html#use-virustotal-relations-contacted-urls">PhishStrike</a></td>
               </tr>
             </tbody>
           </table>
@@ -480,11 +492,116 @@
           </table>
         </div>
       </div>
+      <div class="tool-card" id="tool-phishtool">
+        <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-phishtool-body">
+          <span class="tool-name">PhishTool</span>
+          <span class="tool-tagline">Email header and URL triage</span>
+          <span class="tool-count">Used in 1 lab</span>
+          <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button></h3>
+        <div class="tool-body" id="tool-phishtool-body">
+          <table class="metrics-table tool-table">
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <tbody>
+              <tr id="tool-phishtool-source-search">
+                <td class="tool-cmd">Source → search <code>softfail</code></td>
+                <td>Read the raw <code>Authentication-Results</code> line when the summary verdict doesn&#x27;t match the question</td>
+                <td class="tool-used"><a href="Labs/phishstrike.html#use-phishtool-source-search">PhishStrike</a></td>
+              </tr>
+              <tr id="tool-phishtool-details-return-path">
+                <td class="tool-cmd">Details → Return-Path</td>
+                <td>Envelope sender vs signing domain: a real mailbox or a spoof</td>
+                <td class="tool-used"><a href="Labs/phishstrike.html#use-phishtool-details-return-path">PhishStrike</a></td>
+              </tr>
+              <tr id="tool-phishtool-urls-tab">
+                <td class="tool-cmd">URLs tab</td>
+                <td>Every link in the body, and where it was found (link, text)</td>
+                <td class="tool-used"><a href="Labs/phishstrike.html#use-phishtool-urls-tab">PhishStrike</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tool-card" id="tool-urlhaus">
+        <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-urlhaus-body">
+          <span class="tool-name">URLhaus</span>
+          <span class="tool-tagline">Malware URL database</span>
+          <span class="tool-count">Used in 1 lab</span>
+          <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button></h3>
+        <div class="tool-body" id="tool-urlhaus-body">
+          <table class="metrics-table tool-table">
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <tbody>
+              <tr id="tool-urlhaus-search-host">
+                <td class="tool-cmd">Browse → search the <strong>host or IP</strong>, not <code>http://…</code></td>
+                <td>The web search finds nothing when the scheme is included; the IP also lists sibling URLs</td>
+                <td class="tool-used"><a href="Labs/phishstrike.html#use-urlhaus-search-host">PhishStrike</a></td>
+              </tr>
+              <tr id="tool-urlhaus-payload-delivery">
+                <td class="tool-cmd">URL page → Payload delivery</td>
+                <td>Every file the URL served, by date, with SHA-256 and family</td>
+                <td class="tool-used"><a href="Labs/phishstrike.html#use-urlhaus-payload-delivery">PhishStrike</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tool-card" id="tool-anyrun">
+        <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-anyrun-body">
+          <span class="tool-name">ANY.RUN</span>
+          <span class="tool-tagline">Public sandbox reports (read only, no submissions)</span>
+          <span class="tool-count">Used in 1 lab</span>
+          <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button></h3>
+        <div class="tool-body" id="tool-anyrun-body">
+          <table class="metrics-table tool-table">
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <tbody>
+              <tr id="tool-anyrun-http-requests">
+                <td class="tool-cmd">HTTP Requests tab</td>
+                <td>What each process downloaded, with timeshift and size</td>
+                <td class="tool-used"><a href="Labs/phishstrike.html#use-anyrun-http-requests">PhishStrike</a></td>
+              </tr>
+              <tr id="tool-anyrun-behavior-activities">
+                <td class="tool-cmd">Process → Behavior activities</td>
+                <td>Registry writes (Run keys) and dropped files with their hashes</td>
+                <td class="tool-used"><a href="Labs/phishstrike.html#use-anyrun-behavior-activities">PhishStrike</a></td>
+              </tr>
+              <tr id="tool-anyrun-dns-requests">
+                <td class="tool-cmd">DNS Requests tab</td>
+                <td>Domains resolved late in the run: the C2 after the sleep</td>
+                <td class="tool-used"><a href="Labs/phishstrike.html#use-anyrun-dns-requests">PhishStrike</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tool-card" id="tool-cyberchef">
+        <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-cyberchef-body">
+          <span class="tool-name">CyberChef</span>
+          <span class="tool-tagline">Decoding</span>
+          <span class="tool-count">Used in 1 lab</span>
+          <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button></h3>
+        <div class="tool-body" id="tool-cyberchef-body">
+          <table class="metrics-table tool-table">
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <tbody>
+              <tr id="tool-cyberchef-from-base64-utf16">
+                <td class="tool-cmd">From Base64 → Decode text (UTF-16LE)</td>
+                <td>Read a PowerShell <code>-enc</code> command; nulls between letters mean UTF-16LE</td>
+                <td class="tool-used"><a href="Labs/phishstrike.html#use-cyberchef-from-base64-utf16">PhishStrike</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
       <div class="tool-card" id="tool-kql">
         <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-kql-body">
           <span class="tool-name">KQL</span>
           <span class="tool-tagline">Microsoft Defender XDR / Sentinel<span class="tool-note">Untested – to be validated in the M365 BEC lab</span></span>
-          <span class="tool-count">Written for 5 labs</span>
+          <span class="tool-count">Written for 6 labs</span>
           <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button></h3>
         <div class="tool-body" id="tool-kql-body">
@@ -520,6 +637,11 @@
                 <td class="tool-cmd"><code>DeviceFileEvents</code> — new <code>.php</code> under <code>/var/www/</code></td>
                 <td>Web-shell drop</td>
                 <td class="tool-used"><a href="Labs/xxe-infiltration.html#use-kql-php-web-root">XXE Infiltration</a></td>
+              </tr>
+              <tr id="tool-kql-run-key-appdata-roaming">
+                <td class="tool-cmd"><code>DeviceRegistryEvents</code> — <code>\CurrentVersion\Run</code> value pointing into <code>\AppData\Roaming\</code></td>
+                <td>Persistence hunt</td>
+                <td class="tool-used"><a href="Labs/phishstrike.html#use-kql-run-key-appdata-roaming">PhishStrike</a></td>
               </tr>
             </tbody>
           </table>

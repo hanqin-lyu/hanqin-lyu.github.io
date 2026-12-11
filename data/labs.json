@@ -8,6 +8,19 @@
   ],
   "labs": [
     {
+      "date": "2026-12-11",
+      "title": "PhishStrike",
+      "short": "PhishStrike – one receipt link, three payloads",
+      "subtitle": "A receipt email links to a loader server; URLhaus splits it into a coin miner, BitRAT and AsyncRAT, and sandboxes show a Run key, a 50-second sleep and a Telegram bot",
+      "platform": "CyberDefenders",
+      "difficulty": "medium",
+      "category": "Threat intel",
+      "track": "SOC Tier 2",
+      "attack": ["T1566.002", "T1547.001", "T1497.003", "T1102.002", "T1496"],
+      "tools": ["PhishTool", "URLhaus", "ANY.RUN", "CyberChef", "VirusTotal"],
+      "href": "Labs/phishstrike.html"
+    },
+    {
       "date": "2026-12-06",
       "title": "3CX Supply Chain",
       "short": "3CX Supply Chain – a signed installer with side-loaded DLLs",
