@@ -135,6 +135,38 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 5. 运行 `python3 build.py`：首页 “Latest write-ups”、Write-ups 页统计、表格与 Tools 一起更新；有 Used-in 链接找不到锚点时直接报错。
 6. 运行 `python3 build.py --check`，应输出 “All pages up to date.”。
 
+### 如何添加或更新一个 Architecture 项目
+
+项目页的事实只来自项目自己的 repo（README、plan、`docs/`、证据文件）；repo 里找不到出处的数字和说法不写。
+
+**规划阶段（还没做完）**
+1. 在 `data/projects.json` 的 `projects` 里加一项：`layer`（`layers` 里的编号）、`track`（`iam` / `cloud` / `soc`）、`status` 写 `PLANNED`、`planned: true`、`featured: false`、`briefing: false`、`title`（句首大写）、`teaser`（首页简卡用，一句）、`summary`（Architecture 卡片用，一两句）、`tags`（3–4 个官方产品名）。还没有设计页时不写 `href`，生成一张不可点击的卡片。
+2. 有了设计页再加 `href`。设计页放 `Projects/<Kebab-Case-Name>.html`（新文件名不带空格），hero：eyebrow “Planned project / <方向长名>”、`draft-tag`（“Draft scope · Mon YYYY”）、`h1.trim.trim-on-load` 与 `title` 一致、一段导语讲要回答的问题、`badge-row`、`meta-row`（“Planning · GitHub repository”）。正文按“问题 → 怎么做 → 设计取舍”组织，至少有 **Design decisions**；只写计划里已经定下的东西。
+3. 卡片按钮自动显示 “Read the design →”。
+
+**完成阶段**
+1. 改 `data/projects.json` 这一项：`status` 换成一个说明“对安全做了什么”的大写词（`GOVERNED`、`ENFORCED`、`AUTOMATED`、`INVESTIGATED`…），`planned: false`，`briefing: true`，确认 `href`。`featured` 每条方向只留一个已完成项目（首页 “What happened” 3 张卡，一条方向一张）；新项目要上首页，就把同方向旧项目的 `featured` 改成 `false`。
+2. 页面 hero：eyebrow “Project / <主题>”、`h1` 与 `title` 一致、一句导语讲系统做什么、`badge-row` 放技术栈、`meta-row` 写 “<对应认证> aligned · Updated Mon YYYY · GitHub repository”。每次实质更新都改 “Updated”。
+3. hero 之后是 `#briefing` 60 秒简报（六张固定结构，见下一节），然后是技术正文。每个 `##` 一个 `section.section`，带 `id` 和 `data-toc`（`toc.js` 生成侧边目录）。正文按项目类型二选一：
+   - **搭建类**（身份、guardrail、闭环 SOC）：`Module N: <名字> – <这块证明了什么>` 若干节，接 **Questions and answers**、**Known gaps**。
+   - **响应类**（入侵响应、BEC）：**The intrusion**（或 The incident）、**Detections**、**Investigation**、**Response and prevention**、**Ticket and report**、**Design decisions**、**Known gaps**。
+   两类都必须有 **Known gaps**：写清没做到什么、为什么，不删没过的结果。
+4. 架构和流程图用 Mermaid（`diagram-block`）；截图放进对应模块的 `evidence`，图放 `Projects/images/<项目>/`，压成 JPEG、长边 ≤ 1600px。
+5. 运行 `python3 build.py`，再按“发布前检查”走一遍。
+
+### 发布前检查（所有页面）
+
+1. **打码**：租户 ID、订阅 ID、对象 ID、公网 IP、真实邮箱和用户名，在正文、代码块和每一张截图里都遮掉；实验里虚构的公司名、人名和域名可以照常显示。write-up 另按上面的截图规则处理题目答案提示和样本链接。
+2. **出处**：每个数字、时间、名词都能在项目 repo、lab 原文或简报原稿里找到。
+3. **文案**：对照“内容基础”：澳洲英语、sentence case（冒号后小写，简报正文也一样）、两侧带空格的 en dash、不以数字开头、不用牛津逗号、不用 emoji。
+4. **生成**：`python3 build.py` 后 `python3 build.py --check` 输出 “All pages up to date.”。GitHub Action `.github/workflows/build-check.yml` 在每个 PR 和推送到 `main` 时再跑一次 `--check`，漏跑 build 时会显示失败。
+5. **预览**：用 `.claude/launch.json` 的 `site` 配置起本地服务（127.0.0.1:8765，不缓存），看新页面的亮色和暗色主题、手机宽度、侧边目录、页面内跳转和站内链接。
+6. **提交**：一篇内容一次提交，提交信息写 “<区域>: <做了什么>”，例如 “Write-ups: add Reveal…”、“Briefings: …”。
+
+### 更新简历
+
+简历 PDF 放在根目录，文件名固定为 `Hanqin_Lyu_Cloud_Security_Engineer_Resume.pdf`（`build.py` 里的 `RESUME`，所有 “Download resume (PDF)” 链接都指向它）。换新版时直接覆盖同名文件，不改名；文件名要改就同时改 `RESUME` 并运行 `build.py`。
+
 ## Briefing（60 秒简报）
 
 给 HR、非技术 Hiring Manager 看的可翻页简报，放在每个已完成项目页的 hero 之后、技术正文之前（`<section id="briefing">`，标题 “60-second briefing”）。原来的 Overview 和 “What this project demonstrates” 与简报重复，已删除。技术长文照旧在下面，两类读者各取所需。代码在根目录 `briefing.css` / `briefing.js`，零依赖，样式全部走 tokens。
@@ -170,6 +202,16 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 - **每句话都有着落：** 只写能在面试里讲清楚的内容。事实要有出处，判断写成我自己的看法；未经核实的说法（如攻击者在论坛上的叫卖）不写。Sources 只列正文引用过的链接，正文引用的外部链接也都要列进 Sources。没做过、也没计划做的实验不提，写清楚不在范围内即可。
 - **结构：** 套用 write-up 页面（`body.write-up`、`toc.js` 侧边目录）：页头是 eyebrow + 短 h1（手机上不超过 3 行）+ `.lede` 副标题 + badge + 日期行；每个 `##` 一个 `section[data-toc]`，正文放 `.prose`，有表格时放进 `.table-scroll` + `.stack-table`。Sources 里的裸 URL 写成 `a.source-url`（可断行，不撑宽页面）。站内链接写相对路径。
 - **入口：** 暂不加导航项。首页 `#briefing` 放最新一篇的单卡（`project-card simple-card`，不带 `data-track`，所以 `--track` 取 azure）；相关 write-up 在页脚加一行 “Seen in the wild: …”。
+
+### 如何发布一篇简报
+
+- **节奏**：每两周一篇。有大事就写近期事件，没有就回顾一起较早的事件。
+- **原稿**：先写 Markdown 原稿，存为 `Briefings/src/<同名>.md`，和页面放在同一次提交里，“原文照录”才有据可查。
+1. 新页面 `Briefings/<主题>-<年份>.html`（kebab-case），复制最近一篇简报。hero：eyebrow “Briefing / Threat landscape”、`h1`、一句导语、`badge-row` 放对照的框架（ATT&CK、合规框架）、`meta-row` 写 `<time datetime="YYYY-MM-DD">Snapshot as of D Mon YYYY</time>`。
+2. 正文按原稿逐字转换（结构规则见上）。最后两节固定为 **What I haven't covered yet**（没覆盖的事件和原因）和 **Sources**（每条来源带链接和日期）。
+3. 首页 `index.html` 的 `#briefing` 卡片**手动**换成新的一篇（不在 `build.py` 管理范围内）：`href`、`h3` 标题、一行 “<导语> · snapshot as of D Mon YYYY”。
+4. 和简报里的模式相关的 write-up，页脚 “← Back to all write-ups” 下面加或替换 “Seen in the wild: <简报链接> (briefing)” 这一行；旧简报的反链换成新的，同一篇 write-up 页脚只留一行。
+5. 运行 `python3 build.py`，再按“发布前检查”走一遍。
 
 ## 图像与图表
 
