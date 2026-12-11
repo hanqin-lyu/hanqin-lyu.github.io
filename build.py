@@ -497,7 +497,7 @@ def asset_version(name):
 
 
 def pages():
-    for pattern in ("*.html", "Projects/*.html", "Labs/*.html"):
+    for pattern in ("*.html", "Projects/*.html", "Labs/*.html", "Briefings/*.html"):
         yield from sorted(ROOT.glob(pattern))
 
 

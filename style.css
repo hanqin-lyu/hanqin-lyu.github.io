@@ -482,6 +482,8 @@ a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decor
   font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--track);
 }
 .card-track::before { content: ""; width: 7px; height: 7px; border-radius: var(--radius-round); background: var(--track); }
+/* A card outside the three tracks (the homepage briefing card) uses azure. */
+.project-card:not([data-track]) { --track: var(--azure); }
 .project-card[data-track]:hover, .project-card[data-track]:focus-visible { border-color: var(--track); }
 .project-card[data-track] .trim::before, .project-card[data-track] .trim::after { background: var(--track); }
 
@@ -620,6 +622,7 @@ a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decor
 .prose ol, .prose ul { padding-left: var(--space-20); }
 .prose li + li { margin-top: var(--space-8); }
 .prose strong { color: var(--ink); }
+.source-url { overflow-wrap: anywhere; } /* long bare URLs in a briefing's source list */
 .write-up code, .tool-table code { font-family: var(--font-mono); font-size: 0.88em; padding: 1px 5px; border-radius: 4px; background: var(--surface); border: var(--border-hairline) solid var(--line); color: var(--ink); overflow-wrap: anywhere; }
 .code-block {
   margin: var(--space-12) 0 var(--space-16); padding: var(--space-14) var(--space-18);

@@ -109,14 +109,16 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 
 | 页面 | 内容 | 增长方式 |
 |---|---|---|
-| `index.html` | hero（行动 + 悬念）、“What happened” 3 张简卡（每条方向一张，3 列）、最新 3 篇 write-up、About（两段 + 两个证明链接） | 固定：只显示 `featured` 项目与最新 3 篇 write-up |
+| `index.html` | hero（行动 + 悬念）、“What happened” 3 张简卡（每条方向一张，3 列）、最新 3 篇 write-up、“Latest briefing” 单卡（`#briefing`）、About（两段 + 两个证明链接） | 固定：只显示 `featured` 项目与最新 3 篇 write-up |
 | `projects.html`（Architecture） | 侧栏三条方向（IAM / Cloud and AI / Blue team / SOC），悬停或点击切换右侧面板 | 加项目 = 在对应方向加卡片 |
 | `labs.html`（Write-ups） | 3 个统计数字 + 类别筛选标签 + write-up 表格（按类别分组，组内最新在前；不显示日期）+ Tools 手风琴 | 加 write-up = 加一行；它用到的命令加进 `data/tools.json` |
 | `certifications.html` | 按组列出全部认证，状态、签发方、日期、Verify 链接 | 加认证 = 加一行 |
 | `Projects/*.html`、`Labs/*.html` | 详情页与 lab 笔记 | 每篇一页 |
+| `Briefings/*.html` | 威胁态势简报（暂无导航项；入口是首页卡片和相关 write-up 页脚） | 每篇一页，见“威胁态势简报” |
 
 - **数据：** `data/projects.json`、`data/labs.json`、`data/tools.json`、`data/certifications.json`。未知值写字面量 `"TODO"`，页面上显示为 “date TODO” 等可见占位；没有 URL 时不出 “Verify →”，不留死链。
 - **生成：** 根目录 `build.py`（仅标准库）只替换页面里 `<!-- build:名字 -->…<!-- /build:名字 -->` 之间的区域，其余仍是手写 HTML。区域：`nav`（每页）、`featured`、`latest-labs`、`project-total`（首页）、`project-tracks`、`project-split`（Architecture）、`lab-stats`、`lab-filters`、`lab-rows`、`lab-tools`（Write-ups）、`cert-groups`（Certifications）。方向在 `data/projects.json` 的 `tracks` 里定义，每个项目用 `track` 字段归属；规划中且还没有设计页的项目不写 `href`，生成一张不可点击的卡片。`data/labs.json` 只列已发布的 write-up；`categories` 定义筛选顺序与颜色键，每篇的 `category` 必须在其中，否则 `build.py` 报错。生成后的 HTML 直接提交，GitHub Pages 没有构建步骤。`build.py` 同时给所有页面里本地 CSS / JS 的链接（`style.css`、`briefing.css`、`theme.js`、`site.js`、`toc.js`、`briefing.js`）加上 `?v=<文件内容 SHA-256 前 8 位>`：GitHub Pages 让浏览器把 CSS / JS 缓存 10 分钟，版本号一变浏览器就立刻取新文件，部署后不会出现“新 HTML 配旧样式”。所以改了这些文件也要运行一次 `python3 build.py`，否则 `--check` 会报页面过期。新增本地 CSS / JS 文件时把它加进 `build.py` 的 `ASSETS`。它还给每个本地 `<img>` 写上文件实际的 `width` / `height`（从 PNG / JPEG 文件头读取）：浏览器先留好位置，懒加载的截图不会在跳到 `#flag-N` / `#use-…` 之后把目标挤下去；CSS 仍用 `height: auto` 缩放。图片路径不存在时报错。
+- `build.py` 处理根目录、`Projects/`、`Labs/`、`Briefings/` 下的页面；新建页面目录时要加进 `pages()`。
 - `python3 build.py` 重写页面；`python3 build.py --check` 不改文件，有页面过期时退出码为 1。
 - **脚本：** `theme.js`（主题，每页）、`site.js`（trim 重播、卡片点击 trim、Architecture 方向切换、Write-ups 类别筛选与 Tools 手风琴；首页与列表页）、`briefing.js`（项目页简报）、`toc.js`（项目页与 write-up 的侧边章节导航）。
 
@@ -160,6 +162,15 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 
 **入口：** Architecture 页已完成项目的卡片里有 “60-sec briefing →”（`card-briefing`，`ink-soft`），直达项目页 `#briefing`。首页简卡不放这个入口。
 
+## 威胁态势简报（Briefings/）
+
+和上面的 60 秒项目简报不是一回事：这里是独立页面，分析一段时间内的真实事件，并对照 ATT&CK、合规框架和我自己的 write-up。
+
+- **快照：** 每篇有一个截止日期（eyebrow “Briefing / Threat landscape”，日期行 “Snapshot as of 11 Dec 2026”），发布后不再更新，也没有 “last updated” 或更新记录；之后的进展写成新的 follow-up 简报。
+- **原文照录：** 正文从 Markdown 原稿逐字转换，标点也不改。所以简报正文里可以出现 em dash（—），这是“标点”规则的唯一例外，只适用于简报正文。
+- **结构：** 套用 write-up 页面（`body.write-up`、`toc.js` 侧边目录）：每个 `##` 一个 `section[data-toc]`，正文放 `.prose`，引用块转为 `.note-box`，表格放进 `.table-scroll` + `.stack-table`。站内链接写相对路径。
+- **入口：** 暂不加导航项。首页 `#briefing` 放最新一篇的单卡（`project-card simple-card`，不带 `data-track`，所以 `--track` 取 azure）；相关 write-up 在页脚加一行 “Seen in the wild: …”。
+
 ## 图像与图表
 
 - 截图放在 `evidence` 中：满宽、`line` 描边、`radius` 圆角，下接 `diagram-caption`。上传前看一遍截图，确认只有实验数据；长边压到 1600px 以内。
@@ -181,6 +192,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 
 ## 补充项（本次完善）
 
+- 新增 `Briefings/` 威胁态势简报页、首页 “Latest briefing” 卡片（`.project-card:not([data-track])` 用 azure）和 6 篇 write-up 的页脚反链。
 - 新增 dark 主题，以及 `on-azure` 前景色 token。
 - 把源站硬编码的颜色提升为 token：`azure-line`、`verified-line`、`warn`、`warn-tint`、`warn-line`、`warn-ink`、`warn-ink-strong`。
 - 把项目页内联样式（`kpi`、`note-box`、`evidence`）收进组件。
