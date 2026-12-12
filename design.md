@@ -126,11 +126,12 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 
 1. 只发布已退役或平台允许公开 write-up 的 lab。
 2. 在 `data/labs.json` 的 `labs` 里加一项：`date`（ISO，如 `2026-12-01`）、`title`、`short`（首页列表用，“名称 – 主题”）、`subtitle`、`platform`、`difficulty`、`category`（必须是 `categories` 里的一个名字）、`track`、`attack`（ATT&CK ID 列表，首个显示在首页）、`tools`（首个显示在首页）、`href`（`Labs/xxx.html`）。
-3. 复制 `Labs/poisonedcredentials.html` 为新页面：`<body class="write-up">`，保留空的 `<!-- build:nav --><!-- /build:nav -->`，改 `<title>`、description、hero（eyebrow “Write-up / 类别”、`h1.trim.trim-on-load`、导语、badge 行、meta 行）。正文只有三个 section，它是调查报告，不是技术博客：
-   - **Summary**（`#summary`）：一句结论、`fact-list` 要点（来源、证据、影响、ATT&CK，需要时加一行 Handling：怎么安全地处理样本、哪些内容已打码）、`#timeline` 时间线（`FlagTimeline`，每行一个或几个 Flag 链接）、IOC 表。没有时间戳的 lab（威胁情报、钓鱼工具包）时间列写 “Stage 1…” 或 VirusTotal 上的日期，时间线上方的说明写清楚是哪一种；pcap 可以用帧号。
+3. 复制 `Labs/poisonedcredentials.html` 为新页面：`<body class="write-up">`，保留空的 `<!-- build:nav --><!-- /build:nav -->`，改 `<title>`、description、hero（eyebrow “Write-up / 类别”、`h1.trim.trim-on-load`、导语、badge 行、meta 行）。正文有四个 section，它是调查报告，不是技术博客。先按笔记模板（`cyberdef/lab-note-template.md`）在本地写完整笔记，再把它压进下面的结构：
+   - **Summary**（`#summary`）：一句结论、`fact-list` 要点（来源、证据、影响、ATT&CK，需要时加一行 Handling：怎么安全地处理样本、哪些内容已打码）、**Starting hypothesis** 表（阶段 / 预期 / 实际发现，标出落空的那一项）、`#timeline` 时间线（`FlagTimeline`，每行一个或几个 Flag 链接）、**Pivot chain** 表（手里的线索 / 拿去哪里查 / 换来什么）、IOC 表。没有时间戳的 lab（威胁情报、钓鱼工具包）时间列写 “Stage 1…” 或 VirusTotal 上的日期，时间线上方的说明写清楚是哪一种；pcap 可以用帧号。
    - **Analysis**（`#analysis`）：开头一句原理，然后每个 Flag 一个 `article.flag-step#flag-N`：问题、一条过滤器、发现，末尾 “↑ Timeline”。截图放在对应的 Flag 里（`evidence`，图放 `Labs/images/<lab>/`，压成 JPEG）。发布前逐张看截图：密码、token、平台题目里的答案提示（哪怕带星号）一律涂黑；第三方的样本下载链接裁掉。
    - **Response and hardening**（`#response`）：Respond 列表、一条 Sentinel 查询（注明未在本 lab 运行时照写）、Harden 表，最后一列写 “在第几个 Flag 打断攻击链”。
-   保留平台原题链接。不再写 Background、Lessons learned、单独的 MITRE 表。
+   - **Method review**（`#method`）：**Where to look** 表（想知道什么 / 去哪看 / 关键字段）、**Where I got stuck**（卡在哪个 Flag、为什么、怎么解决）、**Hypothesis check**（证实 / 落空 / 没想到）、最后一个 `note-box` 写一条能带到下一个 lab 的结论。只写这次真实发生的，没卡住就不编。
+   保留平台原题链接（和用到的厂商报告链接）放在 Method review 末尾的 `related-box`。不写 Background、单独的 MITRE 表；ATT&CK 列在 Summary 的 fact-list 里。
 4. 把这篇里作为独立步骤用到的命令加进 `data/tools.json`（同一次提交）：每行 `slug`（发布后不再改）、`cmd`、`purpose`、`used_in`（页面名）；并在 write-up 对应步骤处加 `<span class="use-anchor" id="use-<tool>-<slug>"></span>`。只写真的用过、写进了 write-up 的命令。
 5. 运行 `python3 build.py`：首页 “Latest write-ups”、Write-ups 页统计、表格与 Tools 一起更新；有 Used-in 链接找不到锚点时直接报错。
 6. 运行 `python3 build.py --check`，应输出 “All pages up to date.”。
@@ -259,6 +260,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 - 所有截图由 `build.py` 写上实际宽高，页面内跳转（Flag、Used in 链接）不再因截图加载而偏移。
 - 新增 3 篇 write-up（Reveal、AWS Raid、3CX Supply Chain），类别加入 Cloud forensics（`cat-cloud`）；Tools 加 Splunk 卡，Volatility 3、VirusTotal、Command line 补上这 3 篇的命令。
 - 新增 write-up PhishStrike（Threat intel，Medium，track 为 SOC Tier 2）；Tools 新增 PhishTool、URLhaus、ANY.RUN、CyberChef 四张卡，VirusTotal 与 KQL 各加一行。截图里的真实寄件邮箱和 Telegram bot token 已打码。
+- write-up 结构并入笔记模板：Summary 加 Starting hypothesis 与 Pivot chain 两张表，新增第四段 Method review（`#method`）。第一篇按新结构写的是 BRabbit（Threat intel，Medium）；Tools 在 PhishTool、VirusTotal、ANY.RUN、CyberChef、KQL 下加了它的行。
 
 
 ## Token 参考

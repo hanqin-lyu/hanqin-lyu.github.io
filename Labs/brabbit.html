@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRabbit – a fake contract, a Bad Rabbit dropper and an unbootable disk</title>
+<meta name="description" content="A CyberDefenders threat intel lab: a lookalike CEO email delivers a Bad Rabbit dropper; PhishTool, VirusTotal, ANY.RUN and CyberChef rebuild the chain from infpub.dat to two scheduled tasks, a DiskCryptor driver and a modified bootloader, with attribution to Sandworm and Defender hunting queries.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../style.css?v=df10ef41">
+<script src="../theme.js?v=a643122c" defer></script>
+<script src="../toc.js?v=d579afb4" defer></script>
+</head>
+<body class="write-up">
+
+<!-- build:nav -->
+<nav class="site-nav" aria-label="Main">
+  <div class="wrap">
+    <a class="nav-mark" href="../">Hanqin<span>Lyu</span></a>
+    <div class="nav-links">
+      <a href="../projects.html">Architecture</a>
+      <a href="../labs.html" aria-current="page">Write-ups</a>
+      <a href="../certifications.html">Certifications</a>
+      <a href="../index.html#about">About</a>
+      <a href="mailto:hello@hanqinlyu.com">Contact</a>
+      <span class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="../Hanqin_Lyu_Cloud_Security_Engineer_Resume.pdf">Resume ↓</a>
+        <button class="theme-toggle" type="button" aria-label="Switch colour theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>
+        </button>
+      </span>
+    </div>
+  </div>
+</nav>
+<!-- /build:nav -->
+
+<header class="hero" style="padding-bottom:48px;">
+  <div class="wrap">
+    <div class="eyebrow">Write-up / Threat intel</div>
+    <h1 class="trim trim-on-load" style="max-width:24ch;">BRabbit – a fake contract, a Bad Rabbit dropper and an unbootable disk</h1>
+    <p class="lede">A <strong>lookalike CEO address</strong> sends an "employment contract" that is really <code>Urgent Contract Action.pdf.exe</code>. Public sandbox reports show the dropper writing <code>infpub.dat</code>, running it with <strong>rundll32</strong>, scheduling 2 SYSTEM tasks and installing a <strong>DiskCryptor driver</strong> disguised as <code>cscc.dat</code>. The family is <strong>Bad Rabbit</strong>, tied to <strong>Sandworm</strong>.</p>
+    <div class="badge-row">
+      <span class="badge azure">PhishTool</span>
+      <span class="badge azure">ANY.RUN</span>
+      <span class="badge azure">CyberChef</span>
+      <span class="badge azure">T1053.005</span>
+      <span class="badge azure">T1071.001</span>
+      <span class="badge azure">T1495</span>
+    </div>
+    <div class="meta-row">
+      <span><time datetime="2026-12-12">12 Dec 2026</time></span>
+      <span>·</span>
+      <span>CyberDefenders</span>
+      <span>·</span>
+      <span>Medium</span>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="summary" data-toc="Summary">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Summary</h2>
+      <p>The lab ships one password-protected email. Everything after the attachment hash comes from public threat intel: VirusTotal, existing ANY.RUN runs, MITRE ATT&amp;CK, malpedia and a Kaspersky report.</p>
+    </div>
+    <div class="note-box">
+      <ul class="fact-list">
+        <li><strong>Source:</strong> <a href="https://cyberdefenders.org/blueteam-ctf-challenges/brabbit/">CyberDefenders – BRabbit</a>.</li>
+        <li><strong>Evidence:</strong> one <code>.eml</code> file inside an AES-encrypted zip; the attachment and its dropped files searched by hash on VirusTotal and ANY.RUN.</li>
+        <li><strong>Delivery:</strong> a CEO-impersonation email from <code>Drurnbo[.]com</code> – <code>rn</code> posing as <code>m</code> in the victim's domain – with a double-extension executable attached.</li>
+        <li><strong>Impact:</strong> lateral movement with a built-in credential list, then a disk-encryption driver and a modified bootloader that leave the host unbootable.</li>
+        <li><strong>ATT&amp;CK:</strong> T1566.001 spearphishing attachment, T1204.002 malicious file, T1218.011 rundll32, T1053.005 scheduled task, T1071.001 web protocols, T1110.003 password spraying, T1486 data encrypted for impact, T1495 firmware corruption, T1529 system shutdown/reboot.</li>
+        <li><strong>Handling:</strong> the email was read as text and in PhishTool; the attachment stayed Base64 inside it and was hashed in memory, never decoded to an <code>.exe</code> on disk. <code>infpub.dat</code> and <code>dispci.exe</code> were downloaded from ANY.RUN only to extract strings in CyberChef on macOS – never run and not kept. Nothing was submitted to a sandbox or VirusTotal.</li>
+      </ul>
+    </div>
+
+    <h3 class="sub-head">Starting hypothesis</h3>
+    <p class="table-note" style="margin-top:0;">Before opening anything: if this is ransomware, it has to do these things. The last column says what the evidence showed.</p>
+    <div class="table-scroll" role="region" aria-label="Starting hypothesis" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Stage</th><th>Expected</th><th>Found</th></tr></thead>
+        <tbody>
+          <tr><td>Delivery</td><td>An email or a download</td><td>Confirmed – lookalike CEO email (Flag 1)</td></tr>
+          <tr><td>Execution</td><td>A user runs a disguised file</td><td>Confirmed – <code>.pdf.exe</code>, then rundll32 (Flags 2 and 3)</td></tr>
+          <tr><td>Persistence</td><td>Something that survives a reboot</td><td>Confirmed – ONSTART task (Flags 6 and 7)</td></tr>
+          <tr><td>Privilege and spread</td><td>Admin rights, other hosts</td><td>Confirmed – SYSTEM tasks, credential list (Flags 4 and 7)</td></tr>
+          <tr><td>C2</td><td>Traffic to an operator</td><td>Mapped, not observed – no HTTP traffic in the sandbox (Flag 5)</td></tr>
+          <tr><td>Impact</td><td>Encrypt files</td><td>More than expected – whole disk and the boot path (Flags 9 and 11)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-head" id="timeline">Timeline</h3>
+    <p class="table-note" style="margin-top:0;">Only the email carries a real timestamp (2024, UTC). The rest is stage order from the sandbox runs and the strings. Each flag links to the step that found it.</p>
+    <ol class="flag-timeline">
+      <li class="is-attacker">
+        <time class="ft-time">13 Dec 22:27</time>
+        <span class="ft-role">Delivery</span>
+        <p>The contract email reaches Rafaiel with the attachment.</p>
+        <a class="flag-chip" href="#flag-1">Flag 1</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">Stage 1</time>
+        <span class="ft-role">Execution</span>
+        <p>The Bad Rabbit dropper writes <code>C:\Windows\infpub.dat</code> and runs it with rundll32.</p>
+        <a class="flag-chip" href="#flag-2">Flag 2</a> <a class="flag-chip" href="#flag-3">Flag 3</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">Stage 2</time>
+        <span class="ft-role">Spread</span>
+        <p><code>infpub.dat</code> carries a username and password list for SMB, <code>admin$</code> and WMI.</p>
+        <a class="flag-chip" href="#flag-4">Flag 4</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">Stage 3</time>
+        <span class="ft-role">Persistence</span>
+        <p>SYSTEM task <code>rhaegal</code> runs <code>dispci.exe</code> at every start-up.</p>
+        <a class="flag-chip" href="#flag-6">Flag 6</a> <a class="flag-chip" href="#flag-7">Flag 7</a> <a class="flag-chip" href="#flag-8">Flag 8</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">Stage 4</time>
+        <span class="ft-role">Impact</span>
+        <p><code>cscc.dat</code>, a DiskCryptor driver, is registered as a disk filter driver.</p>
+        <a class="flag-chip" href="#flag-9">Flag 9</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">Stage 5</time>
+        <span class="ft-role">Reboot</span>
+        <p>One-off SYSTEM task <code>drogon</code> reboots the host into a modified bootloader and the ransom note.</p>
+        <a class="flag-chip" href="#flag-7">Flag 7</a> <a class="flag-chip" href="#flag-11">Flag 11</a>
+      </li>
+      <li>
+        <time class="ft-time">Attribution</time>
+        <span class="ft-role">Actor</span>
+        <p>The family sits under NotPetya's entry on malpedia; the actor is Sandworm.</p>
+        <a class="flag-chip" href="#flag-10">Flag 10</a>
+      </li>
+    </ol>
+
+    <h3 class="sub-head">Pivot chain</h3>
+    <p class="table-note" style="margin-top:0;">How each clue turned into the next one. The questions came in a different order.</p>
+    <div class="table-scroll" role="region" aria-label="Pivot chain" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Clue in hand</th><th>Where I took it</th><th>What it gave</th></tr></thead>
+        <tbody>
+          <tr><td>The <code>.eml</code></td><td>PhishTool Details and Attachments</td><td>The lookalike sender, the attachment name and its hashes</td></tr>
+          <tr><td>Dropper SHA-256</td><td>VirusTotal Detection</td><td>Family Bad Rabbit; Code insights name <code>infpub.dat</code> and the rundll32 call</td></tr>
+          <tr><td>Dropper SHA-256</td><td>ANY.RUN public runs</td><td><code>infpub.dat</code>'s hash and the schtasks command lines</td></tr>
+          <tr><td><code>infpub.dat</code></td><td>CyberChef Strings, 16-bit little-endian</td><td>Credential list, task names, the <code>cscc</code> driver service</td></tr>
+          <tr><td><code>infpub.dat</code> SHA-256</td><td>VirusTotal Behavior → ATT&amp;CK</td><td>Parent techniques T1071 and T1053</td></tr>
+          <tr><td>T1071, T1053</td><td>MITRE ATT&amp;CK</td><td>Sub-techniques T1071.001 and T1053.005</td></tr>
+          <tr><td><code>dispci.exe</code></td><td>ANY.RUN run of that file</td><td>The console message</td></tr>
+          <tr><td><code>cscc.dat</code></td><td>Kaspersky's Securelist report</td><td>It is DiskCryptor's <code>dcrypt.sys</code></td></tr>
+          <tr><td>Family name</td><td>malpedia, MITRE software page</td><td>Sandworm; T1495</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-head">Indicators</h3>
+    <div class="table-scroll" role="region" aria-label="Indicators of compromise" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Indicator</th><th>Type</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>theceojamessmith@Drurnbo[.]com</td><td>Email</td><td>Lookalike sender</td></tr>
+          <tr><td>Return@alaho-akbar.dezoeteinval[.]co[.]za</td><td>Email</td><td>Return-Path</td></tr>
+          <tr><td>51.195.254.223</td><td>IP</td><td>Sending server (OVH VPS)</td></tr>
+          <tr><td>Urgent Contract Action.pdf.exe</td><td>File name</td><td>Attachment</td></tr>
+          <tr><td>SHA-256 630325cac09ac3fab908f903e3b00d0dadd5fdaa0875ed8496fcbb97a558d0da</td><td>Hash</td><td>Dropper</td></tr>
+          <tr><td>SHA-256 579fd8a0385482fb4c789561a30b09f25671e86422f40ef5cca2036b28f99648</td><td>Hash</td><td><code>C:\Windows\infpub.dat</code></td></tr>
+          <tr><td>SHA-256 8ebc97e05c8e1073bda2efb6f4d00ad7e789260afa2c276f0c72740b838a0a93</td><td>Hash</td><td><code>C:\Windows\dispci.exe</code></td></tr>
+          <tr><td>C:\Windows\cscc.dat</td><td>File</td><td>DiskCryptor driver</td></tr>
+          <tr><td>rhaegal, drogon</td><td>Scheduled task</td><td>Persistence, reboot</td></tr>
+          <tr><td>caforssztxqzf2nm[.]onion</td><td>Domain</td><td>Ransom payment site</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="analysis" data-toc="Analysis">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Analysis</h2>
+      <p>Email first, then the attachment's hash, then each file it drops. Most of the answers are behaviour that other people already recorded in public sandboxes; the work is knowing which report holds which fact.</p>
+    </div>
+    <div class="prose">
+      <article class="flag-step" id="flag-1">
+        <h3><span class="flag-chip">Flag 1</span> The sender: a lookalike domain</h3>
+        <span class="use-anchor" id="use-phishtool-details-from-display-name"></span><p><strong>PhishTool → Details:</strong> the display name is <code>Drumbo®</code> and the recipient is <code>Rafaiel@Drumbo.com</code>, but the From address is <strong>theceojamessmith@Drurnbo.com</strong>. Read letter by letter, <code>Drurnbo</code> uses <code>r</code> + <code>n</code> to look like <code>m</code>. The local part claims to be the CEO.</p>
+        <p>The Return-Path, <code>Return@alaho-akbar.dezoeteinval[.]co[.]za</code>, has nothing to do with either. SPF, DKIM and DMARC all pass, but only for <code>dezoeteinval.co.za</code>: authentication proves which server sent the mail, not that Drumbo did. The subject ("Immediate Action Required: Your Employment Contract") and "by the end of the day" add the urgency.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/brabbit/01-phishtool-sender.jpg" alt="PhishTool Details: From and Sender theceojamessmith@Drurnbo.com, display name Drumbo, To Rafaiel@Drumbo.com, timestamp 2024-12-13T22:27:38Z, Return-Path Return@alaho-akbar.dezoeteinval.co.za; rendered email asks to download the attached contract by the end of the day" loading="lazy">
+          <p class="diagram-caption">Display name says Drumbo; the address says Drurnbo.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-2">
+        <h3><span class="flag-chip">Flag 2</span> The family: Bad Rabbit</h3>
+        <span class="use-anchor" id="use-phishtool-attachments-tab"></span><p><strong>PhishTool → Attachments:</strong> one file, <code>Urgent Contract Action.pdf.exe</code>, 431.54 KB, with its MD5, SHA-1 and SHA-256. Windows hides known extensions by default, so the user sees <code>Urgent Contract Action.pdf</code>.</p>
+        <span class="use-anchor" id="use-virustotal-code-insights"></span><p>The SHA-256 on VirusTotal: 61/66 detections, popular label <code>trojan.badrabbit/diskcoder</code>, family labels <strong>badrabbit</strong>, diskcoder and blackmail. The family is <strong>BadRabbit</strong>. VirusTotal calls the file <code>FlashUtil.exe</code> and Hybrid Analysis <code>install_flash_player.exe</code>: the same binary was first spread as a fake Flash update in 2017 and is reused here as an email attachment.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/brabbit/02-phishtool-attachment.jpg" alt="PhishTool Attachments: Urgent Contract Action.pdf.exe, 431.54 KB, EXE, MD5 fbbdc39af1139aebba4da004475e8839, SHA-1 de5c8d858e6e41da715dca1c019df0bfb92d32c0, SHA-256 630325cac09ac3fab908f903e3b00d0dadd5fdaa0875ed8496fcbb97a558d0da" loading="lazy">
+          <p class="diagram-caption">The attachment and its hashes.</p>
+        </div>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/brabbit/03-vt-badrabbit.jpg" alt="VirusTotal: 61/66, FlashUtil.exe; Code insights say the dropper decrypts an embedded payload with XOR 0xE9, decompresses it, writes C:\Windows\infpub.dat and runs rundll32.exe C:\Windows\infpub.dat,#1; family labels badrabbit, diskcoder, blackmail" loading="lazy">
+          <p class="diagram-caption">Family labels and Code insights.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-3">
+        <h3><span class="flag-chip">Flag 3</span> The first dropped file: infpub.dat</h3>
+        <p>VirusTotal's Code insights describe the dropper: it XOR-decrypts (key <code>0xE9</code>) and decompresses a payload from its own overlay, writes the DLL to <strong>C:\Windows\infpub.dat</strong>, and runs it hidden with <code>rundll32.exe C:\Windows\infpub.dat,#1</code>.</p>
+        <span class="use-anchor" id="use-anyrun-behavior-activities"></span><p>An existing ANY.RUN run of the same hash (Windows 10, 32 s) confirms it. <strong>Behavior activities</strong> on <code>rundll32.exe</code> flags "BADRABBIT has been detected" on <code>C:\Windows\infpub.dat</code>. The extension is <code>.dat</code>, but the file is a 32-bit DLL, so <code>rundll32</code> can call its first export (<code>#1</code>).</p>
+        <span class="use-anchor" id="use-anyrun-file-details"></span><p>Clicking the file in the run gives its details: PE32 DLL, 410.76 KB, SHA-256 <code>579fd8a0…28f99648</code>. That hash is the pivot for Flags 4, 5 and 6.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/brabbit/04-anyrun-infpub.jpg" alt="ANY.RUN behaviour activity on rundll32.exe PID 6548: BADRABBIT has been detected, operation CREATE on C:\Windows\infpub.dat" loading="lazy">
+          <p class="diagram-caption">rundll32 opening infpub.dat.</p>
+        </div>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/brabbit/05-anyrun-infpub-hashes.jpg" alt="ANY.RUN file details for infpub.dat: dropped, PE32 executable (DLL), 410.76 KB, MD5 1D724F95C61F1055F0D02C2154BBCCD3, SHA-256 579FD8A0385482FB4C789561A30B09F25671E86422F40EF5CCA2036B28F99648, compiled 22 Oct 2017" loading="lazy">
+          <p class="diagram-caption">infpub.dat is a DLL with a .dat name.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-4">
+        <h3><span class="flag-chip">Flag 4</span> Hardcoded credentials: the one personal name</h3>
+        <p>This step took 3 tries. Hybrid Analysis's current report page shows no strings. ANY.RUN's Text preview of <code>infpub.dat</code> shows a space between every letter, which makes the file unreadable. Those gaps are null bytes: the strings are <strong>UTF-16LE</strong>, the default for Windows "wide" APIs.</p>
+        <span class="use-anchor" id="use-cyberchef-strings-16bit-le"></span><p><strong>CyberChef → Strings</strong> with <strong>Encoding: 16-bit littleendian</strong> and a minimum length of 4 turns the file into one word per line. Two lists sit next to each other: weak passwords (<code>qwerty</code>, <code>password</code>, <code>123321</code>…) and usernames. The usernames are generic (<code>administrator</code>, <code>guest</code>, <code>user</code>), service accounts (<code>nasadmin</code>, <code>ftpuser</code>, <code>rdpadmin</code>) or roles (<code>backup</code>, <code>manager</code>, <code>boss</code>, <code>root</code>). Only one is a person's name: <strong>alex</strong>.</p>
+        <p>The same output holds the rest of the spreading kit: <code>admin$</code>, <code>wmic.exe process call create</code>, <code>wevtutil cl</code> for the event logs and <code>fsutil usn deletejournal</code>. Bad Rabbit tries these pairs against other hosts over SMB.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/brabbit/06-cyberchef-utf16.jpg" alt="CyberChef Strings on infpub.dat (410,760 bytes) with encoding 16-bit littleendian, minimum length 4: guest, administrator, alex highlighted, netguest, superuser, nasadmin, nasuser, ftpadmin, ftpuser, asus, backup" loading="lazy">
+          <p class="diagram-caption">One person among the default accounts.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-5">
+        <h3><span class="flag-chip">Flag 5</span> C2 over web protocols</h3>
+        <span class="use-anchor" id="use-virustotal-behavior-attack-mbc"></span><p><code>infpub.dat</code> on VirusTotal, <strong>Behavior → MITRE ATT&amp;CK</strong>, scrolled right to <strong>Command and Control (TA0011)</strong>: Application Layer Protocol <strong>T1071</strong>, Non-Application Layer Protocol T1095 and Non-Standard Port. VirusTotal stops at the parent technique. The ATT&amp;CK page for T1071 lists the sub-technique for HTTP/S and WebSocket: <strong>T1071.001 Web Protocols</strong>.</p>
+        <p>The mapping is all this flag rests on. The ANY.RUN run of the dropper records 0 HTTP requests and 0 connections, and its only DNS query is <code>google.com</code>. Bad Rabbit's network activity is mostly SMB to its neighbours, not a classic call-back, so I'd treat T1071.001 as a sandbox mapping rather than observed C2.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/brabbit/07-vt-c2-column.jpg" alt="VirusTotal Behavior ATT&amp;CK matrix for infpub.dat: Command and Control TA0011 with Application Layer Protocol T1071 and Non-Application Layer Protocol T1095; Impact TA0040 with Data Destruction T1485 and System Shutdown/Reboot T1529" loading="lazy">
+          <p class="diagram-caption">The parent technique on VirusTotal.</p>
+        </div>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/brabbit/08-mitre-t1071-001.jpg" alt="MITRE ATT&amp;CK: Application Layer Protocol: Web Protocols, ID T1071.001, tactic Command and Control" loading="lazy">
+          <p class="diagram-caption">The sub-technique on ATT&amp;CK.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-6">
+        <h3><span class="flag-chip">Flag 6</span> Persistence: scheduled task</h3>
+        <p>The same matrix lists <strong>Scheduled Task/Job T1053</strong> under Execution, Persistence and Privilege Escalation. Expanded, it shows the sub-technique <strong>T1053.005 Scheduled Task</strong>. ATT&amp;CK's page for T1053.005 names <code>schtasks</code> as the usual way in, which matches the command lines in Flag 7.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/brabbit/09-vt-t1053-005.jpg" alt="VirusTotal ATT&amp;CK matrix: Scheduled Task/Job T1053 expanded to Scheduled Task T1053.005, beside Windows Management Instrumentation T1047, Modify Registry T1112 and Process Injection T1055" loading="lazy">
+          <p class="diagram-caption">T1053 expanded to its sub-technique.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-7">
+        <h3><span class="flag-chip">Flag 7</span> The tasks: rhaegal and drogon</h3>
+        <span class="use-anchor" id="use-anyrun-process-tree-cmdline"></span><p><strong>ANY.RUN → process tree</strong>, child processes of <code>rundll32.exe</code>: 2 <code>schtasks.exe /Create</code> calls. The task name follows <code>/TN</code>.</p>
+        <ul>
+          <li><strong>rhaegal</strong> – <code>/RU SYSTEM /SC ONSTART</code>: runs as SYSTEM at every start-up. The strings build its action from <code>%ComSpec% /C Start</code> and <code>dispci.exe" -id %u</code>: it starts <code>dispci.exe</code>.</li>
+          <li><strong>drogon</strong> – <code>/SC once /RU SYSTEM /ST hh:mm:00</code>: runs once, at a time computed on the host. VirusTotal maps the sample to System Shutdown/Reboot (T1529): this is the reboot into the modified boot path.</li>
+        </ul>
+        <p>The strings also carry <code>schtasks /Delete /F /TN rhaegal</code> and <code>/TN drogon</code>, so the malware can clear its own tasks.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/brabbit/10-anyrun-schtasks.jpg" alt="ANY.RUN process tree: schtasks.exe /Create /RU SYSTEM /SC ONSTART /TN rhaegal; cmd.exe /c schtasks /Create /SC once /TN drogon /RU SYSTEM; DNS requests: google.com only; HTTP requests 0, connections 0" loading="lazy">
+          <p class="diagram-caption">Both tasks run as SYSTEM.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-8">
+        <h3><span class="flag-chip">Flag 8</span> dispci.exe asks the user to disable defences</h3>
+        <p>My first pass at <code>dispci.exe</code> was an ASCII-only strings dump. It found the boot-time ransom note (<code>Oops! Your files have been encrypted.</code>, <code>this disk is unbootable</code>) but no console message. The clue was in the imports: <code>WriteConsoleW</code> and <code>FillConsoleOutputCharacterW</code>. The <code>W</code> means wide, so the console text is UTF-16, like Flag 4.</p>
+        <p>An existing ANY.RUN run of <code>dispci.exe</code> on its own (SHA-256 <code>8ebc97e0…838a0a93</code>) shows the console window: <strong>Disable your anti-virus and anti-malware programs</strong>. Behind it, the process deletes the <code>rhaegal</code> task.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/brabbit/11-anyrun-dispci-console.jpg" alt="ANY.RUN run of 8ebc97e05c8e1073bda2efb6f4d00ad7e789260afa2c276f0c72740b838a0a93.exe: console window reads Disable your anti-virus and anti-malware programs; process tree shows schtasks /Delete /F /TN rhaegal" loading="lazy">
+          <p class="diagram-caption">The console message, in the run's screenshot.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-9">
+        <h3><span class="flag-chip">Flag 9</span> The disk-encryption driver: cscc.dat</h3>
+        <p>In the <code>infpub.dat</code> strings, after <code>dispci.exe</code> and <code>FltMgr</code>, come the file name <strong>cscc.dat</strong>, a display name dressed as a Windows component ("Windows Client Side Caching DDriver") and a run of registry values: <code>services</code>, <code>ImagePath</code>, <code>LowerFilters</code>, <code>UpperFilters</code>, <code>DumpFilters</code>. That is a driver service being installed and attached to the disk and volume filter chains, below the file system.</p>
+        <p>Kaspersky's Securelist report names it: the partitions are encrypted by the <strong>DiskCryptor</strong> driver <code>dcrypt.sys</code>, installed as <code>C:\Windows\cscc.dat</code>, with AES in XTS mode and a 32-character password generated by <code>dispci.exe</code>. A legitimate open-source driver does the encryption; the attacker only sends it IOCTLs.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/brabbit/12-securelist-diskcryptor.jpg" alt="Securelist report: the partitions on the victim's disks are encrypted with the help of the DiskCryptor driver dcrypt.sys, installed into C:\Windows\cscc.dat; AES in XTS mode; password generated by dispci.exe with CryptGenRandom, 32 symbols" loading="lazy">
+          <p class="diagram-caption">cscc.dat is DiskCryptor.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-10">
+        <h3><span class="flag-chip">Flag 10</span> Attribution: Sandworm</h3>
+        <p>malpedia has no separate BadRabbit page: it is an alias under <code>win.eternal_petya</code> (NotPetya), next to ExPetr and Diskcoder.C. The Actor(s) field lists 2 names, <strong>TeleBots</strong> and <strong>Sandworm</strong>. The Sandworm tooltip shows why: TeleBots, IRIDIUM, Seashell Blizzard, APT44 and G0034 are all aliases of one group. The lab accepts <strong>Sandworm</strong>, the name MITRE uses.</p>
+        <p>Securelist sets the 2 side by side too: unlike ExPetr, it finds that Bad Rabbit is not meant as a wiper, and that its operators have the means to decrypt the disk.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/brabbit/13-malpedia-actors.jpg" alt="malpedia win.eternal_petya: aka ExPetr, Nyetya, NonPetya, nPetya, Diskcoder.C, BadRabbit; Actor(s): TeleBots, Sandworm; alias tooltip lists G0034, TeleBots, IRIDIUM, Seashell Blizzard, APT44 and others" loading="lazy">
+          <p class="diagram-caption">One group, 2 names.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-11">
+        <h3><span class="flag-chip">Flag 11</span> Making the host unbootable: T1495</h3>
+        <p>VirusTotal's Impact column offers Data Destruction (T1485) and System Shutdown/Reboot (T1529). Neither is what the question describes. The <strong>Bad Rabbit software page on ATT&amp;CK</strong> maps the boot damage to <strong>T1495 Firmware Corruption</strong>: Bad Rabbit "installs a modified bootloader to prevent normal boot-up". The same page lists T1486 (files and disks encrypted with AES-128-CBC and RSA-2048), T1189 (watering holes), T1210 (EternalRomance over SMB) and T1036.005 (the Flash installer name).</p>
+        <p>Strictly, an MBR is on disk, not in firmware. ATT&amp;CK files it under T1495 anyway. This is the dangerous half of the attack: <code>dispci.exe</code>'s own strings say what the user sees after <code>drogon</code> reboots – "this disk is unbootable" and "Run DECRYPT app at your desktop after system boot".</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/brabbit/14-mitre-t1495.jpg" alt="MITRE ATT&amp;CK Bad Rabbit techniques: T1486 Data Encrypted for Impact, T1189 Drive-by Compromise, T1210 Exploitation of Remote Services, T1495 Firmware Corruption (installs a modified bootloader to prevent normal boot-up), T1036.005 Masquerading, T1106 Native API, T1135 Network Share Discovery" loading="lazy">
+          <p class="diagram-caption">ATT&amp;CK's mapping for the boot damage.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="response" data-toc="Response and hardening">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Response and hardening</h2>
+      <p>Once <code>drogon</code> fires, the host is lost to a reboot. The window to act is between the rundll32 call and the scheduled reboot.</p>
+    </div>
+    <div class="prose">
+      <h3>Respond</h3>
+      <ol>
+        <li>Isolate any host with <code>C:\Windows\infpub.dat</code>, <code>cscc.dat</code> or <code>dispci.exe</code> – and do not let it reboot.</li>
+        <li>Delete the <code>rhaegal</code> and <code>drogon</code> tasks and the <code>cscc</code> service; a host that has already rebooted needs a restore from backup.</li>
+        <li>Reset every local and domain account whose name is in the credential list (Flag 4), and look for the same password list being tried over SMB from the isolated host.</li>
+        <li>Block the 3 hashes, purge the email and block <code>Drurnbo[.]com</code> and <code>dezoeteinval[.]co[.]za</code>.</li>
+      </ol>
+
+      <h3>Detect it in Microsoft Sentinel</h3>
+      <p>Hunting starting points written against the Defender XDR schema, not tuned rules, and not run against this lab:</p>
+      <span class="use-anchor" id="use-kql-rundll32-windows-dat"></span><p><strong>rundll32 loading a .dat from the Windows folder</strong></p>
+      <pre class="code-block" tabindex="0"><code>DeviceProcessEvents
+| where FileName =~ "rundll32.exe"
+| where ProcessCommandLine matches regex @"(?i)\\windows\\[^\\]+\.dat,#\d"
+| project Timestamp, DeviceName, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessSHA256</code></pre>
+      <span class="use-anchor" id="use-kql-schtasks-system-tasks"></span><p><strong>SYSTEM tasks created by schtasks from a rundll32 parent</strong></p>
+      <pre class="code-block" tabindex="0"><code>DeviceProcessEvents
+| where FileName =~ "schtasks.exe" and ProcessCommandLine has "/Create" and ProcessCommandLine has "SYSTEM"
+| where InitiatingProcessFileName in~ ("rundll32.exe", "cmd.exe")
+| extend TaskName = extract(@"(?i)/TN\s+(\S+)", 1, ProcessCommandLine)
+| project Timestamp, DeviceName, TaskName, ProcessCommandLine, InitiatingProcessCommandLine</code></pre>
+      <p><strong>A driver service pointing at a .dat file</strong></p>
+      <pre class="code-block" tabindex="0"><code>DeviceRegistryEvents
+| where RegistryKey has @"\CurrentControlSet\Services\" and RegistryValueName =~ "ImagePath"
+| where RegistryValueData endswith ".dat"
+| project Timestamp, DeviceName, RegistryKey, RegistryValueData, InitiatingProcessFileName</code></pre>
+
+      <h3>Harden</h3>
+    </div>
+    <div class="table-scroll" role="region" aria-label="Hardening controls" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Control</th><th>How</th><th>Breaks the chain at</th></tr></thead>
+        <tbody>
+          <tr><td>Catch lookalike domains</td><td>Impersonation protection for executive names and the company domain; flag first-contact senders</td><td>Flag 1</td></tr>
+          <tr><td>Block executable attachments</td><td>Strip <code>.exe</code> and double extensions at the gateway; show file extensions on endpoints</td><td>Flag 2</td></tr>
+          <tr><td>Attack surface reduction</td><td>Block executable content from email; block rundll32 loading files from <code>C:\Windows</code> that are not DLLs</td><td>Flag 3</td></tr>
+          <tr><td>Remove weak and default accounts</td><td>No <code>admin</code>, <code>guest</code> or <code>backup</code> accounts with weak passwords; LAPS for local admin; SMB restricted between workstations</td><td>Flag 4</td></tr>
+          <tr><td>Driver control</td><td>Allow-list kernel drivers with App Control; alert on any new kernel service</td><td>Flag 9</td></tr>
+          <tr><td>Secure Boot and offline backups</td><td>UEFI with Secure Boot instead of legacy MBR boot; backups the host can't reach</td><td>Flag 11</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="method" data-toc="Method review">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Method review</h2>
+      <p>What I'd reuse on the next lab: where each fact lived, where I got stuck and which of the starting assumptions held.</p>
+    </div>
+
+    <h3 class="sub-head">Where to look</h3>
+    <div class="table-scroll" role="region" aria-label="Where to look" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>I wanted to know</th><th>Where</th><th>Key field</th></tr></thead>
+        <tbody>
+          <tr><td>The real sender</td><td>PhishTool Details</td><td>From vs display name vs Return-Path, letter by letter</td></tr>
+          <tr><td>The family</td><td>VirusTotal Detection</td><td>Family labels, Code insights</td></tr>
+          <tr><td>What it drops</td><td>VirusTotal Code insights; ANY.RUN Behavior activities</td><td>Path, then the file's own hash</td></tr>
+          <tr><td>Hardcoded strings</td><td>CyberChef Strings</td><td>Encoding: 16-bit littleendian</td></tr>
+          <tr><td>Task names</td><td>ANY.RUN process tree</td><td><code>schtasks /Create … /TN</code></td></tr>
+          <tr><td>ATT&amp;CK sub-technique</td><td>VirusTotal Behavior → ATT&amp;CK page</td><td>Parent ID on VT, sub-technique on ATT&amp;CK</td></tr>
+          <tr><td>A console message</td><td>ANY.RUN run of that one file</td><td>The run's screenshot</td></tr>
+          <tr><td>What a driver really is</td><td>Vendor report (Securelist)</td><td>File name → project</td></tr>
+          <tr><td>Who is behind it</td><td>malpedia Actor(s); ATT&amp;CK group page</td><td>Alias list</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose">
+      <h3>Where I got stuck</h3>
+      <ul>
+        <li><strong>Reading infpub.dat (Flag 4).</strong> Hybrid Analysis showed no strings; ANY.RUN's Text view had a space between every letter. Both came down to one concept I hadn't connected yet: Windows strings are often UTF-16LE. Switching CyberChef's Strings encoding solved it.</li>
+        <li><strong>dispci.exe's message (Flag 8).</strong> Same cause, second time: an ASCII-only dump. The imports ending in <code>W</code> were the hint I should have read first; the sandbox screenshot confirmed it.</li>
+        <li><strong>2 names for one actor (Flag 10).</strong> TeleBots and Sandworm looked like a choice. They are aliases of one group; the answer field takes the ATT&amp;CK name.</li>
+      </ul>
+
+      <h3>Hypothesis check</h3>
+      <ul>
+        <li><strong>Confirmed:</strong> delivery, execution, persistence, privilege and spread, impact.</li>
+        <li><strong>Didn't hold:</strong> C2. The answer is a sandbox mapping; the runs I saw had no HTTP traffic at all.</li>
+        <li><strong>Didn't expect:</strong> impact in 2 stages – install a driver, then schedule a reboot – and boot damage filed under firmware corruption rather than disk wipe.</li>
+      </ul>
+    </div>
+
+    <div class="note-box" style="margin-top:20px;">
+      <p><strong>One thing to carry forward:</strong> when strings "show nothing", check the encoding first. Imports ending in <code>W</code>, or a null between every letter, mean extract again as 16-bit little-endian.</p>
+    </div>
+
+    <div class="related-box" style="margin-top:28px;">
+      <p>Lab: <a href="https://cyberdefenders.org/blueteam-ctf-challenges/brabbit/">BRabbit on CyberDefenders</a>. Report: <a href="https://securelist.com/bad-rabbit-ransomware/82851/">Kaspersky Securelist – Bad Rabbit ransomware</a>. More write-ups: <a href="../labs.html">all write-ups</a>.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><a href="../labs.html">← Back to all write-ups</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

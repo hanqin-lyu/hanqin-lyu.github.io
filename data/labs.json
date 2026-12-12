@@ -8,6 +8,19 @@
   ],
   "labs": [
     {
+      "date": "2026-12-12",
+      "title": "BRabbit",
+      "short": "BRabbit – a contract lure that drops Bad Rabbit",
+      "subtitle": "A lookalike CEO email delivers a Bad Rabbit dropper; sandbox reports and UTF-16 strings show infpub.dat, 2 SYSTEM tasks, a DiskCryptor driver and a modified bootloader, tied to Sandworm",
+      "platform": "CyberDefenders",
+      "difficulty": "medium",
+      "category": "Threat intel",
+      "track": "SOC Tier 2",
+      "attack": ["T1053.005", "T1566.001", "T1071.001", "T1486", "T1495"],
+      "tools": ["ANY.RUN", "PhishTool", "CyberChef", "VirusTotal"],
+      "href": "Labs/brabbit.html"
+    },
+    {
       "date": "2026-12-11",
       "title": "PhishStrike",
       "short": "PhishStrike – one receipt link, three payloads",

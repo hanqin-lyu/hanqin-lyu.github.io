@@ -53,10 +53,11 @@
         {"slug": "community", "cmd": "Community tab", "purpose": "Pivot to vendor reports to enrich (identify → enrich)", "used_in": ["yellow-rat"]},
         {"slug": "details-history-creation-signature", "cmd": "Details → History: Creation vs Signature date", "purpose": "Build-to-sign in 34 s = automated release pipeline → genuine signature on a trojanised installer", "used_in": ["3cx-supply-chain"]},
         {"slug": "behavior-files-dropped", "cmd": "Behavior → files written / dropped", "purpose": "Find which DLLs an installer drops, then open each DLL's own page", "used_in": ["3cx-supply-chain"]},
-        {"slug": "behavior-attack-mbc", "cmd": "Behavior → MITRE ATT&CK + Malware Behavior Catalog", "purpose": "ATT&CK for *what* (T1574.002, T1497); MBC for *how* (RC4 KSA/PRGA, VM checks)", "used_in": ["3cx-supply-chain"]},
+        {"slug": "behavior-attack-mbc", "cmd": "Behavior → MITRE ATT&CK + Malware Behavior Catalog", "purpose": "ATT&CK for *what* (T1574.002, T1497); MBC for *how* (RC4 KSA/PRGA, VM checks)", "used_in": ["3cx-supply-chain", "brabbit"]},
         {"slug": "threat-categories-votes", "cmd": "Threat categories as votes", "purpose": "Category common to all samples = answer; minority labels (pua) are hedges", "used_in": ["3cx-supply-chain"]},
         {"slug": "search-ip-community", "cmd": "Search an **IP** → Community", "purpose": "No sample to hash (payload loaded remotely) → attribute via infrastructure; label as indirect", "used_in": ["reveal"]},
-        {"slug": "relations-contacted-urls", "cmd": "Relations → Contacted URLs", "purpose": "What a sample fetched: next-stage URLs hiding behind image extensions", "used_in": ["phishstrike"]}
+        {"slug": "relations-contacted-urls", "cmd": "Relations → Contacted URLs", "purpose": "What a sample fetched: next-stage URLs hiding behind image extensions", "used_in": ["phishstrike"]},
+        {"slug": "code-insights", "cmd": "Detection → Code insights", "purpose": "What a dropper writes and how it starts it (`infpub.dat` via `rundll32 …,#1`)", "used_in": ["brabbit"]}
       ]
     },
     {
@@ -102,7 +103,9 @@
       "rows": [
         {"slug": "source-search", "cmd": "Source → search `softfail`", "purpose": "Read the raw `Authentication-Results` line when the summary verdict doesn't match the question", "used_in": ["phishstrike"]},
         {"slug": "details-return-path", "cmd": "Details → Return-Path", "purpose": "Envelope sender vs signing domain: a real mailbox or a spoof", "used_in": ["phishstrike"]},
-        {"slug": "urls-tab", "cmd": "URLs tab", "purpose": "Every link in the body, and where it was found (link, text)", "used_in": ["phishstrike"]}
+        {"slug": "urls-tab", "cmd": "URLs tab", "purpose": "Every link in the body, and where it was found (link, text)", "used_in": ["phishstrike"]},
+        {"slug": "details-from-display-name", "cmd": "Details → From vs Display name vs To", "purpose": "Read the domain letter by letter: `Drurnbo` (rn) posing as `Drumbo` (m)", "used_in": ["brabbit"]},
+        {"slug": "attachments-tab", "cmd": "Attachments tab", "purpose": "File name, size and hashes without decoding the attachment yourself", "used_in": ["brabbit"]}
       ]
     },
     {
@@ -122,8 +125,10 @@
       "count": "labs",
       "rows": [
         {"slug": "http-requests", "cmd": "HTTP Requests tab", "purpose": "What each process downloaded, with timeshift and size", "used_in": ["phishstrike"]},
-        {"slug": "behavior-activities", "cmd": "Process → Behavior activities", "purpose": "Registry writes (Run keys) and dropped files with their hashes", "used_in": ["phishstrike"]},
-        {"slug": "dns-requests", "cmd": "DNS Requests tab", "purpose": "Domains resolved late in the run: the C2 after the sleep", "used_in": ["phishstrike"]}
+        {"slug": "behavior-activities", "cmd": "Process → Behavior activities", "purpose": "Registry writes (Run keys) and dropped files with their hashes", "used_in": ["phishstrike", "brabbit"]},
+        {"slug": "dns-requests", "cmd": "DNS Requests tab", "purpose": "Domains resolved late in the run: the C2 after the sleep", "used_in": ["phishstrike"]},
+        {"slug": "file-details", "cmd": "Files → click a dropped file", "purpose": "File type and hashes of a dropped file: the pivot to its own reports", "used_in": ["brabbit"]},
+        {"slug": "process-tree-cmdline", "cmd": "Process tree → child command lines", "purpose": "`schtasks /Create … /TN` gives task names, triggers and the account", "used_in": ["brabbit"]}
       ]
     },
     {
@@ -132,7 +137,8 @@
       "tagline": "Decoding",
       "count": "labs",
       "rows": [
-        {"slug": "from-base64-utf16", "cmd": "From Base64 → Decode text (UTF-16LE)", "purpose": "Read a PowerShell `-enc` command; nulls between letters mean UTF-16LE", "used_in": ["phishstrike"]}
+        {"slug": "from-base64-utf16", "cmd": "From Base64 → Decode text (UTF-16LE)", "purpose": "Read a PowerShell `-enc` command; nulls between letters mean UTF-16LE", "used_in": ["phishstrike"]},
+        {"slug": "strings-16bit-le", "cmd": "Strings → Encoding: 16-bit littleendian", "purpose": "Pull wide (UTF-16) strings out of a Windows binary: credential lists, task names, console text", "used_in": ["brabbit"]}
       ]
     },
     {
@@ -149,7 +155,9 @@
         {"slug": "wscript-rundll32-temp", "cmd": "`DeviceProcessEvents` — `wscript.exe` → `rundll32.exe` with `\\Temp\\`", "purpose": "Script host launching a downloaded DLL", "used_in": ["danabot"]},
         {"slug": "mysql-public", "cmd": "`DeviceNetworkEvents` — `LocalPort == 3306`, `RemoteIPType == \"Public\"`", "purpose": "Database exposed to the internet", "used_in": ["xxe-infiltration"]},
         {"slug": "php-web-root", "cmd": "`DeviceFileEvents` — new `.php` under `/var/www/`", "purpose": "Web-shell drop", "used_in": ["xxe-infiltration"]},
-        {"slug": "run-key-appdata-roaming", "cmd": "`DeviceRegistryEvents` — `\\CurrentVersion\\Run` value pointing into `\\AppData\\Roaming\\`", "purpose": "Persistence hunt", "used_in": ["phishstrike"]}
+        {"slug": "run-key-appdata-roaming", "cmd": "`DeviceRegistryEvents` — `\\CurrentVersion\\Run` value pointing into `\\AppData\\Roaming\\`", "purpose": "Persistence hunt", "used_in": ["phishstrike"]},
+        {"slug": "rundll32-windows-dat", "cmd": "`DeviceProcessEvents` — `rundll32.exe` loading `\\Windows\\*.dat,#n`", "purpose": "A DLL disguised as a `.dat`", "used_in": ["brabbit"]},
+        {"slug": "schtasks-system-tasks", "cmd": "`DeviceProcessEvents` — `schtasks /Create … SYSTEM` from `rundll32` or `cmd`", "purpose": "Malware-created SYSTEM tasks, with the task name extracted", "used_in": ["brabbit"]}
       ]
     }
   ]
