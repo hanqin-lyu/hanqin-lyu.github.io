@@ -42,8 +42,8 @@
     <p class="lede">Each write-up has 3 parts: what happened, with a timeline; how I found it, one step per flag; and how I would detect, respond and harden in a Microsoft environment.</p>
     <!-- build:lab-stats -->
     <div class="stat-row">
-      <div class="stat"><b>14</b><span>Write-ups published</span></div>
-      <div class="stat"><b>44</b><span>ATT&amp;CK techniques</span></div>
+      <div class="stat"><b>15</b><span>Write-ups published</span></div>
+      <div class="stat"><b>46</b><span>ATT&amp;CK techniques</span></div>
       <div class="stat"><b>SOC Tier 2</b><span>Current track</span></div>
     </div>
     <!-- /build:lab-stats -->
@@ -54,9 +54,9 @@
   <div class="wrap">
     <!-- build:lab-filters -->
     <div class="lab-filters" role="group" aria-label="Filter write-ups by category" hidden>
-      <button class="filter-chip" type="button" data-cat="all" aria-pressed="true">All <span class="count">14</span></button>
+      <button class="filter-chip" type="button" data-cat="all" aria-pressed="true">All <span class="count">15</span></button>
       <button class="filter-chip" type="button" data-cat="network" aria-pressed="false">Network forensics <span class="count">5</span></button>
-      <button class="filter-chip" type="button" data-cat="endpoint" aria-pressed="false">Endpoint forensics <span class="count">2</span></button>
+      <button class="filter-chip" type="button" data-cat="endpoint" aria-pressed="false">Endpoint forensics <span class="count">3</span></button>
       <button class="filter-chip" type="button" data-cat="intel" aria-pressed="false">Threat intel <span class="count">6</span></button>
       <button class="filter-chip" type="button" data-cat="cloud" aria-pressed="false">Cloud forensics <span class="count">1</span></button>
       <span class="filter-status" role="status" aria-live="polite"></span>
@@ -104,6 +104,13 @@
           <td class="mono">T1557.001<br>T1078<br>T1021.002</td>
           <td>Wireshark</td>
           <td class="nowrap"><a class="card-link" href="Labs/poisonedcredentials.html">Read<span class="sr-only"> the PoisonedCredentials write-up</span> →</a></td>
+        </tr>
+        <tr data-cat="endpoint">
+          <td><span class="lab-name">Sysinternals</span><span class="lab-sub">A hosts file sends www.sysinternals.com to a private IP; a disk image shows the fake download, its SHA-1 kept only in Amcache, and a second stage installed as a SYSTEM service named after VMware</span><span class="lab-src">CyberDefenders · medium</span></td>
+          <td><span class="cat-label">Endpoint forensics</span></td>
+          <td class="mono">T1565.001<br>T1036.005<br>T1204.002<br>T1105<br>T1543.003</td>
+          <td>The Sleuth Kit, FTK Imager, EZ Tools, VirusTotal</td>
+          <td class="nowrap"><a class="card-link" href="Labs/sysinternals.html">Read<span class="sr-only"> the Sysinternals write-up</span> →</a></td>
         </tr>
         <tr data-cat="endpoint">
           <td><span class="lab-name">Reveal</span><span class="lab-sub">One hidden PowerShell command line mounts a WebDAV share and runs a DLL through rundll32; the C2 IP ties it to StrelaStealer</span><span class="lab-src">CyberDefenders · easy</span></td>
@@ -333,7 +340,7 @@
         <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-virustotal-body">
           <span class="tool-name">VirusTotal</span>
           <span class="tool-tagline">Threat intelligence (hash search only, never upload)</span>
-          <span class="tool-count">Used in 8 labs</span>
+          <span class="tool-count">Used in 9 labs</span>
           <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button></h3>
         <div class="tool-body" id="tool-virustotal-body">
@@ -343,7 +350,7 @@
               <tr id="tool-virustotal-detection">
                 <td class="tool-cmd">Detection tab → vendor rows</td>
                 <td>Family identification: read individual vendor names, not just the consensus label</td>
-                <td class="tool-used"><a href="Labs/yellow-rat.html#use-virustotal-detection">Yellow RAT</a>, <a href="Labs/ramnit.html#use-virustotal-detection">Ramnit</a></td>
+                <td class="tool-used"><a href="Labs/yellow-rat.html#use-virustotal-detection">Yellow RAT</a>, <a href="Labs/ramnit.html#use-virustotal-detection">Ramnit</a>, <a href="Labs/sysinternals.html#use-virustotal-detection">Sysinternals</a></td>
               </tr>
               <tr id="tool-virustotal-details-names-history">
                 <td class="tool-cmd">Details → Names / History</td>
@@ -393,7 +400,7 @@
               <tr id="tool-virustotal-relations-contacted-urls">
                 <td class="tool-cmd">Relations → Contacted URLs</td>
                 <td>What a sample fetched: next-stage URLs hiding behind image extensions</td>
-                <td class="tool-used"><a href="Labs/phishstrike.html#use-virustotal-relations-contacted-urls">PhishStrike</a></td>
+                <td class="tool-used"><a href="Labs/phishstrike.html#use-virustotal-relations-contacted-urls">PhishStrike</a>, <a href="Labs/sysinternals.html#use-virustotal-relations-contacted-urls">Sysinternals</a></td>
               </tr>
               <tr id="tool-virustotal-code-insights">
                 <td class="tool-cmd">Detection → Code insights</td>
@@ -638,7 +645,7 @@
         <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-kql-body">
           <span class="tool-name">KQL</span>
           <span class="tool-tagline">Microsoft Defender XDR / Sentinel<span class="tool-note">Untested – to be validated in the M365 BEC lab</span></span>
-          <span class="tool-count">Written for 7 labs</span>
+          <span class="tool-count">Written for 8 labs</span>
           <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button></h3>
         <div class="tool-body" id="tool-kql-body">
@@ -689,6 +696,96 @@
                 <td class="tool-cmd"><code>DeviceProcessEvents</code> — <code>schtasks /Create … SYSTEM</code> from <code>rundll32</code> or <code>cmd</code></td>
                 <td>Malware-created SYSTEM tasks, with the task name extracted</td>
                 <td class="tool-used"><a href="Labs/brabbit.html#use-kql-schtasks-system-tasks">BRabbit</a></td>
+              </tr>
+              <tr id="tool-kql-hosts-file-modified">
+                <td class="tool-cmd"><code>DeviceFileEvents</code> — <code>hosts</code> under <code>\System32\drivers\etc</code> created or modified</td>
+                <td>Local name-resolution hijack</td>
+                <td class="tool-used"><a href="Labs/sysinternals.html#use-kql-hosts-file-modified">Sysinternals</a></td>
+              </tr>
+              <tr id="tool-kql-service-windows-root">
+                <td class="tool-cmd"><code>DeviceRegistryEvents</code> — service <code>ImagePath</code> pointing at an <code>.exe</code> in the root of <code>C:\Windows</code></td>
+                <td>A service binary dropped where no vendor installs one</td>
+                <td class="tool-used"><a href="Labs/sysinternals.html#use-kql-service-windows-root">Sysinternals</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tool-card" id="tool-sleuthkit">
+        <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-sleuthkit-body">
+          <span class="tool-name">The Sleuth Kit</span>
+          <span class="tool-tagline">Read-only disk image analysis (macOS)</span>
+          <span class="tool-count">Used in 1 lab</span>
+          <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button></h3>
+        <div class="tool-body" id="tool-sleuthkit-body">
+          <table class="metrics-table tool-table">
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <tbody>
+              <tr id="tool-sleuthkit-img-stat-fsstat">
+                <td class="tool-cmd"><code>img_stat</code> / <code>mmls</code> / <code>fsstat</code></td>
+                <td>Stored acquisition hash; no partition table = a volume image at offset 0</td>
+                <td class="tool-used"><a href="Labs/sysinternals.html#use-sleuthkit-img-stat-fsstat">Sysinternals</a></td>
+              </tr>
+              <tr id="tool-sleuthkit-fls-recursive-grep">
+                <td class="tool-cmd"><code>fls -r -p image.E01 &gt; files.txt</code> + <code>grep -i</code></td>
+                <td>Whole-volume file list with full paths and deleted (<code>*</code>) markers, searched instead of clicked</td>
+                <td class="tool-used"><a href="Labs/sysinternals.html#use-sleuthkit-fls-recursive-grep">Sysinternals</a></td>
+              </tr>
+              <tr id="tool-sleuthkit-istat-tz-utc">
+                <td class="tool-cmd"><code>TZ=UTC istat image.E01 &lt;inode&gt;</code></td>
+                <td>Both MFT time sets in UTC (on macOS <code>-z UTC</code> is ignored)</td>
+                <td class="tool-used"><a href="Labs/sysinternals.html#use-sleuthkit-istat-tz-utc">Sysinternals</a></td>
+              </tr>
+              <tr id="tool-sleuthkit-icat-mz-check">
+                <td class="tool-cmd"><code>icat image.E01 &lt;inode&gt; | head -c 2</code></td>
+                <td>Check a deleted file still starts with <code>MZ</code> before trusting its hash – which only proves the first cluster</td>
+                <td class="tool-used"><a href="Labs/sysinternals.html#use-sleuthkit-icat-mz-check">Sysinternals</a></td>
+              </tr>
+              <tr id="tool-sleuthkit-icat-strings">
+                <td class="tool-cmd"><code>icat image.E01 &lt;inode&gt; | strings -n 8</code></td>
+                <td>Read a binary&#x27;s URLs, paths and command lines without writing it to disk</td>
+                <td class="tool-used"><a href="Labs/sysinternals.html#use-sleuthkit-icat-strings">Sysinternals</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tool-card" id="tool-ez-tools">
+        <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-ez-tools-body">
+          <span class="tool-name">EZ Tools</span>
+          <span class="tool-tagline">Eric Zimmerman&#x27;s Windows artefact parsers</span>
+          <span class="tool-count">Used in 1 lab</span>
+          <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button></h3>
+        <div class="tool-body" id="tool-ez-tools-body">
+          <table class="metrics-table tool-table">
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <tbody>
+              <tr id="tool-ez-tools-amcacheparser">
+                <td class="tool-cmd"><code>AmcacheParser.exe -f Amcache.hve --csv out</code> → Timeline Explorer</td>
+                <td>SHA-1 and path of programs Windows inventoried, even after the file is deleted or overwritten</td>
+                <td class="tool-used"><a href="Labs/sysinternals.html#use-ez-tools-amcacheparser">Sysinternals</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tool-card" id="tool-ftk-imager">
+        <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-ftk-imager-body">
+          <span class="tool-name">FTK Imager</span>
+          <span class="tool-tagline">Evidence verification and browsing</span>
+          <span class="tool-count">Used in 1 lab</span>
+          <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button></h3>
+        <div class="tool-body" id="tool-ftk-imager-body">
+          <table class="metrics-table tool-table">
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <tbody>
+              <tr id="tool-ftk-imager-verify-image">
+                <td class="tool-cmd">File → Verify Drive/Image</td>
+                <td>Recompute the image hash and compare it with the one stored at acquisition</td>
+                <td class="tool-used"><a href="Labs/sysinternals.html#use-ftk-imager-verify-image">Sysinternals</a></td>
               </tr>
             </tbody>
           </table>

@@ -8,6 +8,19 @@
   ],
   "labs": [
     {
+      "date": "2026-12-13",
+      "title": "Sysinternals",
+      "short": "Sysinternals – a poisoned hosts file and a fake download",
+      "subtitle": "A hosts file sends www.sysinternals.com to a private IP; a disk image shows the fake download, its SHA-1 kept only in Amcache, and a second stage installed as a SYSTEM service named after VMware",
+      "platform": "CyberDefenders",
+      "difficulty": "medium",
+      "category": "Endpoint forensics",
+      "track": "SOC Tier 2",
+      "attack": ["T1565.001", "T1036.005", "T1204.002", "T1105", "T1543.003"],
+      "tools": ["The Sleuth Kit", "FTK Imager", "EZ Tools", "VirusTotal"],
+      "href": "Labs/sysinternals.html"
+    },
+    {
       "date": "2026-12-12",
       "title": "BRabbit",
       "short": "BRabbit – a contract lure that drops Bad Rabbit",

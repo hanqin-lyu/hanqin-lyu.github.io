@@ -46,7 +46,7 @@
       "tagline": "Threat intelligence (hash search only, never upload)",
       "count": "labs",
       "rows": [
-        {"slug": "detection", "cmd": "Detection tab → vendor rows", "purpose": "Family identification: read individual vendor names, not just the consensus label", "used_in": ["yellow-rat", "ramnit"]},
+        {"slug": "detection", "cmd": "Detection tab → vendor rows", "purpose": "Family identification: read individual vendor names, not just the consensus label", "used_in": ["yellow-rat", "ramnit", "sysinternals"]},
         {"slug": "details-names-history", "cmd": "Details → Names / History", "purpose": "Original filename vs analyst renames; compile time vs first submission", "used_in": ["yellow-rat", "icedid"]},
         {"slug": "behavior-memory-pattern-urls", "cmd": "Behavior → Memory Pattern URLs", "purpose": "URLs the sample *intended* to reach (vs only those contacted)", "used_in": ["icedid"]},
         {"slug": "relations-contacted-domains", "cmd": "Relations → Contacted Domains (Created / Registrar)", "purpose": "Infrastructure pivot; compare `Created` to campaign date — WHOIS goes stale", "used_in": ["icedid", "ramnit"]},
@@ -56,7 +56,7 @@
         {"slug": "behavior-attack-mbc", "cmd": "Behavior → MITRE ATT&CK + Malware Behavior Catalog", "purpose": "ATT&CK for *what* (T1574.002, T1497); MBC for *how* (RC4 KSA/PRGA, VM checks)", "used_in": ["3cx-supply-chain", "brabbit"]},
         {"slug": "threat-categories-votes", "cmd": "Threat categories as votes", "purpose": "Category common to all samples = answer; minority labels (pua) are hedges", "used_in": ["3cx-supply-chain"]},
         {"slug": "search-ip-community", "cmd": "Search an **IP** → Community", "purpose": "No sample to hash (payload loaded remotely) → attribute via infrastructure; label as indirect", "used_in": ["reveal"]},
-        {"slug": "relations-contacted-urls", "cmd": "Relations → Contacted URLs", "purpose": "What a sample fetched: next-stage URLs hiding behind image extensions", "used_in": ["phishstrike"]},
+        {"slug": "relations-contacted-urls", "cmd": "Relations → Contacted URLs", "purpose": "What a sample fetched: next-stage URLs hiding behind image extensions", "used_in": ["phishstrike", "sysinternals"]},
         {"slug": "code-insights", "cmd": "Detection → Code insights", "purpose": "What a dropper writes and how it starts it (`infpub.dat` via `rundll32 …,#1`)", "used_in": ["brabbit"]}
       ]
     },
@@ -157,7 +157,40 @@
         {"slug": "php-web-root", "cmd": "`DeviceFileEvents` — new `.php` under `/var/www/`", "purpose": "Web-shell drop", "used_in": ["xxe-infiltration"]},
         {"slug": "run-key-appdata-roaming", "cmd": "`DeviceRegistryEvents` — `\\CurrentVersion\\Run` value pointing into `\\AppData\\Roaming\\`", "purpose": "Persistence hunt", "used_in": ["phishstrike"]},
         {"slug": "rundll32-windows-dat", "cmd": "`DeviceProcessEvents` — `rundll32.exe` loading `\\Windows\\*.dat,#n`", "purpose": "A DLL disguised as a `.dat`", "used_in": ["brabbit"]},
-        {"slug": "schtasks-system-tasks", "cmd": "`DeviceProcessEvents` — `schtasks /Create … SYSTEM` from `rundll32` or `cmd`", "purpose": "Malware-created SYSTEM tasks, with the task name extracted", "used_in": ["brabbit"]}
+        {"slug": "schtasks-system-tasks", "cmd": "`DeviceProcessEvents` — `schtasks /Create … SYSTEM` from `rundll32` or `cmd`", "purpose": "Malware-created SYSTEM tasks, with the task name extracted", "used_in": ["brabbit"]},
+        {"slug": "hosts-file-modified", "cmd": "`DeviceFileEvents` — `hosts` under `\\System32\\drivers\\etc` created or modified", "purpose": "Local name-resolution hijack", "used_in": ["sysinternals"]},
+        {"slug": "service-windows-root", "cmd": "`DeviceRegistryEvents` — service `ImagePath` pointing at an `.exe` in the root of `C:\\Windows`", "purpose": "A service binary dropped where no vendor installs one", "used_in": ["sysinternals"]}
+      ]
+    },
+    {
+      "key": "sleuthkit",
+      "name": "The Sleuth Kit",
+      "tagline": "Read-only disk image analysis (macOS)",
+      "count": "labs",
+      "rows": [
+        {"slug": "img-stat-fsstat", "cmd": "`img_stat` / `mmls` / `fsstat`", "purpose": "Stored acquisition hash; no partition table = a volume image at offset 0", "used_in": ["sysinternals"]},
+        {"slug": "fls-recursive-grep", "cmd": "`fls -r -p image.E01 > files.txt` + `grep -i`", "purpose": "Whole-volume file list with full paths and deleted (`*`) markers, searched instead of clicked", "used_in": ["sysinternals"]},
+        {"slug": "istat-tz-utc", "cmd": "`TZ=UTC istat image.E01 <inode>`", "purpose": "Both MFT time sets in UTC (on macOS `-z UTC` is ignored)", "used_in": ["sysinternals"]},
+        {"slug": "icat-mz-check", "cmd": "`icat image.E01 <inode> | head -c 2`", "purpose": "Check a deleted file still starts with `MZ` before trusting its hash – which only proves the first cluster", "used_in": ["sysinternals"]},
+        {"slug": "icat-strings", "cmd": "`icat image.E01 <inode> | strings -n 8`", "purpose": "Read a binary's URLs, paths and command lines without writing it to disk", "used_in": ["sysinternals"]}
+      ]
+    },
+    {
+      "key": "ez-tools",
+      "name": "EZ Tools",
+      "tagline": "Eric Zimmerman's Windows artefact parsers",
+      "count": "labs",
+      "rows": [
+        {"slug": "amcacheparser", "cmd": "`AmcacheParser.exe -f Amcache.hve --csv out` → Timeline Explorer", "purpose": "SHA-1 and path of programs Windows inventoried, even after the file is deleted or overwritten", "used_in": ["sysinternals"]}
+      ]
+    },
+    {
+      "key": "ftk-imager",
+      "name": "FTK Imager",
+      "tagline": "Evidence verification and browsing",
+      "count": "labs",
+      "rows": [
+        {"slug": "verify-image", "cmd": "File → Verify Drive/Image", "purpose": "Recompute the image hash and compare it with the one stored at acquisition", "used_in": ["sysinternals"]}
       ]
     }
   ]

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sysinternals – a poisoned hosts file, a fake download and a service posing as VMware</title>
+<meta name="description" content="A CyberDefenders endpoint forensics lab: a disk image shows a hosts file pointing www.sysinternals.com at a private IP, a fake SysInternals.exe downloaded through Edge, and a second stage installed as a SYSTEM service named after VMware. Rebuilt with The Sleuth Kit on macOS, FTK Imager and AmcacheParser in a Windows VM, with Defender hunting queries and a Sigma rule.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../style.css?v=df10ef41">
+<script src="../theme.js?v=a643122c" defer></script>
+<script src="../toc.js?v=d579afb4" defer></script>
+</head>
+<body class="write-up">
+
+<!-- build:nav -->
+<nav class="site-nav" aria-label="Main">
+  <div class="wrap">
+    <a class="nav-mark" href="../">Hanqin<span>Lyu</span></a>
+    <div class="nav-links">
+      <a href="../projects.html">Architecture</a>
+      <a href="../labs.html" aria-current="page">Write-ups</a>
+      <a href="../certifications.html">Certifications</a>
+      <a href="../index.html#about">About</a>
+      <a href="mailto:hello@hanqinlyu.com">Contact</a>
+      <span class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="../Hanqin_Lyu_Cloud_Security_Engineer_Resume.pdf">Resume ↓</a>
+        <button class="theme-toggle" type="button" aria-label="Switch colour theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>
+        </button>
+      </span>
+    </div>
+  </div>
+</nav>
+<!-- /build:nav -->
+
+<header class="hero" style="padding-bottom:48px;">
+  <div class="wrap">
+    <div class="eyebrow">Write-up / Endpoint forensics</div>
+    <h1 class="trim trim-on-load" style="max-width:24ch;">Sysinternals – a poisoned hosts file, a fake download and a service posing as VMware</h1>
+    <p class="lede">A user goes to <code>www.sysinternals.com</code> for Microsoft's admin tools, but the <strong>hosts file</strong> already sends that name to a private IP. The download, <code>SysInternals.exe</code>, is a <strong>56 KB downloader</strong>. Within 30 seconds it fetches a second stage, writes it to <code>C:\Windows\vmtoolsIO.exe</code> and installs it as an <strong>auto-start SYSTEM service</strong> named after VMware.</p>
+    <div class="badge-row">
+      <span class="badge azure">The Sleuth Kit</span>
+      <span class="badge azure">FTK Imager</span>
+      <span class="badge azure">AmcacheParser</span>
+      <span class="badge azure">T1565.001</span>
+      <span class="badge azure">T1036.005</span>
+      <span class="badge azure">T1543.003</span>
+    </div>
+    <div class="meta-row">
+      <span><time datetime="2026-12-13">13 Dec 2026</time></span>
+      <span>·</span>
+      <span>CyberDefenders</span>
+      <span>·</span>
+      <span>Medium</span>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="summary" data-toc="Summary">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Summary</h2>
+      <p>The lab ships one disk image of a Windows 10 VMware guest. Every time below comes from that image – MFT, Amcache, Prefetch, the event logs and the registry. VirusTotal supplied the family name and confirmed what the strings already said.</p>
+    </div>
+    <div class="note-box">
+      <ul class="fact-list">
+        <li><strong>Source:</strong> <a href="https://cyberdefenders.org/blueteam-ctf-challenges/sysinternals/">CyberDefenders – Sysinternals</a>.</li>
+        <li><strong>Evidence:</strong> <code>SysInternals.E01</code>, a volume image (no partition table) of an NTFS volume labelled "Windows 10", 14.7 GB of data in a 3.2 GB file.</li>
+        <li><strong>Delivery:</strong> a modified hosts file maps <code>www.sysinternals.com</code> and <code>www.malware430[.]com</code> to <code>192.168.15.10</code>; the user downloads <code>SysInternals.exe</code> through Edge from what looks like the real site.</li>
+        <li><strong>Impact:</strong> a second stage running as SYSTEM at every start-up. No encryption or exfiltration shows in the image.</li>
+        <li><strong>ATT&amp;CK:</strong> T1565.001 stored data manipulation, T1036.005 match legitimate name or location, T1204.002 malicious file, T1105 ingress tool transfer, T1027 obfuscated files or information, T1543.003 Windows service, T1070.004 file deletion.</li>
+        <li><strong>Handling:</strong> the image's stored MD5 was verified before analysis. The Sleuth Kit parsed it read-only on macOS; FTK Imager and EZ Tools ran in an offline Windows 11 VM on a verified local copy. Executables were only streamed through <code>icat</code> into <code>shasum</code> and <code>strings</code> – never written out as an <code>.exe</code> and never run.</li>
+      </ul>
+    </div>
+
+    <h3 class="sub-head">Starting hypothesis</h3>
+    <p class="table-note" style="margin-top:0;">Before opening the image: if this is malware posing as a legitimate tool, it has to do these things. The last column says what the evidence showed.</p>
+    <div class="table-scroll" role="region" aria-label="Starting hypothesis" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Stage</th><th>Expected</th><th>Found</th></tr></thead>
+        <tbody>
+          <tr><td>Delivery</td><td>A download from a fake site</td><td>Worse – the real domain, redirected by the hosts file (Flags 1, 5 and 6)</td></tr>
+          <tr><td>Execution</td><td>The user runs it</td><td>Confirmed – Amcache entry 10 seconds after the download (Flag 3)</td></tr>
+          <tr><td>Persistence</td><td>Something that survives a reboot</td><td>Confirmed – auto-start service (Flag 8)</td></tr>
+          <tr><td>Privilege</td><td>Admin or SYSTEM</td><td>Confirmed – file in <code>C:\Windows</code>, service as LocalSystem (Flags 7 and 8)</td></tr>
+          <tr><td>C2</td><td>Traffic to an operator</td><td>Only the second-stage download; no call-back visible on disk (Flag 7)</td></tr>
+          <tr><td>Impact</td><td>Encryption or theft</td><td>Not found in this image</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-head" id="timeline">Timeline</h3>
+    <p class="table-note" style="margin-top:0;">All times UTC, 15 November 2022, from the image. Each flag links to the step that found it.</p>
+    <ol class="flag-timeline">
+      <li class="is-attacker">
+        <time class="ft-time">21:17:03</time>
+        <span class="ft-role">Set-up</span>
+        <p>The hosts file gains 2 lines pointing <code>www.malware430.com</code> and <code>www.sysinternals.com</code> at <code>192.168.15.10</code>. The host reboots at 21:17:53.</p>
+        <a class="flag-chip" href="#flag-5">Flag 5</a> <a class="flag-chip" href="#flag-6">Flag 6</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">21:18:51</time>
+        <span class="ft-role">Delivery</span>
+        <p>Edge saves <code>SysInternals.exe</code> to <code>C:\Users\Public\Downloads</code>.</p>
+        <a class="flag-chip" href="#flag-1">Flag 1</a> <a class="flag-chip" href="#flag-2">Flag 2</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">21:19:01</time>
+        <span class="ft-role">Execution</span>
+        <p>Amcache records the file and its SHA-1: the user has run it.</p>
+        <a class="flag-chip" href="#flag-3">Flag 3</a> <a class="flag-chip" href="#flag-4">Flag 4</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">21:19:17</time>
+        <span class="ft-role">Download</span>
+        <p>The second stage lands as <code>C:\Windows\vmtoolsIO.exe</code>.</p>
+        <a class="flag-chip" href="#flag-7">Flag 7</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">21:19:22</time>
+        <span class="ft-role">Persistence</span>
+        <p>Event 7045: service <code>VMwareIOHelperService</code> installed as LocalSystem; the Prefetch file for <code>vmtoolsIO.exe</code> appears the same second.</p>
+        <a class="flag-chip" href="#flag-8">Flag 8</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">21:19:25</time>
+        <span class="ft-role">Persistence</span>
+        <p>Event 7040: the service's start type changes from demand to auto.</p>
+        <a class="flag-chip" href="#flag-8">Flag 8</a>
+      </li>
+      <li>
+        <time class="ft-time">Later</time>
+        <span class="ft-role">Clean-up</span>
+        <p>The download, Edge's <code>.partial</code> copy and the second stage's Prefetch file are all deleted; their data clusters are partly overwritten.</p>
+        <a class="flag-chip" href="#flag-3">Flag 3</a>
+      </li>
+    </ol>
+
+    <h3 class="sub-head">Pivot chain</h3>
+    <p class="table-note" style="margin-top:0;">How each clue turned into the next one. The questions came in a different order.</p>
+    <div class="table-scroll" role="region" aria-label="Pivot chain" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Clue in hand</th><th>Where I took it</th><th>What it gave</th></tr></thead>
+        <tbody>
+          <tr><td>The E01</td><td><code>img_stat</code>, <code>mmls</code>, <code>fsstat</code></td><td>Stored MD5; a volume image, NTFS at offset 0</td></tr>
+          <tr><td>Whole-volume file list</td><td><code>grep</code> for user download folders</td><td>Deleted <code>SysInternals.exe</code> and Edge's <code>.partial</code></td></tr>
+          <tr><td>Its MFT entry</td><td><code>istat</code> in UTC; FTK Imager</td><td>Download time</td></tr>
+          <tr><td>The deleted file</td><td>First 2 bytes, then <code>shasum</code></td><td>Overwritten data – a hash I couldn't trust</td></tr>
+          <tr><td>Its path</td><td>Amcache (regipy, AmcacheParser)</td><td>The SHA-1 Windows recorded at the time</td></tr>
+          <tr><td>The SHA-1</td><td>VirusTotal Detection</td><td>Downloader; the family name</td></tr>
+          <tr><td>"Mapped domain"</td><td>The hosts file</td><td>Domain, IP and the time it changed</td></tr>
+          <tr><td>The intact start of <code>.partial</code></td><td><code>strings</code>, XOR 0x41</td><td>Download URL, drop path, service command line</td></tr>
+          <tr><td>The service name</td><td>System.evtx 7045 and 7040; SYSTEM hive</td><td>ImagePath, account, start type and times</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-head">Indicators</h3>
+    <div class="table-scroll" role="region" aria-label="Indicators of compromise" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Indicator</th><th>Type</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>SHA-1 fa1002b02fc5551e075ec44bb4ff9cc13d563dcf</td><td>Hash</td><td><code>SysInternals.exe</code> (first stage)</td></tr>
+          <tr><td>SHA-256 72e6d1728a546c2f3ee32c063ed09fa6ba8c46ac33b0dd2e354087c1ad26ef48</td><td>Hash</td><td><code>SysInternals.exe</code> (first stage)</td></tr>
+          <tr><td>SHA-1 057a59a64ebf8b007fe4a1c9e7fcdf2859659c57</td><td>Hash</td><td><code>C:\Windows\vmtoolsIO.exe</code>, as found on disk</td></tr>
+          <tr><td>192.168.15.10</td><td>IP</td><td>Hosts-file target (internal)</td></tr>
+          <tr><td>www.malware430[.]com</td><td>Domain</td><td>Second-stage server</td></tr>
+          <tr><td>hxxp://www.malware430[.]com/html/VMwareUpdate.exe</td><td>URL</td><td>Second stage</td></tr>
+          <tr><td>C:\Windows\vmtoolsIO.exe</td><td>File</td><td>Second stage</td></tr>
+          <tr><td>VMwareIOHelperService ("VMWare IO Helper Service")</td><td>Service</td><td>Persistence as LocalSystem</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="analysis" data-toc="Analysis">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Analysis</h2>
+      <p>A disk image keeps what Windows wrote down, not what happened in memory. So each answer comes from the artefact built to record it: the MFT for files and times, Amcache for hashes, the hosts file for name resolution, and the event logs and registry for services.</p>
+    </div>
+    <div class="prose">
+      <span class="use-anchor" id="use-sleuthkit-img-stat-fsstat"></span><p><strong>Opening the image.</strong> <code>img_stat</code> shows the MD5 stored at acquisition, <code>cc5807fa709ac4517160841f9480bad8</code>. <code>mmls</code> prints nothing, so there is no partition table: this is one volume, not a whole disk. <code>fsstat</code> confirms NTFS at offset 0. Its "Version: Windows XP" line is the NTFS format version, not the operating system.</p>
+      <span class="use-anchor" id="use-ftk-imager-verify-image"></span><p>In the VM, FTK Imager's <strong>Verify Drive/Image</strong> recomputed the hash of the local copy: <strong>Match</strong> for both MD5 and SHA-1, no bad blocks.</p>
+      <div class="evidence">
+        <img width="1600" height="900" src="images/sysinternals/01-ftk-verify.jpg" alt="FTK Imager Drive/Image Verify Results: stored verification hash cc5807fa709ac4517160841f9480bad8, verify result Match; SHA1 computed and stored 7a905de84e1dcf37d3cbb72a18ddfce01e0c5729, Match; no bad blocks found in image" loading="lazy">
+        <p class="diagram-caption">The working copy matches the acquisition hash.</p>
+      </div>
+
+      <article class="flag-step" id="flag-1">
+        <h3><span class="flag-chip">Flag 1</span> The download: SysInternals.exe</h3>
+        <span class="use-anchor" id="use-sleuthkit-fls-recursive-grep"></span><p><code>fls -r -p</code> wrote the whole volume's file list – 132,978 lines – to a text file, so I could search it instead of clicking through folders. A search for user download folders gave 2 hits that matter, both marked deleted (<code>*</code>):</p>
+        <pre class="code-block" tabindex="0"><code>-/r * 124561:  Users/IEUser/AppData/Local/Packages/Microsoft.MicrosoftEdge_8wekyb3d8bbwe/TempState/Downloads/SysInternals.exe.51m0nh7.partial
+-/r * 124567:  Users/Public/Downloads/SysInternals.exe</code></pre>
+        <p>Edge writes a download as <code>.partial</code> and renames it when it finishes, so the user was IEUser and the browser was Edge. The file is <strong>SysInternals.exe</strong>. The name works because Sysinternals is a real Microsoft toolset that admins download, and this machine already had one of its tools, BGInfo, in <code>C:\BGinfo</code>.</p>
+        <div class="evidence">
+          <img width="1600" height="967" src="images/sysinternals/02-ftk-public-downloads.jpg" alt="FTK Imager, Users\Public\Downloads: desktop.ini and SysInternals.exe, 57,344 bytes, with a red deleted marker; date created and date modified 15/11/2022 9:18:51 PM" loading="lazy">
+          <p class="diagram-caption">The deleted download in Public\Downloads.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-2">
+        <h3><span class="flag-chip">Flag 2</span> Last modified: 2022-11-15 21:18</h3>
+        <span class="use-anchor" id="use-sleuthkit-istat-tz-utc"></span><p><code>istat</code> on inode 124567 prints both sets of MFT times. The Sleuth Kit converts them to the analyst's local time zone, and on macOS its <code>-z UTC</code> option had no effect; running it as <code>TZ=UTC istat …</code> did. File Modified is <strong>2022-11-15 21:18:51 UTC</strong> in both <code>$STANDARD_INFORMATION</code> and <code>$FILE_NAME</code>, so there is no sign of timestomping.</p>
+        <p>FTK Imager shows the same time, already in UTC, but only the <code>$STANDARD_INFORMATION</code> set – not enough on its own to check for timestomping.</p>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-3">
+        <h3><span class="flag-chip">Flag 3</span> The SHA-1, from Amcache</h3>
+        <span class="use-anchor" id="use-sleuthkit-icat-mz-check"></span><p>A deleted file's MFT entry can outlive its data. The first 2 bytes of inode 124567 were not <code>MZ</code> but a UTF-16 Windows path: the clusters had been reused, so hashing them would hash someone else's data. The <code>.partial</code> copy did start with <code>MZ</code>, but its clusters are in 3 fragments, and its hash was rejected – later fragments had been overwritten too. A good header only proves the first cluster survived.</p>
+        <span class="use-anchor" id="use-ez-tools-amcacheparser"></span><p>Windows had recorded the hash before any of that happened. <code>Amcache.hve</code> lists programs with their path and SHA-1, in <code>FileId</code> with a <code>0000</code> prefix. I read it 2 ways: with regipy on macOS from a hive streamed out by <code>icat</code>, and with <strong>AmcacheParser</strong> and Timeline Explorer in the VM. Both give <strong>fa1002b02fc5551e075ec44bb4ff9cc13d563dcf</strong> for <code>c:\users\public\downloads\sysinternals.exe</code>, recorded at 21:19:01 – 10 seconds after the download.</p>
+        <p>The real BGInfo shows up in the same search because its metadata names Sysinternals as the publisher.</p>
+        <div class="evidence">
+          <img width="1600" height="900" src="images/sysinternals/03-amcache-sha1.jpg" alt="Timeline Explorer, Amcache UnassociatedFileEntries filtered on sysin: c:\bginfo\bginfo.exe with SHA1 1cee3fa8419bdf4cbc266461277e3fdd9b93de25, and c:\users\public\downloads\sysinternals.exe at 21:19:01 with SHA1 fa1002b02fc5551e075ec44bb4ff9cc13d563dcf" loading="lazy">
+          <p class="diagram-caption">The hash Windows recorded, not the one the disk still holds.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-4">
+        <h3><span class="flag-chip">Flag 4</span> The family: Rozena</h3>
+        <span class="use-anchor" id="use-virustotal-detection"></span><p>The question names one vendor, Alibaba, and VirusTotal no longer lists it. AliCloud now calls the file <code>Trojan[downloader]:Win/Deyma</code> and the popular label is <code>Trojan.Downloader.Generic</code>; the family labels didn't match either. The answer has 6 letters and no current vendor uses a name that long.</p>
+        <p>The answer, <strong>Rozena</strong>, came from a public write-up of this lab: the name vendors give small shellcode loaders, many of them generated with Metasploit. Every vendor agrees on the behaviour – a downloader – which is what Flags 7 and 8 show on disk.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/sysinternals/04-vt-alicloud.jpg" alt="VirusTotal Detection for 72e6d1728a546c2f3ee32c063ed09fa6ba8c46ac33b0dd2e354087c1ad26ef48: AhnLab-V3 Trojan/Win.DownLoader.C5308995, AliCloud Trojan[downloader]:Win/Deyma.AVZ2XJC, BitDefender Gen:Variant.Jaik.126671, Huorong HVM:TrojanDownloader/Small.gen!A and others" loading="lazy">
+          <p class="diagram-caption">Today's names: a downloader, but no Alibaba row.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-5">
+        <h3><span class="flag-chip">Flag 5</span> The first mapped domain</h3>
+        <p>"Mapped" pointed away from DNS to the file that overrides it: <code>C:\Windows\System32\drivers\etc\hosts</code>. Everything in a default hosts file is commented out. This one ends with 2 live lines, and the first maps <strong>www.malware430.com</strong>.</p>
+        <p>The second line maps <code>www.sysinternals.com</code> to the same address. The file was modified at <strong>21:17:03</strong>, nearly 2 minutes before the download. The user typed the real domain and Windows sent them to the attacker. Editing the hosts file needs admin rights, so whoever did it had control of the host before this download – that first step is not in the image.</p>
+        <div class="evidence">
+          <img width="1600" height="900" src="images/sysinternals/05-ftk-hosts.jpg" alt="FTK Imager, Windows\System32\drivers\etc: hosts modified 15/11/2022 9:17:03 PM while services, protocol, lmhosts.sam and networks date from 2018; contents end with 192.168.15.10 www.malware430.com and 192.168.15.10 www.sysinternals.com" loading="lazy">
+          <p class="diagram-caption">The only file in etc changed on the day.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-6">
+        <h3><span class="flag-chip">Flag 6</span> The IP: 192.168.15.10</h3>
+        <p>Both lines resolve to <strong>192.168.15.10</strong>, a private address. The attacker's server sits on the same internal network as the victim, so another host there is compromised or belongs to the attacker.</p>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-7">
+        <h3><span class="flag-chip">Flag 7</span> The dropped file: vmtoolsIO.exe</h3>
+        <span class="use-anchor" id="use-virustotal-relations-contacted-urls"></span><p>I found this first on VirusTotal: <strong>Relations → Contacted URLs</strong> lists <code>http://www.malware430.com/html/VMwareUpdate.exe</code>, alongside <code>download.sysinternals.com/files/Hex2Dec.zip</code> and <code>www.google.com</code>.</p>
+        <span class="use-anchor" id="use-sleuthkit-icat-strings"></span><p>The disk says the same. The intact start of the <code>.partial</code> file, piped through <code>strings</code>, holds a run of <code>AAAA…</code> – a hint that <code>A</code> (0x41) is an XOR key – and a few garbled lines. XORed with 0x41 they become <code>http://www.google.com</code>, <code>https://download.sysinternals.com/files/</code> and <code>http://www.malware430.com/html/</code>. In clear text next to them: <code>c:\Windows\vmtoolsIO.exe</code>, <code>c:\Windows\Temp\Hex2Dec.zip</code> and the imports <code>URLDownloadToFileA</code> and <code>ShellExecuteA</code>. It checks it is online, downloads the real Hex2Dec tool as a decoy and saves the second stage as <strong>vmtoolsIO.exe</strong>.</p>
+        <p>The file is still on disk: <code>C:\Windows\vmtoolsIO.exe</code>, 289,280 bytes, created at 21:19:17 and owned by the Administrators group. Its Prefetch file was created at 21:19:22, then deleted. Amcache has no entry for it, so Amcache alone would have missed the second stage.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/sysinternals/06-vt-contacted-urls.jpg" alt="VirusTotal Relations, Contacted URLs: http://www.malware430.com/html/VMwareUpdate.exe (3/92), http://x1.c.lencr.org/, https://download.sysinternals.com/files/Hex2Dec.zip, http://www.google.com/, http://www.msftncsi.com/ncsi.txt" loading="lazy">
+          <p class="diagram-caption">The second stage is downloaded as VMwareUpdate.exe and saved under another name.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-8">
+        <h3><span class="flag-chip">Flag 8</span> The service: VMwareIOHelperService</h3>
+        <p>The first stage carries the command it runs, in plain text:</p>
+        <pre class="code-block" tabindex="0"><code>cmd.exe /C c:\Windows\vmtoolsIO.exe -install &amp;&amp; net start VMwareIOHelperService &amp;&amp; sc config VMwareIOHelperService start= auto</code></pre>
+        <p>System.evtx records both halves. Event <strong>7045</strong> at 21:19:22: service "VMWare IO Helper Service", ImagePath <code>c:\Windows\vmtoolsIO.exe</code>, demand start, account LocalSystem. Event <strong>7040</strong> at 21:19:25: start type changed to auto. In the SYSTEM hive, <code>ControlSet001\Services\VMwareIOHelperService</code> holds the same ImagePath with <code>Start = 2</code> (automatic). The service name is <strong>VMwareIOHelperService</strong>.</p>
+        <p>The name fits right in. The same log shows VMware Tools installing its real services an hour earlier – from <code>C:\Program Files\VMware\VMware Tools\</code> and <code>system32\drivers</code>, never from the root of <code>C:\Windows</code>.</p>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="response" data-toc="Response and hardening">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Response and hardening</h2>
+      <p>The service survives reboots, and the hosts file keeps redirecting every user on this host. Both have to go, and the hosts file points to a second machine on the network.</p>
+    </div>
+    <div class="prose">
+      <h3>Respond</h3>
+      <ol>
+        <li>Isolate the host. Stop and delete <code>VMwareIOHelperService</code>, delete <code>C:\Windows\vmtoolsIO.exe</code> and restore the default hosts file.</li>
+        <li>Find <code>192.168.15.10</code> on the internal network and treat it as compromised or attacker-owned.</li>
+        <li>Find out who changed the hosts file at 21:17:03 and how they had admin rights – the initial access is not in this image.</li>
+        <li>Block the hashes and <code>www.malware430[.]com</code>, and sweep other hosts for the same hosts-file lines and service name.</li>
+      </ol>
+
+      <h3>Detect it</h3>
+      <p>The image shows the gap: no Sysmon log, and Security.evtx holds 155 process-creation events (4688), all from boot, all with an empty command line – none between 21:18 and 21:25. Hunting starting points written against the Defender XDR schema, not tuned rules, and not run against this lab:</p>
+      <span class="use-anchor" id="use-kql-hosts-file-modified"></span><p><strong>The hosts file being changed</strong></p>
+      <pre class="code-block" tabindex="0"><code>DeviceFileEvents
+| where FileName =~ "hosts" and FolderPath has @"\System32\drivers\etc"
+| where ActionType in ("FileCreated", "FileModified", "FileRenamed")
+| project Timestamp, DeviceName, ActionType, InitiatingProcessFileName, InitiatingProcessCommandLine, InitiatingProcessAccountName</code></pre>
+      <span class="use-anchor" id="use-kql-service-windows-root"></span><p><strong>A service whose binary sits in the root of C:\Windows</strong></p>
+      <pre class="code-block" tabindex="0"><code>DeviceRegistryEvents
+| where RegistryKey has @"\CurrentControlSet\Services\" and RegistryValueName =~ "ImagePath"
+| where RegistryValueData matches regex @"(?i)^""?c:\\windows\\[^\\]+\.exe"
+| project Timestamp, DeviceName, RegistryKey, RegistryValueData, InitiatingProcessFileName, InitiatingProcessCommandLine</code></pre>
+      <p><strong>The same idea as a Sigma rule, on event 7045</strong> (written for this write-up, not tested):</p>
+      <pre class="code-block" tabindex="0"><code>title: Service installed from the root of the Windows folder
+status: experimental
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    Provider_Name: Service Control Manager
+    EventID: 7045
+    ImagePath|re: '(?i)^"?c:\\windows\\[^\\]+\.exe'
+  condition: selection
+falsepositives:
+  - Rare legacy installers that drop a service binary in C:\Windows
+level: high</code></pre>
+
+      <h3>Harden</h3>
+    </div>
+    <div class="table-scroll" role="region" aria-label="Hardening controls" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Control</th><th>How</th><th>Breaks the chain at</th></tr></thead>
+        <tbody>
+          <tr><td>Protect the hosts file</td><td>Alert on any change; no local admin for daily users</td><td>Flag 5</td></tr>
+          <tr><td>Approved software source</td><td>Admin tools from an internal repository or package manager, not the browser</td><td>Flag 1</td></tr>
+          <tr><td>Application control</td><td>Block unsigned executables from <code>Users\Public</code> and <code>Downloads</code>; Sysinternals binaries are signed by Microsoft</td><td>Flag 3</td></tr>
+          <tr><td>Egress filtering</td><td>Workstations reach the internet through a proxy, not other internal hosts over HTTP</td><td>Flag 7</td></tr>
+          <tr><td>Process telemetry</td><td>Sysmon or an EDR, plus 4688 with command lines</td><td>Flags 7 and 8</td></tr>
+          <tr><td>Service monitoring</td><td>Alert on 7045 with an unusual path or a vendor name that doesn't match the signer</td><td>Flag 8</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="method" data-toc="Method review">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Method review</h2>
+      <p>What I'd reuse on the next lab: where each fact lived, where I got stuck and which of the starting assumptions held.</p>
+    </div>
+
+    <h3 class="sub-head">Where to look</h3>
+    <div class="table-scroll" role="region" aria-label="Where to look" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>I wanted to know</th><th>Where</th><th>Key field</th></tr></thead>
+        <tbody>
+          <tr><td>What the image is</td><td><code>img_stat</code>, <code>mmls</code>, <code>fsstat</code></td><td>Stored hash; no partition table means a volume image</td></tr>
+          <tr><td>What was downloaded</td><td><code>fls -r -p</code> and <code>grep</code>; FTK Imager</td><td>Deleted marker; Edge <code>TempState\Downloads\*.partial</code></td></tr>
+          <tr><td>File times</td><td><code>TZ=UTC istat</code></td><td><code>$STANDARD_INFORMATION</code> vs <code>$FILE_NAME</code></td></tr>
+          <tr><td>A deleted file's hash</td><td>Amcache (AmcacheParser)</td><td>SHA-1; check the data with its first bytes before hashing</td></tr>
+          <tr><td>Whether it ran</td><td>Amcache; Prefetch</td><td>Entry time; <code>.pf</code> created time</td></tr>
+          <tr><td>Local name resolution</td><td><code>drivers\etc\hosts</code></td><td>Uncommented lines; modified time</td></tr>
+          <tr><td>What the binary meant to do</td><td><code>icat</code> into <code>strings</code></td><td>URLs, paths, command lines; repeated letters hint at an XOR key</td></tr>
+          <tr><td>A new service</td><td>System.evtx; SYSTEM hive</td><td>7045, 7040; ImagePath, Start</td></tr>
+          <tr><td>Which logs exist</td><td><code>winevt\Logs</code> in the file list</td><td>Sysmon present; 4688 with a command line</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose">
+      <h3>Where I got stuck</h3>
+      <ul>
+        <li><strong>The hash (Flag 3).</strong> I hashed the deleted file, then the <code>.partial</code> copy after checking its <code>MZ</code> header, and both were wrong: deleted clusters get reused, and a good header only proves the first one survived. Amcache had the hash Windows took when the file was intact, and 2 parsers on 2 systems agreed on it.</li>
+        <li><strong>The family (Flag 4).</strong> The vendor the question names is gone from VirusTotal. AliCloud's name, the family labels and the popular label were all wrong, and no current name fit the 6-letter answer. I took the answer from a public write-up: threat intel goes stale, so the vendor and date belong next to any family name.</li>
+        <li><strong>The tooling.</strong> On macOS, The Sleuth Kit ignored <code>-z UTC</code>; <code>TZ=UTC</code> worked. In the VM, FTK Imager exported 0-byte files while reading the E01 over SMB; a verified local copy fixed it.</li>
+        <li><strong>Flags 5, 7 and 8</strong> I answered first from VirusTotal's Relations and Behavior tabs, then confirmed each one on disk for this write-up.</li>
+      </ul>
+
+      <h3>Hypothesis check</h3>
+      <ul>
+        <li><strong>Confirmed:</strong> delivery as a download, execution, persistence, SYSTEM privileges.</li>
+        <li><strong>Didn't hold:</strong> impact. Nothing in the image shows encryption or theft, and the only network activity is the second-stage download.</li>
+        <li><strong>Didn't expect:</strong> the real domain doing the delivery through a hosts file changed 2 minutes earlier – which also means an earlier intrusion. Amcache skipping the second stage, so only Prefetch and event 7045 show it ran.</li>
+      </ul>
+    </div>
+
+    <div class="note-box" style="margin-top:20px;">
+      <p><strong>One thing to carry forward:</strong> don't trust a hash computed from a deleted file. Check the data first, then cross-check against a hash Windows recorded itself, such as Amcache.</p>
+    </div>
+
+    <div class="related-box" style="margin-top:28px;">
+      <p>Lab: <a href="https://cyberdefenders.org/blueteam-ctf-challenges/sysinternals/">Sysinternals on CyberDefenders</a>. More write-ups: <a href="../labs.html">all write-ups</a>.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><a href="../labs.html">← Back to all write-ups</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
