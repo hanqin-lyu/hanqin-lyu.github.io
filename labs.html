@@ -42,8 +42,8 @@
     <p class="lede">Each write-up has 3 parts: what happened, with a timeline; how I found it, one step per flag; and how I would detect, respond and harden in a Microsoft environment.</p>
     <!-- build:lab-stats -->
     <div class="stat-row">
-      <div class="stat"><b>15</b><span>Write-ups published</span></div>
-      <div class="stat"><b>46</b><span>ATT&amp;CK techniques</span></div>
+      <div class="stat"><b>16</b><span>Write-ups published</span></div>
+      <div class="stat"><b>50</b><span>ATT&amp;CK techniques</span></div>
       <div class="stat"><b>SOC Tier 2</b><span>Current track</span></div>
     </div>
     <!-- /build:lab-stats -->
@@ -54,9 +54,9 @@
   <div class="wrap">
     <!-- build:lab-filters -->
     <div class="lab-filters" role="group" aria-label="Filter write-ups by category" hidden>
-      <button class="filter-chip" type="button" data-cat="all" aria-pressed="true">All <span class="count">15</span></button>
+      <button class="filter-chip" type="button" data-cat="all" aria-pressed="true">All <span class="count">16</span></button>
       <button class="filter-chip" type="button" data-cat="network" aria-pressed="false">Network forensics <span class="count">5</span></button>
-      <button class="filter-chip" type="button" data-cat="endpoint" aria-pressed="false">Endpoint forensics <span class="count">3</span></button>
+      <button class="filter-chip" type="button" data-cat="endpoint" aria-pressed="false">Endpoint forensics <span class="count">4</span></button>
       <button class="filter-chip" type="button" data-cat="intel" aria-pressed="false">Threat intel <span class="count">6</span></button>
       <button class="filter-chip" type="button" data-cat="cloud" aria-pressed="false">Cloud forensics <span class="count">1</span></button>
       <span class="filter-status" role="status" aria-live="polite"></span>
@@ -104,6 +104,13 @@
           <td class="mono">T1557.001<br>T1078<br>T1021.002</td>
           <td>Wireshark</td>
           <td class="nowrap"><a class="card-link" href="Labs/poisonedcredentials.html">Read<span class="sr-only"> the PoisonedCredentials write-up</span> →</a></td>
+        </tr>
+        <tr data-cat="endpoint">
+          <td><span class="lab-name">MeteorHit – Indra</span><span class="lab-sub">A malicious GPO runs a wiper as SYSTEM; Sysmon shows Defender exclusions, a deleted boot manager, a domain unjoin and a BreakWin screen locker, and the USN Journal shows a file overwritten then deleted</span><span class="lab-src">CyberDefenders · medium</span></td>
+          <td><span class="cat-label">Endpoint forensics</span></td>
+          <td class="mono">T1484.001<br>T1562.001<br>T1053.005<br>T1490<br>T1485</td>
+          <td>Event Log Explorer, Registry Explorer, EZ Tools, VirusTotal</td>
+          <td class="nowrap"><a class="card-link" href="Labs/meteorhit.html">Read<span class="sr-only"> the MeteorHit – Indra write-up</span> →</a></td>
         </tr>
         <tr data-cat="endpoint">
           <td><span class="lab-name">Sysinternals</span><span class="lab-sub">A hosts file sends www.sysinternals.com to a private IP; a disk image shows the fake download, its SHA-1 kept only in Amcache, and a second stage installed as a SYSTEM service named after VMware</span><span class="lab-src">CyberDefenders · medium</span></td>
@@ -340,7 +347,7 @@
         <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-virustotal-body">
           <span class="tool-name">VirusTotal</span>
           <span class="tool-tagline">Threat intelligence (hash search only, never upload)</span>
-          <span class="tool-count">Used in 9 labs</span>
+          <span class="tool-count">Used in 10 labs</span>
           <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button></h3>
         <div class="tool-body" id="tool-virustotal-body">
@@ -350,7 +357,7 @@
               <tr id="tool-virustotal-detection">
                 <td class="tool-cmd">Detection tab → vendor rows</td>
                 <td>Family identification: read individual vendor names, not just the consensus label</td>
-                <td class="tool-used"><a href="Labs/yellow-rat.html#use-virustotal-detection">Yellow RAT</a>, <a href="Labs/ramnit.html#use-virustotal-detection">Ramnit</a>, <a href="Labs/sysinternals.html#use-virustotal-detection">Sysinternals</a></td>
+                <td class="tool-used"><a href="Labs/yellow-rat.html#use-virustotal-detection">Yellow RAT</a>, <a href="Labs/ramnit.html#use-virustotal-detection">Ramnit</a>, <a href="Labs/sysinternals.html#use-virustotal-detection">Sysinternals</a>, <a href="Labs/meteorhit.html#use-virustotal-detection">MeteorHit – Indra</a></td>
               </tr>
               <tr id="tool-virustotal-details-names-history">
                 <td class="tool-cmd">Details → Names / History</td>
@@ -405,7 +412,7 @@
               <tr id="tool-virustotal-code-insights">
                 <td class="tool-cmd">Detection → Code insights</td>
                 <td>What a dropper writes and how it starts it (<code>infpub.dat</code> via <code>rundll32 …,#1</code>)</td>
-                <td class="tool-used"><a href="Labs/brabbit.html#use-virustotal-code-insights">BRabbit</a></td>
+                <td class="tool-used"><a href="Labs/brabbit.html#use-virustotal-code-insights">BRabbit</a>, <a href="Labs/meteorhit.html#use-virustotal-code-insights">MeteorHit – Indra</a></td>
               </tr>
             </tbody>
           </table>
@@ -645,7 +652,7 @@
         <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-kql-body">
           <span class="tool-name">KQL</span>
           <span class="tool-tagline">Microsoft Defender XDR / Sentinel<span class="tool-note">Untested – to be validated in the M365 BEC lab</span></span>
-          <span class="tool-count">Written for 8 labs</span>
+          <span class="tool-count">Written for 9 labs</span>
           <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button></h3>
         <div class="tool-body" id="tool-kql-body">
@@ -707,6 +714,11 @@
                 <td>A service binary dropped where no vendor installs one</td>
                 <td class="tool-used"><a href="Labs/sysinternals.html#use-kql-service-windows-root">Sysinternals</a></td>
               </tr>
+              <tr id="tool-kql-wiper-prep-commands">
+                <td class="tool-cmd"><code>DeviceProcessEvents</code> — <code>bcdedit /delete {9dea862c…}</code>, <code>unjoindomainorworkgroup</code> or <code>Add-MpPreference</code></td>
+                <td>A wiper preparing the host: boot manager deleted, domain left, Defender blinded</td>
+                <td class="tool-used"><a href="Labs/meteorhit.html#use-kql-wiper-prep-commands">MeteorHit – Indra</a></td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -755,7 +767,7 @@
         <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-ez-tools-body">
           <span class="tool-name">EZ Tools</span>
           <span class="tool-tagline">Eric Zimmerman&#x27;s Windows artefact parsers</span>
-          <span class="tool-count">Used in 1 lab</span>
+          <span class="tool-count">Used in 2 labs</span>
           <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button></h3>
         <div class="tool-body" id="tool-ez-tools-body">
@@ -766,6 +778,11 @@
                 <td class="tool-cmd"><code>AmcacheParser.exe -f Amcache.hve --csv out</code> → Timeline Explorer</td>
                 <td>SHA-1 and path of programs Windows inventoried, even after the file is deleted or overwritten</td>
                 <td class="tool-used"><a href="Labs/sysinternals.html#use-ez-tools-amcacheparser">Sysinternals</a></td>
+              </tr>
+              <tr id="tool-ez-tools-mftecmd-usn">
+                <td class="tool-cmd"><code>MFTECmd.exe -f &#x27;…\$Extend\$J&#x27; --csv out</code> → Timeline Explorer</td>
+                <td>The USN Journal as rows: a deleted file&#x27;s create, overwrite and delete with their USNs; single quotes in PowerShell keep <code>$J</code> from expanding</td>
+                <td class="tool-used"><a href="Labs/meteorhit.html#use-ez-tools-mftecmd-usn">MeteorHit – Indra</a></td>
               </tr>
             </tbody>
           </table>
@@ -786,6 +803,56 @@
                 <td class="tool-cmd">File → Verify Drive/Image</td>
                 <td>Recompute the image hash and compare it with the one stored at acquisition</td>
                 <td class="tool-used"><a href="Labs/sysinternals.html#use-ftk-imager-verify-image">Sysinternals</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tool-card" id="tool-event-log-explorer">
+        <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-event-log-explorer-body">
+          <span class="tool-name">Event Log Explorer</span>
+          <span class="tool-tagline">Windows event log viewer</span>
+          <span class="tool-count">Used in 1 lab</span>
+          <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button></h3>
+        <div class="tool-body" id="tool-event-log-explorer-body">
+          <table class="metrics-table tool-table">
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <tbody>
+              <tr id="tool-event-log-explorer-gpo-5312">
+                <td class="tool-cmd"><code>Microsoft-Windows-GroupPolicy%4Operational.evtx</code> → filter Event ID <code>5312</code></td>
+                <td>The GPOs a host applied; a new name next to <code>Default Domain Policy</code> is the push. Open the event – the pane can run names together</td>
+                <td class="tool-used"><a href="Labs/meteorhit.html#use-event-log-explorer-gpo-5312">MeteorHit – Indra</a></td>
+              </tr>
+              <tr id="tool-event-log-explorer-sysmon-1-find">
+                <td class="tool-cmd">Sysmon Operational → filter Event ID <code>1</code> → Find <code>expand</code> / <code>rar</code> / <code>schtasks</code> / <code>bcdedit</code> / <code>wmic</code></td>
+                <td>Each step&#x27;s full command line, user, PID, parent and hashes</td>
+                <td class="tool-used"><a href="Labs/meteorhit.html#use-event-log-explorer-sysmon-1-find">MeteorHit – Indra</a></td>
+              </tr>
+              <tr id="tool-event-log-explorer-sort-time-ascending">
+                <td class="tool-cmd">Click the <strong>Time</strong> column header → ascending</td>
+                <td>The log lists newest first – sort before any &quot;first&quot; question</td>
+                <td class="tool-used"><a href="Labs/meteorhit.html#use-event-log-explorer-sort-time-ascending">MeteorHit – Indra</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tool-card" id="tool-registry-explorer">
+        <h3><button class="tool-head" type="button" aria-expanded="true" aria-controls="tool-registry-explorer-body">
+          <span class="tool-name">Registry Explorer</span>
+          <span class="tool-tagline">Offline registry hive viewer</span>
+          <span class="tool-count">Used in 1 lab</span>
+          <svg class="tool-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button></h3>
+        <div class="tool-body" id="tool-registry-explorer-body">
+          <table class="metrics-table tool-table">
+            <thead><tr><th scope="col">Command / filter</th><th scope="col">Purpose</th><th scope="col">Used in</th></tr></thead>
+            <tbody>
+              <tr id="tool-registry-explorer-timezone-information">
+                <td class="tool-cmd">SYSTEM → <code>ControlSet001\Control\TimeZoneInformation</code></td>
+                <td>The host&#x27;s time zone; check daylight saving (<code>ActiveTimeBias</code>) before converting local times such as <code>schtasks /ST</code></td>
+                <td class="tool-used"><a href="Labs/meteorhit.html#use-registry-explorer-timezone-information">MeteorHit – Indra</a></td>
               </tr>
             </tbody>
           </table>

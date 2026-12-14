@@ -46,7 +46,7 @@
       "tagline": "Threat intelligence (hash search only, never upload)",
       "count": "labs",
       "rows": [
-        {"slug": "detection", "cmd": "Detection tab → vendor rows", "purpose": "Family identification: read individual vendor names, not just the consensus label", "used_in": ["yellow-rat", "ramnit", "sysinternals"]},
+        {"slug": "detection", "cmd": "Detection tab → vendor rows", "purpose": "Family identification: read individual vendor names, not just the consensus label", "used_in": ["yellow-rat", "ramnit", "sysinternals", "meteorhit"]},
         {"slug": "details-names-history", "cmd": "Details → Names / History", "purpose": "Original filename vs analyst renames; compile time vs first submission", "used_in": ["yellow-rat", "icedid"]},
         {"slug": "behavior-memory-pattern-urls", "cmd": "Behavior → Memory Pattern URLs", "purpose": "URLs the sample *intended* to reach (vs only those contacted)", "used_in": ["icedid"]},
         {"slug": "relations-contacted-domains", "cmd": "Relations → Contacted Domains (Created / Registrar)", "purpose": "Infrastructure pivot; compare `Created` to campaign date — WHOIS goes stale", "used_in": ["icedid", "ramnit"]},
@@ -57,7 +57,7 @@
         {"slug": "threat-categories-votes", "cmd": "Threat categories as votes", "purpose": "Category common to all samples = answer; minority labels (pua) are hedges", "used_in": ["3cx-supply-chain"]},
         {"slug": "search-ip-community", "cmd": "Search an **IP** → Community", "purpose": "No sample to hash (payload loaded remotely) → attribute via infrastructure; label as indirect", "used_in": ["reveal"]},
         {"slug": "relations-contacted-urls", "cmd": "Relations → Contacted URLs", "purpose": "What a sample fetched: next-stage URLs hiding behind image extensions", "used_in": ["phishstrike", "sysinternals"]},
-        {"slug": "code-insights", "cmd": "Detection → Code insights", "purpose": "What a dropper writes and how it starts it (`infpub.dat` via `rundll32 …,#1`)", "used_in": ["brabbit"]}
+        {"slug": "code-insights", "cmd": "Detection → Code insights", "purpose": "What a dropper writes and how it starts it (`infpub.dat` via `rundll32 …,#1`)", "used_in": ["brabbit", "meteorhit"]}
       ]
     },
     {
@@ -159,7 +159,8 @@
         {"slug": "rundll32-windows-dat", "cmd": "`DeviceProcessEvents` — `rundll32.exe` loading `\\Windows\\*.dat,#n`", "purpose": "A DLL disguised as a `.dat`", "used_in": ["brabbit"]},
         {"slug": "schtasks-system-tasks", "cmd": "`DeviceProcessEvents` — `schtasks /Create … SYSTEM` from `rundll32` or `cmd`", "purpose": "Malware-created SYSTEM tasks, with the task name extracted", "used_in": ["brabbit"]},
         {"slug": "hosts-file-modified", "cmd": "`DeviceFileEvents` — `hosts` under `\\System32\\drivers\\etc` created or modified", "purpose": "Local name-resolution hijack", "used_in": ["sysinternals"]},
-        {"slug": "service-windows-root", "cmd": "`DeviceRegistryEvents` — service `ImagePath` pointing at an `.exe` in the root of `C:\\Windows`", "purpose": "A service binary dropped where no vendor installs one", "used_in": ["sysinternals"]}
+        {"slug": "service-windows-root", "cmd": "`DeviceRegistryEvents` — service `ImagePath` pointing at an `.exe` in the root of `C:\\Windows`", "purpose": "A service binary dropped where no vendor installs one", "used_in": ["sysinternals"]},
+        {"slug": "wiper-prep-commands", "cmd": "`DeviceProcessEvents` — `bcdedit /delete {9dea862c…}`, `unjoindomainorworkgroup` or `Add-MpPreference`", "purpose": "A wiper preparing the host: boot manager deleted, domain left, Defender blinded", "used_in": ["meteorhit"]}
       ]
     },
     {
@@ -181,7 +182,8 @@
       "tagline": "Eric Zimmerman's Windows artefact parsers",
       "count": "labs",
       "rows": [
-        {"slug": "amcacheparser", "cmd": "`AmcacheParser.exe -f Amcache.hve --csv out` → Timeline Explorer", "purpose": "SHA-1 and path of programs Windows inventoried, even after the file is deleted or overwritten", "used_in": ["sysinternals"]}
+        {"slug": "amcacheparser", "cmd": "`AmcacheParser.exe -f Amcache.hve --csv out` → Timeline Explorer", "purpose": "SHA-1 and path of programs Windows inventoried, even after the file is deleted or overwritten", "used_in": ["sysinternals"]},
+        {"slug": "mftecmd-usn", "cmd": "`MFTECmd.exe -f '…\\$Extend\\$J' --csv out` → Timeline Explorer", "purpose": "The USN Journal as rows: a deleted file's create, overwrite and delete with their USNs; single quotes in PowerShell keep `$J` from expanding", "used_in": ["meteorhit"]}
       ]
     },
     {
@@ -191,6 +193,26 @@
       "count": "labs",
       "rows": [
         {"slug": "verify-image", "cmd": "File → Verify Drive/Image", "purpose": "Recompute the image hash and compare it with the one stored at acquisition", "used_in": ["sysinternals"]}
+      ]
+    },
+    {
+      "key": "event-log-explorer",
+      "name": "Event Log Explorer",
+      "tagline": "Windows event log viewer",
+      "count": "labs",
+      "rows": [
+        {"slug": "gpo-5312", "cmd": "`Microsoft-Windows-GroupPolicy%4Operational.evtx` → filter Event ID `5312`", "purpose": "The GPOs a host applied; a new name next to `Default Domain Policy` is the push. Open the event – the pane can run names together", "used_in": ["meteorhit"]},
+        {"slug": "sysmon-1-find", "cmd": "Sysmon Operational → filter Event ID `1` → Find `expand` / `rar` / `schtasks` / `bcdedit` / `wmic`", "purpose": "Each step's full command line, user, PID, parent and hashes", "used_in": ["meteorhit"]},
+        {"slug": "sort-time-ascending", "cmd": "Click the **Time** column header → ascending", "purpose": "The log lists newest first – sort before any \"first\" question", "used_in": ["meteorhit"]}
+      ]
+    },
+    {
+      "key": "registry-explorer",
+      "name": "Registry Explorer",
+      "tagline": "Offline registry hive viewer",
+      "count": "labs",
+      "rows": [
+        {"slug": "timezone-information", "cmd": "SYSTEM → `ControlSet001\\Control\\TimeZoneInformation`", "purpose": "The host's time zone; check daylight saving (`ActiveTimeBias`) before converting local times such as `schtasks /ST`", "used_in": ["meteorhit"]}
       ]
     }
   ]

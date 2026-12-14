@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeteorHit – a Group Policy push, a wiper and the files it erased</title>
+<meta name="description" content="A CyberDefenders endpoint forensics lab: a KAPE triage collection shows a malicious GPO named DeploySetup, Defender exclusions, a password-protected payload, a deleted boot manager, a BreakWin screen locker and a file overwritten then deleted – rebuilt from Sysmon, Group Policy logs, the registry and the USN Journal, with a Defender hunting query and a Sigma rule.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../style.css?v=df10ef41">
+<script src="../theme.js?v=a643122c" defer></script>
+<script src="../toc.js?v=d579afb4" defer></script>
+</head>
+<body class="write-up">
+
+<!-- build:nav -->
+<nav class="site-nav" aria-label="Main">
+  <div class="wrap">
+    <a class="nav-mark" href="../">Hanqin<span>Lyu</span></a>
+    <div class="nav-links">
+      <a href="../projects.html">Architecture</a>
+      <a href="../labs.html" aria-current="page">Write-ups</a>
+      <a href="../certifications.html">Certifications</a>
+      <a href="../index.html#about">About</a>
+      <a href="mailto:hello@hanqinlyu.com">Contact</a>
+      <span class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="../Hanqin_Lyu_Cloud_Security_Engineer_Resume.pdf">Resume ↓</a>
+        <button class="theme-toggle" type="button" aria-label="Switch colour theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>
+        </button>
+      </span>
+    </div>
+  </div>
+</nav>
+<!-- /build:nav -->
+
+<header class="hero" style="padding-bottom:48px;">
+  <div class="wrap">
+    <div class="eyebrow">Write-up / Endpoint forensics</div>
+    <h1 class="trim trim-on-load" style="max-width:24ch;">MeteorHit – a Group Policy push, a wiper and the files it erased</h1>
+    <p class="lede">With the domain already in their hands, the attackers push a <strong>GPO named DeploySetup</strong> that runs a batch file as SYSTEM. In 4 minutes the host unpacks a toolkit, blinds Defender, <strong>deletes its own boot manager</strong>, leaves the domain and locks the screen. Files are <strong>overwritten before they are deleted</strong>.</p>
+    <div class="badge-row">
+      <span class="badge azure">Sysmon</span>
+      <span class="badge azure">Event Log Explorer</span>
+      <span class="badge azure">MFTECmd</span>
+      <span class="badge azure">T1484.001</span>
+      <span class="badge azure">T1490</span>
+      <span class="badge azure">T1485</span>
+    </div>
+    <div class="meta-row">
+      <span><time datetime="2026-12-14">14 Dec 2026</time></span>
+      <span>·</span>
+      <span>CyberDefenders</span>
+      <span>·</span>
+      <span>Medium</span>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="summary" data-toc="Summary">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Summary</h2>
+      <p>The lab ships a KAPE triage collection from one of the wiped hosts, <code>DESKTOP-VBIOB4B</code>. Sysmon recorded almost every step with its full command line, so most of the attack reads in order from one log. The USN Journal keeps what the wiper erased.</p>
+    </div>
+    <div class="note-box">
+      <ul class="fact-list">
+        <li><strong>Source:</strong> <a href="https://cyberdefenders.org/blueteam-ctf-challenges/meteorhit-indra/">CyberDefenders – MeteorHit – Indra</a>.</li>
+        <li><strong>Evidence:</strong> a KAPE SANS Triage collection of drive C – registry hives, event logs, <code>$MFT</code>, <code>$LogFile</code> and the USN Journal (<code>$Extend\$J</code>) – analysed in the platform's cloud lab machine.</li>
+        <li><strong>Delivery:</strong> Group Policy. The domain was already compromised; a GPO named <code>DeploySetup</code> ran a batch file on each host as SYSTEM.</li>
+        <li><strong>Impact:</strong> boot manager deleted, host removed from the domain, screen locked by a BreakWin locker, files overwritten then deleted. Someone powered the systems down before the wipe finished.</li>
+        <li><strong>ATT&amp;CK:</strong> T1484.001 Group Policy modification, T1140 deobfuscate/decode files, T1027 obfuscated files, T1562.001 disable or modify tools, T1053.005 scheduled task, T1036.005 match legitimate name or location, T1490 inhibit system recovery, T1485 data destruction, T1491.001 internal defacement.</li>
+        <li><strong>Handling:</strong> everything was read with parsers in the platform's lab machine; nothing from the collection was run. The screen locker was looked up on VirusTotal by the SHA-256 that Sysmon recorded. The archive password appears in the text as an answer but is left out of the screenshots.</li>
+      </ul>
+    </div>
+
+    <h3 class="sub-head">Starting hypothesis</h3>
+    <p class="table-note" style="margin-top:0;">The scenario says the domain was compromised and wiper malware was deployed. A wiper pushed from Active Directory has to do these things. The last column says what the evidence showed.</p>
+    <div class="table-scroll" role="region" aria-label="Starting hypothesis" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Stage</th><th>Expected</th><th>Found</th></tr></thead>
+        <tbody>
+          <tr><td>Delivery</td><td>The domain's own distribution – Group Policy</td><td>Confirmed – GPO <code>DeploySetup</code> (Flag 1)</td></tr>
+          <tr><td>Execution</td><td>Scripts and the payload as SYSTEM</td><td>Confirmed – every process runs as <code>NT AUTHORITY\SYSTEM</code> (Flags 2 and 3)</td></tr>
+          <tr><td>Defence evasion</td><td>Something to keep antivirus quiet</td><td>Confirmed – Defender exclusions before the payload is unpacked (Flag 4)</td></tr>
+          <tr><td>Persistence</td><td>Run again after a reboot</td><td>Confirmed – a one-off task and a start-up task (Flags 5 and 8)</td></tr>
+          <tr><td>C2</td><td>Not needed by a wiper</td><td>None seen on this host</td></tr>
+          <tr><td>Impact</td><td>Stop recovery, then destroy data</td><td>Confirmed and more – boot manager deleted, domain left, screen locked, files overwritten and deleted (Flags 6, 7, 9 and 10)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-head" id="timeline">Timeline</h3>
+    <p class="table-note" style="margin-top:0;">All times UTC, 24 September 2024, from Sysmon and the Group Policy log. The host's own clock was on Pacific daylight time, UTC−7.</p>
+    <ol class="flag-timeline">
+      <li class="is-attacker">
+        <time class="ft-time">16:04:11</time>
+        <span class="ft-role">Delivery</span>
+        <p>The host's list of applicable Group Policy objects now includes <code>DeploySetup</code>.</p>
+        <a class="flag-chip" href="#flag-1">Flag 1</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">16:04:17</time>
+        <span class="ft-role">Execution</span>
+        <p><code>expand.exe</code> unpacks <code>env.cab</code> into <code>C:\ProgramData\Microsoft\env</code>.</p>
+        <a class="flag-chip" href="#flag-2">Flag 2</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">16:04:23</time>
+        <span class="ft-role">Evasion</span>
+        <p>PowerShell adds Defender exclusions, starting with <code>update.bat</code> and ending with <code>env.exe</code> at 16:04:41.</p>
+        <a class="flag-chip" href="#flag-4">Flag 4</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">16:04:43</time>
+        <span class="ft-role">Execution</span>
+        <p><code>Rar.exe</code> extracts the password-protected <code>ms.rar</code>; a SYSTEM task <code>mstask</code> is set to run <code>env.exe</code> once, 210 seconds later.</p>
+        <a class="flag-chip" href="#flag-3">Flag 3</a> <a class="flag-chip" href="#flag-5">Flag 5</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">16:08:01</time>
+        <span class="ft-role">Impact</span>
+        <p><code>wmic</code> takes the host out of the domain; <code>bcdedit</code> deletes the Windows Boot Manager.</p>
+        <a class="flag-chip" href="#flag-6">Flag 6</a> <a class="flag-chip" href="#flag-7">Flag 7</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">16:08:04</time>
+        <span class="ft-role">Persistence</span>
+        <p>A second task, <code>Aa153!EGzN</code>, runs <code>env.exe</code> as SYSTEM at every start-up.</p>
+        <a class="flag-chip" href="#flag-8">Flag 8</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">16:08:05</time>
+        <span class="ft-role">Impact</span>
+        <p><code>env.exe</code> starts <code>C:\temp\mssetup.exe /LOCK</code>, a BreakWin screen locker.</p>
+        <a class="flag-chip" href="#flag-9">Flag 9</a>
+      </li>
+      <li class="is-attacker">
+        <time class="ft-time">Later</time>
+        <span class="ft-role">Impact</span>
+        <p><code>msuser.reg</code> is overwritten, then deleted. I didn't record the journal time.</p>
+        <a class="flag-chip" href="#flag-10">Flag 10</a>
+      </li>
+    </ol>
+
+    <h3 class="sub-head">Pivot chain</h3>
+    <p class="table-note" style="margin-top:0;">How each clue turned into the next one. The questions came in a different order.</p>
+    <div class="table-scroll" role="region" aria-label="Pivot chain" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Clue in hand</th><th>Where I took it</th><th>What it gave</th></tr></thead>
+        <tbody>
+          <tr><td>The KAPE folder</td><td>Its layout under <code>Artifacts\C</code></td><td>Which hives, logs and NTFS files were collected</td></tr>
+          <tr><td>The SYSTEM hive</td><td>Registry Explorer, <code>TimeZoneInformation</code></td><td>Pacific time, UTC−7 on the day</td></tr>
+          <tr><td>"A GPO ran a script"</td><td>Group Policy log, event 5312</td><td><code>DeploySetup</code> and its first time, 16:04:11</td></tr>
+          <tr><td>16:04:11</td><td>Sysmon event 1, search <code>expand</code></td><td><code>env.cab</code> unpacked 6 seconds later</td></tr>
+          <tr><td>The <code>env</code> folder</td><td>Sysmon, search <code>rar</code> and <code>Add-MpPreference</code></td><td>Archive password; the Defender exclusions</td></tr>
+          <tr><td><code>env.exe</code></td><td>Sysmon, search <code>schtasks</code>, <code>wmic</code>, <code>bcdedit</code></td><td>2 tasks, the domain unjoin and the boot manager delete</td></tr>
+          <tr><td><code>/LOCK</code></td><td>The event's <code>Hashes</code> field, then VirusTotal</td><td>SHA-256 and the family name, BreakWin</td></tr>
+          <tr><td><code>msuser.reg</code></td><td>MFTECmd on <code>$J</code>, Timeline Explorer</td><td>Created, moved, overwritten, deleted – with USNs</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-head">Indicators</h3>
+    <div class="table-scroll" role="region" aria-label="Indicators of compromise" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Indicator</th><th>Type</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>DeploySetup</td><td>GPO</td><td>Delivery</td></tr>
+          <tr><td>SHA-256 074bcc51b77d8e35b96ed444dc479b2878bf61bf7b07e4d7bd4cf136cc3c0dce</td><td>Hash</td><td><code>mssetup.exe</code>, BreakWin screen locker</td></tr>
+          <tr><td>MD5 9a49102f53291a644bd14c8202d8fbe3</td><td>Hash</td><td><code>mssetup.exe</code></td></tr>
+          <tr><td>C:\ProgramData\Microsoft\env\ (<code>env.cab</code>, <code>ms.rar</code>, <code>Rar.exe</code>, <code>update.bat</code>, <code>env.exe</code>)</td><td>Folder</td><td>Toolkit and main payload</td></tr>
+          <tr><td>C:\temp\msconf.conf</td><td>File</td><td>Configuration passed to <code>env.exe</code></td></tr>
+          <tr><td>C:\temp\mssetup.exe, C:\temp\mscap.bmp</td><td>File</td><td>Screen locker and the image it shows</td></tr>
+          <tr><td>mstask, Aa153!EGzN</td><td>Scheduled task</td><td>Run <code>env.exe</code> as SYSTEM once and at start-up</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="analysis" data-toc="Analysis">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Analysis</h2>
+      <p>A triage collection keeps what Windows wrote down. Here Sysmon was installed, so the process log holds each command line, its user, its parent and the hash of the binary. Find one firm time, then read forward.</p>
+    </div>
+    <div class="prose">
+      <span class="use-anchor" id="use-registry-explorer-timezone-information"></span><p><strong>Setting the clock.</strong> In the SYSTEM hive, <code>ControlSet001\Control\TimeZoneInformation</code> gives <code>TimeZoneKeyName</code> <strong>Pacific Standard Time</strong>. In September that zone is on daylight time, so the host's local clock ran at UTC−7. Event Log Explorer in the lab machine showed UTC, matching Sysmon's own <code>UtcTime</code> field. The difference matters in Flag 5.</p>
+
+      <article class="flag-step" id="flag-1">
+        <h3><span class="flag-chip">Flag 1</span> The GPO: DeploySetup</h3>
+        <span class="use-anchor" id="use-event-log-explorer-gpo-5312"></span><p>The host is a victim, not the domain controller, so the GPO itself isn't here – only the record of the host applying it. <code>Microsoft-Windows-GroupPolicy%4Operational.evtx</code> holds 267 events. Event <strong>5312</strong> lists the GPOs that apply to the computer; filtering on it leaves 8. The one at 16:04:11 lists 2: the built-in <code>Default Domain Policy</code> and <strong>DeploySetup</strong>.</p>
+        <p>The description pane first showed them run together as <code>Default Domain PolicyDeploySetup</code>; opening the event shows one name per line.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/meteorhit/01-gpo-5312.jpg" alt="Event Log Explorer, GroupPolicy Operational filtered to event 5312: 4 events on 9/24/2024 and 9/25/2024; the 9/24/2024 4:04:11 PM event lists applicable Group Policy objects Default Domain Policy and DeploySetup" loading="lazy">
+          <p class="diagram-caption">A second GPO next to the default one.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-2">
+        <h3><span class="flag-chip">Flag 2</span> The staging file: C:\ProgramData\Microsoft\env\env.cab</h3>
+        <span class="use-anchor" id="use-event-log-explorer-sysmon-1-find"></span><p>The question describes a file "expanded using a built-in tool": <code>expand.exe</code>, which unpacks Microsoft cabinet files. <code>Microsoft-Windows-Sysmon%4Operational.evtx</code> holds 784 events; filtered to event 1 (process create) and searched for <code>expand</code>, it gives one hit at 16:04:17, 6 seconds after the GPO appears:</p>
+        <pre class="code-block" tabindex="0"><code>expand  "C:\ProgramData\Microsoft\env\env.cab" /F:* "C:\ProgramData\Microsoft\env"</code></pre>
+        <p>It runs as SYSTEM, as a GPO script does. The file is <strong>C:\ProgramData\Microsoft\env\env.cab</strong>, unpacked into the same folder – a path chosen to look like Microsoft's own.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/meteorhit/02-sysmon-expand.jpg" alt="Event Log Explorer, Sysmon event 1 at 2024-09-24 16:04:17.021: ProcessId 2492, Image C:\Windows\System32\expand.exe, Description LZ Expansion Utility, CommandLine expand C:\ProgramData\Microsoft\env\env.cab /F:* C:\ProgramData\Microsoft\env, User NT AUTHORITY\SYSTEM" loading="lazy">
+          <p class="diagram-caption">A signed Windows tool unpacks the toolkit.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-3">
+        <h3><span class="flag-chip">Flag 3</span> The archive password: hackemall</h3>
+        <p>The cabinet held its own copy of <code>Rar.exe</code>. A search for <code>rar</code> finds it at 16:04:43 extracting <code>C:\ProgramData\Microsoft\env\ms.rar</code> with <code>x</code>. RAR takes its password as <code>-p</code> followed directly by the password, so <code>-phackemall</code> means the password is <strong>hackemall</strong>. The screenshot is left out because it shows the password.</p>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-4">
+        <h3><span class="flag-chip">Flag 4</span> The first Defender exclusion: update.bat</h3>
+        <span class="use-anchor" id="use-event-log-explorer-sort-time-ascending"></span><p>A search for <code>Add-MpPreference</code> finds PowerShell adding <code>-ExclusionPath</code> entries between 16:04:23 and 16:04:41 – before <code>ms.rar</code> is opened, so the payload lands in folders Defender has already stopped scanning. Event Log Explorer lists the newest first, and my first pick was the last exclusion, <code>env.exe</code>. Sorted by time ascending, the first is <strong>update.bat</strong>:</p>
+        <pre class="code-block" tabindex="0"><code>powershell  -Command "Add-MpPreference -Force -ExclusionPath '"C:\ProgramData\Microsoft\env"\update.bat'"</code></pre>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/meteorhit/03-defender-exclusion.jpg" alt="Event Log Explorer, Sysmon event 1 sorted by time ascending: 4:04:23, 4:04:30 and 4:04:31 PM; the 16:04:23.810 event shows ProcessId 5944, powershell.exe, CommandLine Add-MpPreference -Force -ExclusionPath C:\ProgramData\Microsoft\env\update.bat" loading="lazy">
+          <p class="diagram-caption">Sorted oldest first: the batch file is excluded before anything else.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-5">
+        <h3><span class="flag-chip">Flag 5</span> The task delay: 210 seconds</h3>
+        <p>At 16:04:43 (UTC), <code>schtasks</code> creates a task:</p>
+        <pre class="code-block" tabindex="0"><code>schtasks /CREATE /SC ONCE /ST 09:08:13 /TN "mstask" /RL HIGHEST /RU SYSTEM /TR "\""C:\ProgramData\Microsoft\env\env.exe"\" C:\temp\msconf.conf"</code></pre>
+        <p><code>/ST</code> is the host's local time. 09:08:13 on Pacific daylight time is 16:08:13 UTC, so the task fires 3 minutes 30 seconds after it was created: <strong>210</strong> seconds. Subtracting the 2 times directly would give an answer 7 hours off.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/meteorhit/04-schtasks-once.jpg" alt="Event Log Explorer, Sysmon event 1 at 2024-09-24 16:04:43.912: ProcessId 3768, schtasks.exe from System32, CommandLine schtasks /CREATE /SC ONCE /ST 09:08:13 /TN mstask /RL HIGHEST /RU SYSTEM /TR C:\ProgramData\Microsoft\env\env.exe C:\temp\msconf.conf" loading="lazy">
+          <p class="diagram-caption">The start time is local; the event time is UTC.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-6">
+        <h3><span class="flag-chip">Flag 6</span> The domain unjoin: PID 7492</h3>
+        <p>A search for <code>wmic</code> finds the 32-bit WMIC at 16:08:01:</p>
+        <pre class="code-block" tabindex="0"><code>wmic  computersystem where name="DESKTOP-VBIOB4B" call unjoindomainorworkgroup</code></pre>
+        <p>Its <code>ProcessId</code> is <strong>7492</strong>. Leaving the domain cuts the host off from domain accounts, Group Policy and central management – it also gets in the way of anyone trying to fix it remotely.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/meteorhit/05-wmic-unjoin.jpg" alt="Event Log Explorer, Sysmon event 1 at 2024-09-24 16:08:01.227: ProcessId 7492, Image C:\Windows\SysWOW64\wbem\WMIC.exe, CommandLine wmic computersystem where name=DESKTOP-VBIOB4B call unjoindomainorworkgroup, User NT AUTHORITY\SYSTEM" loading="lazy">
+          <p class="diagram-caption">The host takes itself out of the domain.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-7">
+        <h3><span class="flag-chip">Flag 7</span> The boot manager delete</h3>
+        <p>A search for <code>bcdedit</code> finds this, also at 16:08:01:</p>
+        <pre class="code-block" tabindex="0"><code>C:\Windows\System32\cmd.exe /c C:\Windows\Sysnative\bcdedit.exe /delete {9dea862c-5cdd-4e70-acc1-f32b344d4795} /f</code></pre>
+        <p>The command never says "bootmgr". <code>{9dea862c-5cdd-4e70-acc1-f32b344d4795}</code> is the well-known GUID of the Windows Boot Manager entry, and <code>/f</code> forces the delete. The next boot fails. The parent <code>cmd.exe</code> runs from <code>SysWOW64</code> and reaches the 64-bit <code>bcdedit</code> through <code>Sysnative</code>: the program giving these orders is a 32-bit binary.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/meteorhit/06-bcdedit-bootmgr.jpg" alt="Event Log Explorer, Sysmon event 1 at 2024-09-24 16:08:01.614: ProcessId 7548, Image C:\Windows\SysWOW64\cmd.exe, CommandLine cmd.exe /c C:\Windows\Sysnative\bcdedit.exe /delete {9dea862c-5cdd-4e70-acc1-f32b344d4795} /f" loading="lazy">
+          <p class="diagram-caption">A 32-bit parent deletes the boot manager entry by its GUID.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-8">
+        <h3><span class="flag-chip">Flag 8</span> The start-up task: Aa153!EGzN</h3>
+        <p>The same <code>schtasks</code> search returns a second task at 16:08:04, created by the 32-bit <code>schtasks</code>:</p>
+        <pre class="code-block" tabindex="0"><code>schtasks /CREATE /SC ONSTART /TN "Aa153!EGzN" /RL HIGHEST /RU SYSTEM /TR "\"C:\ProgramData\Microsoft\env\env.exe\" \"C:\temp\msconf.conf\"" /F</code></pre>
+        <p><code>/SC ONSTART</code>, <code>/RL HIGHEST</code> and <code>/RU SYSTEM</code> match the question: it runs with the highest privileges at every start-up. The name, <strong>Aa153!EGzN</strong>, looks randomly generated – the boot manager is already gone, so the task matters only if someone repairs the boot.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/meteorhit/07-schtasks-onstart.jpg" alt="Event Log Explorer, Sysmon event 1 at 2024-09-24 16:08:04.833: ProcessId 4532, Image C:\Windows\SysWOW64\schtasks.exe, CommandLine schtasks /CREATE /SC ONSTART /TN Aa153!EGzN /RL HIGHEST /RU SYSTEM /TR C:\ProgramData\Microsoft\env\env.exe C:\temp\msconf.conf /F" loading="lazy">
+          <p class="diagram-caption">A random task name that starts the wiper at every boot.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-9">
+        <h3><span class="flag-chip">Flag 9</span> The screen locker: BreakWin</h3>
+        <p>At 16:08:05 <code>env.exe</code>, still running with <code>C:\temp\msconf.conf</code>, starts <code>"C:\temp\mssetup.exe" /LOCK</code>. The file has no version information, and Sysmon's <code>Hashes</code> field gives its MD5, SHA-256 and import hash.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/meteorhit/08-mssetup-hashes.jpg" alt="Event Log Explorer, Sysmon event 1 at 4:08:05 PM: CommandLine C:\temp\mssetup.exe /LOCK, IntegrityLevel System, Hashes MD5=9A49102F53291A644BD14C8202D8FBE3, SHA256=074BCC51B77D8E35B96ED444DC479B2878BF61BF7B07E4D7BD4CF136CC3C0DCE, IMPHASH=3F7F4308D43022646A21416C9A7AADC5, ParentImage C:\ProgramData\Microsoft\env\env.exe, ParentCommandLine env.exe C:\temp\msconf.conf" loading="lazy">
+          <p class="diagram-caption">The hash to look up, and env.exe as the parent.</p>
+        </div>
+        <span class="use-anchor" id="use-virustotal-detection"></span><p>On VirusTotal the SHA-256 is flagged by 51 of 69 vendors. The popular threat label is <code>trojan.breakwin/covn</code>, and AhnLab, AliCloud and ALYac all name <strong>BreakWin</strong>.</p>
+        <span class="use-anchor" id="use-virustotal-code-insights"></span><p>Code insights matches the <code>/LOCK</code> switch: the binary calls <code>BlockInput</code> to disable the keyboard and mouse, hides the cursor and draws <code>C:\temp\mscap.bmp</code> over a topmost, maximised window.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/meteorhit/09-vt-breakwin.jpg" alt="VirusTotal Detection for 074bcc51b77d8e35b96ed444dc479b2878bf61bf7b07e4d7bd4cf136cc3c0dce: Code insights describes a Windows screen locker using BlockInput, ShowCursor(0) and C:\temp\mscap.bmp; popular threat label trojan.breakwin/covn; family labels breakwin, covn, cryptinject; AhnLab-V3 Trojan/Win.BreakWin.C4572132, AliCloud Trojan:Win/BreakWin.A, ALYac Trojan.Agent.BreakWin" loading="lazy">
+          <p class="diagram-caption">AhnLab, AliCloud and ALYac agree on the family name.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+
+      <article class="flag-step" id="flag-10">
+        <h3><span class="flag-chip">Flag 10</span> The deleted file's USN: 11721008</h3>
+        <span class="use-anchor" id="use-ez-tools-mftecmd-usn"></span><p>NTFS logs every create, write, rename and delete in the USN Journal, <code>$Extend\$J</code>, and the log outlives the file. <strong>MFTECmd</strong> turned it into a CSV of 111,795 rows. In PowerShell the path needs single quotes – inside double quotes <code>$Extend</code> and <code>$J</code> are read as empty variables and the tool reports the file not found:</p>
+        <pre class="code-block" tabindex="0"><code>MFTECmd.exe -f 'C:\…\Artifacts\C\$Extend\$J' --csv C:\Users\Administrator\Desktop\usn</code></pre>
+        <p>In Timeline Explorer, <code>msuser.reg</code> has 12 rows:</p>
+        <div class="table-scroll" role="region" aria-label="USN records for msuser.reg" tabindex="0">
+          <table class="stack-table">
+            <thead><tr><th>USN</th><th>Update reasons</th><th>What it means</th></tr></thead>
+            <tbody>
+              <tr><td>10056648 – 10057048</td><td><code>FileCreate</code>, <code>DataExtend</code>, <code>BasicInfoChange</code>, <code>IndexableChange</code></td><td>Created and written</td></tr>
+              <tr><td>10059624 – 10059856</td><td><code>RenameOldName</code>, <code>RenameNewName</code></td><td>Moved: the parent MFT entry changes from 97053 to 99629</td></tr>
+              <tr><td>11720848, 11720928</td><td><code>DataOverwrite</code></td><td>Overwritten in place</td></tr>
+              <tr><td>11721008</td><td><code>FileDelete|Close</code></td><td>Deleted</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The deletion's USN is <strong>11721008</strong>. Overwrite then delete is what separates a wiper from ordinary clean-up: the data is gone before the name is.</p>
+        <div class="evidence">
+          <img width="1600" height="759" src="images/meteorhit/10-usn-msuser.jpg" alt="Timeline Explorer, MFTECmd $J output filtered on msuser.reg, 12 visible lines of 111,795: Update Sequence Numbers 10056648 to 10057048 FileCreate and DataExtend, 10059624 to 10059856 RenameOldName and RenameNewName, 11720848 and 11720928 DataOverwrite, 11721008 FileDelete|Close" loading="lazy">
+          <p class="diagram-caption">Created, moved, overwritten, deleted – the file is gone, the journal isn't.</p>
+        </div>
+        <a class="back-to-timeline" href="#timeline">↑ Timeline</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="response" data-toc="Response and hardening">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Response and hardening</h2>
+      <p>This host is one of many: the GPO is still live in the domain, and every machine that applies it will run the same chain. The domain comes first.</p>
+    </div>
+    <div class="prose">
+      <h3>Respond</h3>
+      <ol>
+        <li>On the domain controllers, disable and remove <code>DeploySetup</code>, then find who created it and how they got the rights – the domain compromise is not in this collection.</li>
+        <li>Find every host that applied the GPO (event 5312) and isolate the ones not yet powered off.</li>
+        <li>On each host, delete the tasks <code>mstask</code> and <code>Aa153!EGzN</code>, the <code>C:\ProgramData\Microsoft\env</code> folder and the files in <code>C:\temp</code>, and remove the Defender exclusions.</li>
+        <li>Rebuild the boot configuration or reimage, rejoin the domain and restore overwritten files from backup – the USN Journal shows what was lost, not its contents.</li>
+        <li>Block the hashes and sweep for the GPO name, task names and paths.</li>
+      </ol>
+
+      <h3>Detect it</h3>
+      <p>Sysmon made this lab readable. The same commands make a narrow hunt, written against the Defender XDR schema, not tuned, and not run against this lab:</p>
+      <span class="use-anchor" id="use-kql-wiper-prep-commands"></span><p><strong>Boot manager deletes, domain unjoins and Defender exclusions</strong></p>
+      <pre class="code-block" tabindex="0"><code>DeviceProcessEvents
+| where FileName in~ ("bcdedit.exe", "wmic.exe", "powershell.exe")
+| where ProcessCommandLine has_any ("/delete {9dea862c", "unjoindomainorworkgroup", "Add-MpPreference")
+| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine
+| order by Timestamp asc</code></pre>
+      <p><strong>The boot manager delete as a Sigma rule</strong> (written for this write-up, not tested):</p>
+      <pre class="code-block" tabindex="0"><code>title: Boot manager deleted with bcdedit
+status: experimental
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\bcdedit.exe'
+    CommandLine|contains|all:
+      - '/delete'
+      - '{9dea862c-5cdd-4e70-acc1-f32b344d4795}'
+  condition: selection
+falsepositives:
+  - Rebuilding a broken boot configuration
+level: critical</code></pre>
+
+      <h3>Harden</h3>
+    </div>
+    <div class="table-scroll" role="region" aria-label="Hardening controls" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>Control</th><th>How</th><th>Breaks the chain at</th></tr></thead>
+        <tbody>
+          <tr><td>Protect Group Policy</td><td>Tier 0 admin accounts only; alert on new or changed GPOs (5136, 5137) and on unknown names in 5312</td><td>Flag 1</td></tr>
+          <tr><td>Tamper protection</td><td>Defender tamper protection on, and exclusions managed centrally, not by local PowerShell</td><td>Flag 4</td></tr>
+          <tr><td>Application control</td><td>Block executables from <code>ProgramData</code> and <code>C:\temp</code></td><td>Flags 3 and 9</td></tr>
+          <tr><td>Process telemetry</td><td>Sysmon or an EDR with command lines, forwarded off the host before it is wiped</td><td>Flags 2 to 9</td></tr>
+          <tr><td>Recovery</td><td>Offline backups and a tested reimage process</td><td>Flags 7 and 10</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="method" data-toc="Method review">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Method review</h2>
+      <p>What I'd reuse on the next lab: where each fact lived, where I got stuck and which of the starting assumptions held.</p>
+    </div>
+
+    <h3 class="sub-head">Where to look</h3>
+    <div class="table-scroll" role="region" aria-label="Where to look" tabindex="0">
+      <table class="stack-table">
+        <thead><tr><th>I wanted to know</th><th>Where</th><th>Key field</th></tr></thead>
+        <tbody>
+          <tr><td>What KAPE collected</td><td><code>Artifacts\C</code>, original paths</td><td><code>config</code>, <code>winevt\Logs</code>, <code>$MFT</code>, <code>$Extend\$J</code></td></tr>
+          <tr><td>The host's time zone</td><td>SYSTEM hive, <code>ControlSet001\Control\TimeZoneInformation</code></td><td><code>TimeZoneKeyName</code>, <code>Bias</code>, <code>ActiveTimeBias</code></td></tr>
+          <tr><td>Which GPOs applied</td><td>GroupPolicy Operational log</td><td>Event 5312</td></tr>
+          <tr><td>What ran, and how</td><td>Sysmon Operational log (or Security 4688)</td><td>Event 1: <code>CommandLine</code>, <code>ProcessId</code>, <code>ParentImage</code>, <code>Hashes</code></td></tr>
+          <tr><td>Scheduled tasks</td><td>Sysmon event 1, <code>schtasks /CREATE</code></td><td><code>/SC</code>, <code>/ST</code> in local time, <code>/TN</code>, <code>/RU</code></td></tr>
+          <tr><td>A family name</td><td>Sysmon SHA-256, then VirusTotal</td><td>Popular threat label; vendor names</td></tr>
+          <tr><td>A deleted file's history</td><td>MFTECmd on <code>$J</code>, Timeline Explorer</td><td><code>Update Sequence Number</code>, <code>Update Reasons</code>, parent entry</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose">
+      <h3>Where I got stuck</h3>
+      <ul>
+        <li><strong>The GPO name (Flag 1).</strong> The description pane ran 2 names together and the XML tab rendered blank, so at first it looked as if no name was given. Opening the event showed one name per line.</li>
+        <li><strong>"First" (Flag 4).</strong> I picked the newest exclusion because the log lists newest first. Any first or earliest question needs the sort order checked.</li>
+        <li><strong>The delay (Flag 5).</strong> I knew the time zone mattered but not the daylight-saving offset; working it through gave UTC−7, not the 8 hours in <code>Bias</code>.</li>
+        <li><strong>The USN (Flag 10).</strong> MFTECmd reported the file not found until I swapped double quotes for single ones in PowerShell. Then the right column was off-screen, and the first number column, <code>Sequence Number</code>, belongs to the MFT entry – it is not the USN.</li>
+        <li><strong>The environment.</strong> New ground for me: Group Policy, a KAPE folder layout and Sysmon. The lab machine has no clipboard to the host, so I looked up the hash on VirusTotal from a screenshot, and the first session ran out of time.</li>
+      </ul>
+
+      <h3>Hypothesis check</h3>
+      <ul>
+        <li><strong>Confirmed:</strong> delivery through Group Policy, execution as SYSTEM, persistence and layered impact.</li>
+        <li><strong>Didn't hold:</strong> nothing to expect for C2, and nothing found.</li>
+        <li><strong>Didn't expect:</strong> the Defender exclusions landing before the payload was unpacked; a configuration file, <code>msconf.conf</code>, driving every step; <code>msuser.reg</code> being moved before it was wiped; and the 32-bit payload reaching 64-bit <code>bcdedit</code> through <code>Sysnative</code>.</li>
+      </ul>
+    </div>
+
+    <div class="note-box" style="margin-top:20px;">
+      <p><strong>One thing to carry forward:</strong> when Sysmon is there, anchor on one firm time and read process creation oldest first – the attack tells itself in order. When a file is gone, its history is still in <code>$J</code>.</p>
+    </div>
+
+    <div class="related-box" style="margin-top:28px;">
+      <p>Lab: <a href="https://cyberdefenders.org/blueteam-ctf-challenges/meteorhit-indra/">MeteorHit – Indra on CyberDefenders</a>. More write-ups: <a href="../labs.html">all write-ups</a>.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><a href="../labs.html">← Back to all write-ups</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
