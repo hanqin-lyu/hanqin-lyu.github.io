@@ -169,6 +169,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 
 和上面的 60 秒项目简报不是一回事：这里是独立页面，分析一段时间内的真实事件，并对照 ATT&CK、合规框架和我自己的 write-up。
 
+- **两种：** 威胁态势（eyebrow “Briefing / Threat landscape”，一段时间内的真实事件）和深度解读（eyebrow “Briefing / Deep dive”，一个技术点 + 一个公开案例 + 我自己的 lab 结果，badge 第一个写方向，如 “Identity and access”）。结构、快照、原稿和发布步骤两种相同。
 - **快照：** 每篇有一个截止日期（eyebrow “Briefing / Threat landscape”，日期行 “Snapshot as of 11 Dec 2026”），发布后不再更新，也没有 “last updated” 或更新记录；之后的进展写成新的 follow-up 简报。
 - **每句话都有着落：** 只写能在面试里讲清楚的内容。事实要有出处，判断写成我自己的看法；未经核实的说法（如攻击者在论坛上的叫卖）不写。Sources 只列正文引用过的链接，正文引用的外部链接也都要列进 Sources。没做过、也没计划做的实验不提，写清楚不在范围内即可。
 - **结构：** 套用 write-up 页面（`body.write-up`、`toc.js` 侧边目录）：页头是 eyebrow + 短 h1（手机上不超过 3 行）+ `.lede` 副标题 + badge + 日期行；每个 `##` 一个 `section[data-toc]`，正文放 `.prose`，有表格时放进 `.table-scroll` + `.stack-table`。Sources 里的裸 URL 写成 `a.source-url`（可断行，不撑宽页面）。站内链接写相对路径。
