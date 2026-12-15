@@ -145,7 +145,7 @@
       "key": "kql",
       "name": "KQL",
       "tagline": "Microsoft Defender XDR / Sentinel",
-      "note": "Untested – to be validated in the M365 BEC lab",
+      "note": "Untested",
       "verb": "Written for",
       "count": "rows",
       "rows": [

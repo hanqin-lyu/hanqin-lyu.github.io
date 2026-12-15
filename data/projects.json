@@ -114,19 +114,6 @@
       "summary": "A 4-stage intrusion investigated from the alert alone: 26 alerts, one incident, a client-facing report.",
       "tags": ["Defender for Endpoint", "KQL", "Atomic Red Team"],
       "href": "Projects/Endpoint-IR-Lab.html"
-    },
-    {
-      "layer": "04",
-      "track": "soc",
-      "status": "PLANNED",
-      "planned": true,
-      "featured": false,
-      "briefing": false,
-      "title": "M365 account compromise and BEC response in Defender XDR",
-      "teaser": "Phishing, OAuth consent persistence and payment fraud in an E5 tenant, investigated and reported.",
-      "summary": "Phishing, OAuth consent persistence and payment fraud in an E5 tenant, investigated and reported.",
-      "tags": ["Defender XDR", "Entra ID", "BEC"],
-      "href": "Projects/M365-BEC-IR-Lab.html"
     }
   ]
 }
