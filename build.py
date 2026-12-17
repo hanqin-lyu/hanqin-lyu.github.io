@@ -90,6 +90,8 @@ def section_of(page):
         return "projects"
     if page.name == "labs.html" or first == "Labs":
         return "labs"
+    if first == "Briefings":
+        return "briefings"
     if page.name == "certifications.html":
         return "certifications"
     return None
@@ -107,6 +109,7 @@ def render_nav(page, up):
     links = [
         link("projects", f"{up}projects.html", "Architecture"),
         link("labs", f"{up}labs.html", "Write-ups"),
+        link("briefings", f"{up}Briefings/index.html", "Briefings"),
         link("certifications", f"{up}certifications.html", "Certifications"),
         f'<a href="{about}">About</a>',
         f'<a href="{CONTACT}">Contact</a>',

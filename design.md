@@ -94,12 +94,13 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 
 | 页面 | 内容 | 增长方式 |
 |---|---|---|
-| `index.html` | hero（行动 + 悬念）、“What happened” 3 张简卡（每条方向一张，3 列）、最新 3 篇 write-up、“Latest briefing” 单卡（`#briefing`）、About（两段 + 两个证明链接） | 固定：只显示 `featured` 项目与最新 3 篇 write-up |
+| `index.html` | hero（行动 + 悬念）、“What happened” 3 张简卡（每条方向一张，3 列）、最新 3 篇 write-up、“Briefings” 简报卡（`#briefing`，两种简报各放最新一篇，最多 2 张，新的在前，标题行右侧 “All briefings →”）、About（两段 + 两个证明链接） | 固定：只显示 `featured` 项目与最新 3 篇 write-up |
 | `projects.html`（Architecture） | 侧栏三条方向（IAM / Cloud and AI / Blue team / SOC），悬停或点击切换右侧面板 | 加项目 = 在对应方向加卡片 |
 | `labs.html`（Write-ups） | 3 个统计数字 + 类别筛选标签 + write-up 表格（按类别分组，组内最新在前；不显示日期）+ Tools 手风琴 | 加 write-up = 加一行；它用到的命令加进 `data/tools.json` |
 | `certifications.html` | 按组列出全部认证，状态、签发方、日期、Verify 链接 | 加认证 = 加一行 |
 | `Projects/*.html`、`Labs/*.html` | 详情页与 lab 笔记 | 每篇一页 |
-| `Briefings/*.html` | 威胁态势简报（暂无导航项；入口是首页卡片和相关 write-up 页脚） | 每篇一页，见“威胁态势简报” |
+| `Briefings/index.html` | 简报列表页：`page-hero` + `card-grid cols-2` 简卡，每篇一张，新的在前；导航项 “Briefings” | 手写，每发布一篇加一张卡，见“威胁态势简报” |
+| `Briefings/*.html` | 威胁态势简报（入口是导航 “Briefings”、列表页、首页卡片和相关 write-up 页脚） | 每篇一页，见“威胁态势简报” |
 
 - **数据：** `data/projects.json`、`data/labs.json`、`data/tools.json`、`data/certifications.json`。未知值写字面量 `"TODO"`，页面上显示为 “date TODO” 等可见占位；没有 URL 时不出 “Verify →”，不留死链。
 - **生成：** 根目录 `build.py`（仅标准库）只替换页面里 `<!-- build:名字 -->…<!-- /build:名字 -->` 之间的区域，其余仍是手写 HTML。区域：`nav`（每页）、`featured`、`latest-labs`、`project-total`（首页）、`project-tracks`、`project-split`（Architecture）、`lab-stats`、`lab-filters`、`lab-rows`、`lab-tools`（Write-ups）、`cert-groups`（Certifications）。方向在 `data/projects.json` 的 `tracks` 里定义，每个项目用 `track` 字段归属；规划中且还没有设计页的项目不写 `href`，生成一张不可点击的卡片。`data/labs.json` 只列已发布的 write-up；`categories` 定义筛选顺序与颜色键，每篇的 `category` 必须在其中，否则 `build.py` 报错。生成后的 HTML 直接提交，GitHub Pages 没有构建步骤。`build.py` 同时给所有页面里本地 CSS / JS 的链接（`style.css`、`briefing.css`、`theme.js`、`site.js`、`toc.js`、`briefing.js`）加上 `?v=<文件内容 SHA-256 前 8 位>`：GitHub Pages 让浏览器把 CSS / JS 缓存 10 分钟，版本号一变浏览器就立刻取新文件，部署后不会出现“新 HTML 配旧样式”。所以改了这些文件也要运行一次 `python3 build.py`，否则 `--check` 会报页面过期。新增本地 CSS / JS 文件时把它加进 `build.py` 的 `ASSETS`。它还给每个本地 `<img>` 写上文件实际的 `width` / `height`（从 PNG / JPEG 文件头读取）：浏览器先留好位置，懒加载的截图不会在跳到 `#flag-N` / `#use-…` 之后把目标挤下去；CSS 仍用 `height: auto` 缩放。图片路径不存在时报错。
@@ -173,7 +174,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 - **快照：** 每篇有一个截止日期（eyebrow “Briefing / Threat landscape”，日期行 “Snapshot as of 11 Dec 2026”），发布后不再更新，也没有 “last updated” 或更新记录；之后的进展写成新的 follow-up 简报。
 - **每句话都有着落：** 只写能在面试里讲清楚的内容。事实要有出处，判断写成我自己的看法；未经核实的说法（如攻击者在论坛上的叫卖）不写。Sources 只列正文引用过的链接，正文引用的外部链接也都要列进 Sources。没做过、也没计划做的实验不提，写清楚不在范围内即可。
 - **结构：** 套用 write-up 页面（`body.write-up`、`toc.js` 侧边目录）：页头是 eyebrow + 短 h1（手机上不超过 3 行）+ `.lede` 副标题 + badge + 日期行；每个 `##` 一个 `section[data-toc]`，正文放 `.prose`，有表格时放进 `.table-scroll` + `.stack-table`。Sources 里的裸 URL 写成 `a.source-url`（可断行，不撑宽页面）。站内链接写相对路径。
-- **入口：** 暂不加导航项。首页 `#briefing` 放最新一篇的单卡（`project-card simple-card`，不带 `data-track`，所以 `--track` 取 azure）；相关 write-up 在页脚加一行 “Seen in the wild: …”。
+- **入口：** 导航项 “Briefings” 指向列表页 `Briefings/index.html`（`build.py` 生成导航，`Briefings/` 下的页面高亮这一项）。列表页和首页 `#briefing` 都是 `card-grid cols-2` 里的 `project-card simple-card`（不带 `data-track`，所以 `--track` 取 azure），新的在前。列表页每篇一张；首页每种（Deep dive / Threat landscape）只放最新一篇，最多 2 张。每张卡：`card-track` 写 eyebrow（“Briefing / Deep dive” 或 “Briefing / Threat landscape”）、`h3` 写标题、一行 “<导语> · snapshot as of D Mon YYYY”。首页标题 “Briefings”，右侧 “All briefings →”，说明行 “… The latest of each kind.”。简报页脚是 “← Back to all briefings”（链到列表页）。相关 write-up 在页脚加一行 “Seen in the wild: …”。
 
 ### 如何发布一篇简报
 
@@ -181,7 +182,10 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 - **原稿**：先写 Markdown 原稿，存为 `Briefings/src/<同名>.md`，和页面放在同一次提交里，“原文照录”才有据可查。
 1. 新页面 `Briefings/<主题>-<年份>.html`（kebab-case），复制最近一篇简报。hero：eyebrow “Briefing / Threat landscape”、`h1`、一句导语、`badge-row` 放对照的框架（ATT&CK、合规框架）、`meta-row` 写 `<time datetime="YYYY-MM-DD">Snapshot as of D Mon YYYY</time>`。
 2. 正文按原稿逐字转换（结构规则见上）。最后两节固定为 **What I haven't covered yet**（没覆盖的事件和原因）和 **Sources**（每条来源带链接和日期）。
-3. 首页 `index.html` 的 `#briefing` 卡片**手动**换成新的一篇（不在 `build.py` 管理范围内）：`href`、`h3` 标题、一行 “<导语> · snapshot as of D Mon YYYY”。
+3. **手动**更新两处卡片（都不在 `build.py` 管理范围内），每张卡写 `href`、`card-track`、`h3` 标题、一行 “<导语> · snapshot as of D Mon YYYY”：
+   - 列表页 `Briefings/index.html`：最前面加一张新卡（日期包在 `<time datetime>` 里），旧卡保留。
+   - 首页 `index.html` 的 `#briefing`：用新卡**替换**同一种（Deep dive / Threat landscape）的旧卡，另一种不动；两张卡按日期排，新的在前。
+   新页面页脚写 “← Back to all briefings”。
 4. 和简报里的模式相关的 write-up，页脚 “← Back to all write-ups” 下面加或替换 “Seen in the wild: <简报链接> (briefing)” 这一行；旧简报的反链换成新的，同一篇 write-up 页脚只留一行。
 5. 运行 `python3 build.py`，再按 `docs/publishing.md` 的“发布前检查”走一遍。
 
@@ -206,6 +210,7 @@ Trim 是本系统唯一的“强调动效”，灵感来自柜门上的两根拉
 
 ## 补充项（本次完善）
 
+- 新增简报列表页 `Briefings/index.html` 和导航项 “Briefings”（`build.py` 生成，`Briefings/` 下高亮）；首页 “Latest briefing” 单卡改为 “Briefings”：两种简报各放最新一篇（`card-grid cols-2`，最多 2 张）+ “All briefings →”；简报页脚改为 “← Back to all briefings”。
 - 新增 `Briefings/` 威胁态势简报页、首页 “Latest briefing” 卡片（`.project-card:not([data-track])` 用 azure）和 5 篇被引用 write-up 的页脚反链；`.source-url` 让长链接断行。
 - 新增 dark 主题，以及 `on-azure` 前景色 token。
 - 把源站硬编码的颜色提升为 token：`azure-line`、`verified-line`、`warn`、`warn-tint`、`warn-line`、`warn-ink`、`warn-ink-strong`。
