@@ -10,26 +10,22 @@
     if (target) target.classList.toggle('trim-replay');
   });
 
-  // Clicking a project card: open the trim under its title, then go to the project page,
-  // where the page title closes the same trim. Modified clicks and reduced motion go straight through.
+  // Start the trim without holding up native link navigation.
   // "60-sec briefing →" inside a card goes to the same page, straight to its briefing (#briefing).
   document.addEventListener('click', function (e) {
     var card = e.target.closest('a.project-card');
     if (!card || e.defaultPrevented || e.button !== 0) return;
     var toBriefing = !!e.target.closest('[data-briefing]');
-    var dest = card.href + (toBriefing ? '#briefing' : '');
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
-      if (toBriefing) { e.preventDefault(); window.open(dest, '_blank', 'noopener'); }
+      if (toBriefing) { e.preventDefault(); window.open(card.href + '#briefing', '_blank', 'noopener'); }
       return;
     }
     var title = card.querySelector('.trim');
-    if (!title || reduceMotion.matches) {
-      if (toBriefing) { e.preventDefault(); window.location.href = dest; }
-      return;
+    if (title && !reduceMotion.matches) title.classList.add('trim-play');
+    if (toBriefing) {
+      e.preventDefault();
+      window.location.href = card.href + '#briefing';
     }
-    e.preventDefault();
-    title.classList.add('trim-play');
-    setTimeout(function () { window.location.href = dest; }, 600);
   });
   // Coming back with the browser's Back button: reset the card so it can play again.
   window.addEventListener('pageshow', function () {

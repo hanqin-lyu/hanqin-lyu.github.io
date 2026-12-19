@@ -780,7 +780,7 @@ a.flag-chip:hover, a.flag-chip:focus-visible { background: var(--azure); color: 
 .flag-timeline p strong { color: var(--ink); }
 .ft-flags { display: flex; gap: var(--space-6); flex-wrap: wrap; justify-content: flex-end; }
 /* Analysis steps: the step a flag points at lights up briefly. */
-.flag-step { padding: var(--space-4) 0 var(--space-8) var(--space-20); border-left: var(--border-accent) solid transparent; margin-left: calc(-1 * var(--space-20) - var(--border-accent)); transition: border-color .3s ease; }
+.flag-step { padding: var(--space-4) 0 var(--space-8) var(--space-20); border-left: var(--border-accent) solid transparent; margin-left: calc(-1 * var(--space-20) - var(--border-accent)); transition: border-color .3s ease; overflow-wrap: anywhere; }
 .flag-step + .flag-step { margin-top: var(--space-28); }
 .flag-step h3 { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; margin-top: 0; }
 .flag-step:target { border-left-color: var(--azure); animation: flag-hit 1.6s ease-out; }
@@ -864,13 +864,9 @@ a.flag-chip:hover, a.flag-chip:focus-visible { background: var(--azure); color: 
   .track-name { font-size: 14px; line-height: 1.25; }
 }
 
-@media (max-width: 640px) {
-  .hero { padding: var(--space-64) 0 var(--space-48); }
-  .hero h1 { font-size: 32px; }
-  .section { padding: var(--space-48) 0; }
-
-  /* Phones: the nav needs ~700px on one row, so it becomes two rows —
-     wordmark, Resume and theme toggle on top, the page links underneath. */
+/* Switch to the existing stacked nav before the links crowd the wordmark. */
+@media (max-width: 800px) {
+  :root { --scroll-offset: 116px; }
   .site-nav .wrap {
     position: relative;
     flex-direction: column;
@@ -882,9 +878,19 @@ a.flag-chip:hover, a.flag-chip:focus-visible { background: var(--azure); color: 
     row-gap: var(--space-10);
   }
   .nav-mark { line-height: 32px; }
-  /* The 5 links wrap onto a second row on narrow phones rather than scroll. */
   .nav-links { gap: var(--space-8) var(--space-12); flex-wrap: wrap; }
   .nav-links > a { font-size: 13.5px; }
+  .nav-actions { position: absolute; top: var(--space-14); right: var(--space-24); }
+}
+
+@media (max-width: 640px) {
+  .hero { padding: var(--space-64) 0 var(--space-48); }
+  .hero h1 { font-size: 32px; }
+  .write-up .hero h1 { overflow-wrap: anywhere; }
+  .section { padding: var(--space-48) 0; }
+  .section .wrap > .stack-table { display: block; overflow-x: auto; }
+  .track-cards .card-top { flex-wrap: wrap; }
+  .track-cards .card-top h3 { flex: 1 1 0; }
   .card-grid.cols-2, .card-grid.cols-3 { grid-template-columns: 1fr; }
   .track-list { position: static; }
   .page-hero { padding: var(--space-48) 0 var(--space-36); }
@@ -898,6 +904,9 @@ a.flag-chip:hover, a.flag-chip:focus-visible { background: var(--azure); color: 
   .tool-table tr:last-child { border-bottom: none; }
   .tool-table td { padding: 0; border: 0; }
   .tool-table td + td { margin-top: var(--space-6); }
-  .nav-actions { position: absolute; top: var(--space-14); right: var(--space-24); }
-  [id] { scroll-margin-top: 116px; }
+}
+
+/* Leave room for the extra row when the navigation links wrap. */
+@media (max-width: 480px) {
+  :root { --scroll-offset: 132px; }
 }
