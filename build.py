@@ -273,7 +273,7 @@ def render_lab_rows(page, up):
         tools = ", ".join(e(t) for t in lab["tools"])
         key = CAT_KEY[lab["category"]]
         rows.append(f"""<tr data-cat="{key}">
-          <td><span class="lab-name">{e(lab['title'])}</span><span class="lab-sub">{e(lab['subtitle'])}</span><span class="lab-src">{e(lab['platform'])} · {e(lab['difficulty'])}</span></td>
+          <td><a class="lab-name" href="{up}{url(lab['href'])}">{e(lab['title'])}</a><span class="lab-sub">{e(lab['subtitle'])}</span><span class="lab-src">{e(lab['platform'])} · {e(lab['difficulty'])}</span></td>
           <td><span class="cat-label">{e(lab['category'])}</span></td>
           <td class="mono">{attack}</td>
           <td>{tools}</td>

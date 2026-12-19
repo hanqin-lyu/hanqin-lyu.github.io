@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=546849fb">
+<link rel="stylesheet" href="style.css?v=64de3793">
 <script src="theme.js?v=a643122c" defer></script>
 </head>
 <body>
@@ -53,6 +53,14 @@
 
 <main class="page-main">
   <div class="wrap">
+    <div class="lab-search" role="search" aria-label="Write-ups" hidden>
+      <label class="search-field">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" aria-label="Search write-ups by title, summary, tool or ATT&amp;CK ID"
+               placeholder="Title, tool or ATT&amp;CK ID" spellcheck="false" aria-controls="write-ups">
+      </label>
+      <button type="button" class="btn btn-secondary search-reset" hidden>Reset</button>
+    </div>
     <!-- build:lab-filters -->
     <div class="lab-filters" role="group" aria-label="Filter write-ups by category" hidden>
       <button class="filter-chip" type="button" data-cat="all" aria-pressed="true">All <span class="count">16</span></button>
@@ -63,7 +71,7 @@
       <span class="filter-status" role="status" aria-live="polite"></span>
     </div>
     <!-- /build:lab-filters -->
-    <div class="table-box" role="region" aria-label="Write-ups" tabindex="0">
+    <div class="table-box" id="write-ups" role="region" aria-label="Write-ups" tabindex="0">
       <table class="metrics-table lab-table">
         <caption class="sr-only">Lab write-ups, grouped by category, newest first within each</caption>
         <thead>
@@ -72,112 +80,112 @@
         <tbody>
         <!-- build:lab-rows -->
         <tr data-cat="network">
-          <td><span class="lab-name">XXE Infiltration</span><span class="lab-sub">XXE on an upload form leaks database credentials; the attacker logs in to an exposed MySQL and leaves a web shell</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><a class="lab-name" href="Labs/xxe-infiltration.html">XXE Infiltration</a><span class="lab-sub">XXE on an upload form leaks database credentials; the attacker logs in to an exposed MySQL and leaves a web shell</span><span class="lab-src">CyberDefenders · easy</span></td>
           <td><span class="cat-label">Network forensics</span></td>
           <td class="mono">T1190<br>T1552.001<br>T1078<br>T1505.003</td>
           <td>Wireshark</td>
           <td class="nowrap"><a class="card-link" href="Labs/xxe-infiltration.html">Read<span class="sr-only"> the XXE Infiltration write-up</span> →</a></td>
         </tr>
         <tr data-cat="network">
-          <td><span class="lab-name">DanaBot</span><span class="lab-sub">A fake login page delivers an obfuscated JavaScript dropper that runs DanaBot through rundll32</span><span class="lab-src">CyberDefenders · medium</span></td>
+          <td><a class="lab-name" href="Labs/danabot.html">DanaBot</a><span class="lab-sub">A fake login page delivers an obfuscated JavaScript dropper that runs DanaBot through rundll32</span><span class="lab-src">CyberDefenders · medium</span></td>
           <td><span class="cat-label">Network forensics</span></td>
           <td class="mono">T1059.007<br>T1105<br>T1218.011<br>T1070.004</td>
           <td>Wireshark, webcrack, VirusTotal</td>
           <td class="nowrap"><a class="card-link" href="Labs/danabot.html">Read<span class="sr-only"> the DanaBot write-up</span> →</a></td>
         </tr>
         <tr data-cat="network">
-          <td><span class="lab-name">Tomcat Takeover</span><span class="lab-sub">Port scan, default Tomcat Manager login, WAR upload, reverse shell and cron persistence</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><a class="lab-name" href="Labs/tomcat-takeover.html">Tomcat Takeover</a><span class="lab-sub">Port scan, default Tomcat Manager login, WAR upload, reverse shell and cron persistence</span><span class="lab-src">CyberDefenders · easy</span></td>
           <td><span class="cat-label">Network forensics</span></td>
           <td class="mono">T1110.001<br>T1078.001<br>T1505.003<br>T1053.003</td>
           <td>Wireshark</td>
           <td class="nowrap"><a class="card-link" href="Labs/tomcat-takeover.html">Read<span class="sr-only"> the Tomcat Takeover write-up</span> →</a></td>
         </tr>
         <tr data-cat="network">
-          <td><span class="lab-name">PsExec Hunt</span><span class="lab-sub">PsExec over SMB from one workstation to 2 more with a shared local admin account</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><a class="lab-name" href="Labs/psexec-hunt.html">PsExec Hunt</a><span class="lab-sub">PsExec over SMB from one workstation to 2 more with a shared local admin account</span><span class="lab-src">CyberDefenders · easy</span></td>
           <td><span class="cat-label">Network forensics</span></td>
           <td class="mono">T1021.002<br>T1570<br>T1569.002<br>T1078.003</td>
           <td>Wireshark</td>
           <td class="nowrap"><a class="card-link" href="Labs/psexec-hunt.html">Read<span class="sr-only"> the PsExec Hunt write-up</span> →</a></td>
         </tr>
         <tr data-cat="network">
-          <td><span class="lab-name">PoisonedCredentials</span><span class="lab-sub">LLMNR/NBT-NS poisoning to credential theft and SMB lateral movement</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><a class="lab-name" href="Labs/poisonedcredentials.html">PoisonedCredentials</a><span class="lab-sub">LLMNR/NBT-NS poisoning to credential theft and SMB lateral movement</span><span class="lab-src">CyberDefenders · easy</span></td>
           <td><span class="cat-label">Network forensics</span></td>
           <td class="mono">T1557.001<br>T1078<br>T1021.002</td>
           <td>Wireshark</td>
           <td class="nowrap"><a class="card-link" href="Labs/poisonedcredentials.html">Read<span class="sr-only"> the PoisonedCredentials write-up</span> →</a></td>
         </tr>
         <tr data-cat="endpoint">
-          <td><span class="lab-name">MeteorHit – Indra</span><span class="lab-sub">A malicious GPO runs a wiper as SYSTEM; Sysmon shows Defender exclusions, a deleted boot manager, a domain unjoin and a BreakWin screen locker, and the USN Journal shows a file overwritten then deleted</span><span class="lab-src">CyberDefenders · medium</span></td>
+          <td><a class="lab-name" href="Labs/meteorhit.html">MeteorHit – Indra</a><span class="lab-sub">A malicious GPO runs a wiper as SYSTEM; Sysmon shows Defender exclusions, a deleted boot manager, a domain unjoin and a BreakWin screen locker, and the USN Journal shows a file overwritten then deleted</span><span class="lab-src">CyberDefenders · medium</span></td>
           <td><span class="cat-label">Endpoint forensics</span></td>
           <td class="mono">T1484.001<br>T1562.001<br>T1053.005<br>T1490<br>T1485</td>
           <td>Event Log Explorer, Registry Explorer, EZ Tools, VirusTotal</td>
           <td class="nowrap"><a class="card-link" href="Labs/meteorhit.html">Read<span class="sr-only"> the MeteorHit – Indra write-up</span> →</a></td>
         </tr>
         <tr data-cat="endpoint">
-          <td><span class="lab-name">Sysinternals</span><span class="lab-sub">A hosts file sends www.sysinternals.com to a private IP; a disk image shows the fake download, its SHA-1 kept only in Amcache, and a second stage installed as a SYSTEM service named after VMware</span><span class="lab-src">CyberDefenders · medium</span></td>
+          <td><a class="lab-name" href="Labs/sysinternals.html">Sysinternals</a><span class="lab-sub">A hosts file sends www.sysinternals.com to a private IP; a disk image shows the fake download, its SHA-1 kept only in Amcache, and a second stage installed as a SYSTEM service named after VMware</span><span class="lab-src">CyberDefenders · medium</span></td>
           <td><span class="cat-label">Endpoint forensics</span></td>
           <td class="mono">T1565.001<br>T1036.005<br>T1204.002<br>T1105<br>T1543.003</td>
           <td>The Sleuth Kit, FTK Imager, EZ Tools, VirusTotal</td>
           <td class="nowrap"><a class="card-link" href="Labs/sysinternals.html">Read<span class="sr-only"> the Sysinternals write-up</span> →</a></td>
         </tr>
         <tr data-cat="endpoint">
-          <td><span class="lab-name">Reveal</span><span class="lab-sub">One hidden PowerShell command line mounts a WebDAV share and runs a DLL through rundll32; the C2 IP ties it to StrelaStealer</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><a class="lab-name" href="Labs/reveal.html">Reveal</a><span class="lab-sub">One hidden PowerShell command line mounts a WebDAV share and runs a DLL through rundll32; the C2 IP ties it to StrelaStealer</span><span class="lab-src">CyberDefenders · easy</span></td>
           <td><span class="cat-label">Endpoint forensics</span></td>
           <td class="mono">T1218.011<br>T1059.001<br>T1564.003<br>T1105<br>T1571</td>
           <td>Volatility 3, VirusTotal</td>
           <td class="nowrap"><a class="card-link" href="Labs/reveal.html">Read<span class="sr-only"> the Reveal write-up</span> →</a></td>
         </tr>
         <tr data-cat="endpoint">
-          <td><span class="lab-name">Ramnit</span><span class="lab-sub">Volatility 3 narrows 130 processes to a fake ChromeSetup.exe calling a C2 one second after launch</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><a class="lab-name" href="Labs/ramnit.html">Ramnit</a><span class="lab-sub">Volatility 3 narrows 130 processes to a fake ChromeSetup.exe calling a C2 one second after launch</span><span class="lab-src">CyberDefenders · easy</span></td>
           <td><span class="cat-label">Endpoint forensics</span></td>
           <td class="mono">T1036.005<br>T1204.002<br>T1571</td>
           <td>Volatility 3, VirusTotal</td>
           <td class="nowrap"><a class="card-link" href="Labs/ramnit.html">Read<span class="sr-only"> the Ramnit write-up</span> →</a></td>
         </tr>
         <tr data-cat="intel">
-          <td><span class="lab-name">BRabbit</span><span class="lab-sub">A lookalike CEO email delivers a Bad Rabbit dropper; sandbox reports and UTF-16 strings show infpub.dat, 2 SYSTEM tasks, a DiskCryptor driver and a modified bootloader, tied to Sandworm</span><span class="lab-src">CyberDefenders · medium</span></td>
+          <td><a class="lab-name" href="Labs/brabbit.html">BRabbit</a><span class="lab-sub">A lookalike CEO email delivers a Bad Rabbit dropper; sandbox reports and UTF-16 strings show infpub.dat, 2 SYSTEM tasks, a DiskCryptor driver and a modified bootloader, tied to Sandworm</span><span class="lab-src">CyberDefenders · medium</span></td>
           <td><span class="cat-label">Threat intel</span></td>
           <td class="mono">T1053.005<br>T1566.001<br>T1071.001<br>T1486<br>T1495</td>
           <td>ANY.RUN, PhishTool, CyberChef, VirusTotal</td>
           <td class="nowrap"><a class="card-link" href="Labs/brabbit.html">Read<span class="sr-only"> the BRabbit write-up</span> →</a></td>
         </tr>
         <tr data-cat="intel">
-          <td><span class="lab-name">PhishStrike</span><span class="lab-sub">A receipt email links to a loader server; URLhaus splits it into a coin miner, BitRAT and AsyncRAT, and sandboxes show a Run key, a 50-second sleep and a Telegram bot</span><span class="lab-src">CyberDefenders · medium</span></td>
+          <td><a class="lab-name" href="Labs/phishstrike.html">PhishStrike</a><span class="lab-sub">A receipt email links to a loader server; URLhaus splits it into a coin miner, BitRAT and AsyncRAT, and sandboxes show a Run key, a 50-second sleep and a Telegram bot</span><span class="lab-src">CyberDefenders · medium</span></td>
           <td><span class="cat-label">Threat intel</span></td>
           <td class="mono">T1566.002<br>T1547.001<br>T1497.003<br>T1102.002<br>T1496</td>
           <td>PhishTool, URLhaus, ANY.RUN, CyberChef, VirusTotal</td>
           <td class="nowrap"><a class="card-link" href="Labs/phishstrike.html">Read<span class="sr-only"> the PhishStrike write-up</span> →</a></td>
         </tr>
         <tr data-cat="intel">
-          <td><span class="lab-name">3CX Supply Chain</span><span class="lab-sub">The vendor&#x27;s own signed installer drops two trojanised DLLs that the real app side-loads; the family label pivots to Lazarus Group</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><a class="lab-name" href="Labs/3cx-supply-chain.html">3CX Supply Chain</a><span class="lab-sub">The vendor&#x27;s own signed installer drops two trojanised DLLs that the real app side-loads; the family label pivots to Lazarus Group</span><span class="lab-src">CyberDefenders · easy</span></td>
           <td><span class="cat-label">Threat intel</span></td>
           <td class="mono">T1195.002<br>T1574.002<br>T1497<br>T1027</td>
           <td>VirusTotal</td>
           <td class="nowrap"><a class="card-link" href="Labs/3cx-supply-chain.html">Read<span class="sr-only"> the 3CX Supply Chain write-up</span> →</a></td>
         </tr>
         <tr data-cat="intel">
-          <td><span class="lab-name">IcedID</span><span class="lab-sub">An Excel 4.0 macro lure pulls IcedID from 5 redundant domains; the delivery pattern points to TA551</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><a class="lab-name" href="Labs/icedid.html">IcedID</a><span class="lab-sub">An Excel 4.0 macro lure pulls IcedID from 5 redundant domains; the delivery pattern points to TA551</span><span class="lab-src">CyberDefenders · easy</span></td>
           <td><span class="cat-label">Threat intel</span></td>
           <td class="mono">T1105<br>T1204.002<br>T1036.008</td>
           <td>VirusTotal</td>
           <td class="nowrap"><a class="card-link" href="Labs/icedid.html">Read<span class="sr-only"> the IcedID write-up</span> →</a></td>
         </tr>
         <tr data-cat="intel">
-          <td><span class="lab-name">Yellow RAT</span><span class="lab-sub">One hash identified as Yellow Cockatoo, then enriched with its host artefact and C2</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><a class="lab-name" href="Labs/yellow-rat.html">Yellow RAT</a><span class="lab-sub">One hash identified as Yellow Cockatoo, then enriched with its host artefact and C2</span><span class="lab-src">CyberDefenders · easy</span></td>
           <td><span class="cat-label">Threat intel</span></td>
           <td class="mono">T1071.001<br>T1082</td>
           <td>VirusTotal</td>
           <td class="nowrap"><a class="card-link" href="Labs/yellow-rat.html">Read<span class="sr-only"> the Yellow RAT write-up</span> →</a></td>
         </tr>
         <tr data-cat="intel">
-          <td><span class="lab-name">GrabThePhisher</span><span class="lab-sub">A PancakeSwap clone with a fake MetaMask page sends seed phrases to a Telegram bot</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><a class="lab-name" href="Labs/grabthephisher.html">GrabThePhisher</a><span class="lab-sub">A PancakeSwap clone with a fake MetaMask page sends seed phrases to a Telegram bot</span><span class="lab-src">CyberDefenders · easy</span></td>
           <td><span class="cat-label">Threat intel</span></td>
           <td class="mono">T1056.003<br>T1566<br>T1567</td>
           <td>VS Code</td>
           <td class="nowrap"><a class="card-link" href="Labs/grabthephisher.html">Read<span class="sr-only"> the GrabThePhisher write-up</span> →</a></td>
         </tr>
         <tr data-cat="cloud">
-          <td><span class="lab-name">AWS Raid</span><span class="lab-sub">Splunk over CloudTrail traces a brute-forced console login to S3 downloads, disabled Block Public Access and a backdoor admin in six minutes</span><span class="lab-src">CyberDefenders · easy</span></td>
+          <td><a class="lab-name" href="Labs/aws-raid.html">AWS Raid</a><span class="lab-sub">Splunk over CloudTrail traces a brute-forced console login to S3 downloads, disabled Block Public Access and a backdoor admin in six minutes</span><span class="lab-src">CyberDefenders · easy</span></td>
           <td><span class="cat-label">Cloud forensics</span></td>
           <td class="mono">T1110.001<br>T1078.004<br>T1530<br>T1136.003<br>T1098</td>
           <td>Splunk</td>
@@ -870,7 +878,7 @@
   </div>
 </footer>
 
-<script src="site.js?v=7119881d" defer></script>
+<script src="site.js?v=53e34183" defer></script>
 
 </body>
 </html>

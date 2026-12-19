@@ -562,6 +562,23 @@ a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decor
 /* "All" has no category colour: its dot is the accent, matching the chip's pressed state. */
 .filter-chip[data-cat="all"]::before { background: var(--azure); }
 .lab-table tbody tr[hidden] { display: none; }
+/* Local write-up search. Keep every article accessible without JavaScript. */
+.lab-search { display: flex; gap: var(--space-12); margin-bottom: var(--space-16); }
+.lab-search[hidden], .search-reset[hidden], #write-ups[hidden] + .table-note { display: none; }
+.search-field { display: flex; align-items: center; flex: 1; min-width: 0; position: relative; }
+.search-field svg {
+  position: absolute; left: var(--space-14); width: 18px; height: 18px; pointer-events: none;
+  stroke: var(--ink-faint); fill: none; stroke-width: 1.8; stroke-linecap: round;
+}
+.search-field input {
+  width: 100%; padding: var(--space-10) var(--space-12) var(--space-10) 42px;
+  border: var(--border-hairline) solid var(--line-strong); border-radius: var(--radius);
+  font: 16px/1.5 var(--font-body); color: var(--ink); background: var(--surface);
+}
+.search-field input::placeholder { color: var(--ink-faint); opacity: 1; }
+.search-field input:focus-visible { outline: var(--focus-ring) solid var(--azure-bright); outline-offset: var(--focus-ring); }
+.search-field:focus-within svg { stroke: var(--azure); }
+.search-reset { padding: 0 var(--space-14); }
 /* Filter chips: hidden until site.js is ready, so without JavaScript the table simply shows everything. */
 .lab-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); margin-bottom: var(--space-16); }
 .lab-filters[hidden] { display: none; }
@@ -577,6 +594,11 @@ a.badge.link:hover { border-color: var(--azure); color: var(--azure); text-decor
 .filter-chip[aria-pressed="true"] { border-color: var(--cat, var(--azure)); background: var(--cat-tint, var(--surface-tint)); color: var(--cat, var(--azure)); }
 .filter-chip[aria-pressed="true"] .count { color: var(--ink-soft); }
 .filter-status { margin-left: auto; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-faint); }
+.filter-status.no-matches {
+  flex-basis: 100%; margin-top: var(--space-8); padding: var(--space-16);
+  background: var(--surface); border: var(--border-hairline) solid var(--line); border-radius: var(--radius);
+  font: 15px/1.5 var(--font-body); color: var(--ink-soft);
+}
 
 /* Tools (labs.html): one card per tool, collapsed by default (site.js); open, it shows a
    Command / filter | Purpose | Used in table. Same surface as the write-ups table above it.

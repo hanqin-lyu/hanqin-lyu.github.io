@@ -74,31 +74,71 @@
     });
   }
 
-  // Write-ups page: category filter chips over the table. One chip on at a time; "All" resets.
-  // The choice is kept in the URL hash (labs.html#intel) so a filtered view can be shared.
-  // Without JavaScript the chips stay hidden and every row shows.
+  // Search the published list locally. Keep category links such as labs.html#intel working.
   var filters = document.querySelector('.lab-filters');
   if (filters) {
+    var search = document.querySelector('.lab-search');
+    var input = search.querySelector('input');
+    var reset = search.querySelector('.search-reset');
+    var results = document.getElementById('write-ups');
     var chips = Array.prototype.slice.call(filters.querySelectorAll('.filter-chip'));
-    var rows = Array.prototype.slice.call(document.querySelectorAll('.lab-table tbody tr[data-cat]'));
+    // Read the visible columns once, before hiding rows. innerText separates IDs split by <br>.
+    var rows = Array.prototype.map.call(results.querySelectorAll('tbody tr[data-cat]'), function (row) {
+      var text = Array.prototype.slice.call(row.cells, 0, -1).map(function (cell) {
+        return cell.innerText;
+      }).join(' ');
+      return { row: row, category: row.dataset.cat, text: text.toLowerCase() };
+    });
     var status = filters.querySelector('.filter-status');
-    var apply = function (cat, push) {
-      if (!chips.some(function (c) { return c.getAttribute('data-cat') === cat; })) cat = 'all';
-      chips.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-cat') === cat ? 'true' : 'false'); });
+    var apply = function () {
+      var cat = location.hash.slice(1);
+      if (!chips.some(function (chip) { return chip.dataset.cat === cat; })) cat = 'all';
+      var terms = input.value.toLowerCase().match(/\S+/g) || [];
+      var counts = { all: 0 };
       var shown = 0;
-      rows.forEach(function (r) {
-        var on = cat === 'all' || r.getAttribute('data-cat') === cat;
-        r.hidden = !on;
-        if (on) shown++;
+      rows.forEach(function (entry) {
+        var match = terms.every(function (term) { return entry.text.includes(term); });
+        if (match) {
+          counts.all++;
+          counts[entry.category] = (counts[entry.category] || 0) + 1;
+        }
+        entry.row.hidden = !match || (cat !== 'all' && entry.category !== cat);
+        if (!entry.row.hidden) shown++;
       });
-      status.textContent = cat === 'all' ? '' : 'Showing ' + shown + ' of ' + rows.length;
-      if (push) history.replaceState(null, '', cat === 'all' ? location.pathname : '#' + cat);
+      chips.forEach(function (chip) {
+        chip.setAttribute('aria-pressed', chip.dataset.cat === cat ? 'true' : 'false');
+        chip.querySelector('.count').textContent = counts[chip.dataset.cat] || 0;
+      });
+      reset.hidden = cat === 'all' && !input.value;
+      results.hidden = !shown;
+      status.classList.toggle('no-matches', !shown);
+      if (!shown) {
+        status.textContent = counts.all ? 'No matches in this category. Select All to see matching write-ups.' :
+          'No matching write-ups. Try another title, tool or ATT&CK ID.';
+      } else {
+        status.textContent = reset.hidden ? '' : 'Showing ' + shown + ' of ' + rows.length;
+      }
+    };
+    var selectCategory = function (cat) {
+      var url = new URL(location.href);
+      url.hash = cat === 'all' ? '' : cat;
+      history.replaceState(history.state, '', url);
+      apply();
     };
     chips.forEach(function (chip) {
-      chip.addEventListener('click', function () { apply(chip.getAttribute('data-cat'), true); });
+      chip.addEventListener('click', function () { selectCategory(chip.dataset.cat); });
     });
+    input.addEventListener('input', apply);
+    reset.addEventListener('click', function () {
+      input.value = '';
+      selectCategory('all');
+      input.focus();
+    });
+    window.addEventListener('pageshow', apply);
+    window.addEventListener('hashchange', apply);
+    search.hidden = false;
     filters.hidden = false;
-    apply(location.hash.slice(1) || 'all', false);
+    apply();
   }
 
   // Write-ups page, Tools: one card per tool, collapsed on load; each header opens its own card.
